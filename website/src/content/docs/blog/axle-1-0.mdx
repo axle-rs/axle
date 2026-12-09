@@ -1,13 +1,13 @@
 ---
-title: Introducing Axle 0.1
-description: Axle 0.1, the build tool for monorepos written in Rust, runs your scripts in dependency order and in parallel, only where a change reaches, and caches the rest.
+title: Introducing Axle 1.0
+description: Axle 1.0, the build tool for monorepos written in Rust, runs your scripts in dependency order and in parallel, only where a change reaches, and caches the rest.
 editUrl: false
 tableOfContents: false
 ---
 
 import PackageManagerCommand from '../../../components/PackageManagerCommand.astro'
 
-Axle 0.1 is the first release of Axle, the build tool for monorepos, written in Rust. It reads the workspace you already have, runs its scripts in dependency order and in parallel, runs them only in the packages a change touches, and brings back from the cache every task whose inputs haven't changed.
+Axle 1.0 is the first stable release of Axle, the build tool for monorepos, written in Rust. It reads the workspace you already have, runs its scripts in dependency order and in parallel, runs them only in the packages a change touches, and brings back from the cache every task whose inputs haven't changed.
 
 ## Start from what you have
 
@@ -19,7 +19,7 @@ Or start a new monorepo from one of the [templates](/docs/getting-started/templa
 
 <PackageManagerCommand action="create" name="axle" />
 
-## What's in 0.1
+## What's in 1.0
 
 - **A cache you can trust.** Tasks see only the environment variables they declare, `--check-inputs` finds the files a task reads without declaring them, and [`axle why miss`](/docs/reference/run/) says why a task didn't come from the cache.
 - **Only what changed.** [`--affected`](/docs/reference/affected/) runs a task only where a change reaches, down to a single lockfile entry, and [`axle watch`](/docs/reference/watch/) does it as you save.

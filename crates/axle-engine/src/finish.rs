@@ -68,6 +68,18 @@ pub fn install(
     })
 }
 
+impl Installed {
+    #[must_use]
+    pub fn note(&self) -> Option<String> {
+        (!self.left_off.is_empty()).then(|| {
+            format!(
+                "Left the build scripts of {} off in pnpm-workspace.yaml; set one to true under allowBuilds if it needs to run",
+                self.left_off.join(", ")
+            )
+        })
+    }
+}
+
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct PnpmState {

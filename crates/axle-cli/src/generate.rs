@@ -453,11 +453,8 @@ fn finish(
                     "Installed the dependencies with {}.",
                     workspace.package_manager.program()
                 ));
-                if !installed.left_off.is_empty() {
-                    lines.push(format!(
-                        "Left the build scripts of {} off in pnpm-workspace.yaml; set one to true under allowBuilds if it needs to run.",
-                        installed.left_off.join(", ")
-                    ));
+                if let Some(note) = installed.note() {
+                    lines.push(format!("{note}."));
                 }
                 report["installed"] = json!(true);
                 report["leftOff"] = json!(installed.left_off);

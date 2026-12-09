@@ -319,7 +319,9 @@ fn installed(target: &Path, manager: PackageManager) -> bool {
     match finish::install(target, manager, false) {
         Ok(installed) => {
             ask::done("Installed the dependencies");
-            left_off(&installed.left_off);
+            if let Some(note) = installed.note() {
+                ask::note(&note);
+            }
             true
         }
         Err(failed) => {
@@ -327,16 +329,6 @@ fn installed(target: &Path, manager: PackageManager) -> bool {
             false
         }
     }
-}
-
-pub(crate) fn left_off(names: &[String]) {
-    if names.is_empty() {
-        return;
-    }
-    ask::note(&format!(
-        "Left the build scripts of {} off in pnpm-workspace.yaml; set one to true under allowBuilds if it needs to run",
-        names.join(", ")
-    ));
 }
 
 fn set_up(target: &Path, ci: Option<&str>, git: bool, installed: bool) {

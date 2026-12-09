@@ -1,0 +1,28 @@
+[package]
+name = "axle-test-utils"
+description = "Helpers shared by Axle's Rust tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+flate2.workspace = true
+hmac.workspace = true
+httpdate.workspace = true
+jiff.workspace = true
+percent-encoding.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+tar.workspace = true
+portable-pty.workspace = true
+vt100.workspace = true
+which.workspace = true

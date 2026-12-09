@@ -1,0 +1,29 @@
+[package]
+name = "axle-config"
+description = "Reads, merges and checks axle.toml files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-boundaries.workspace = true
+axle-globwalk.workspace = true
+axle-paths.workspace = true
+axle-repository.workspace = true
+clap.workspace = true
+globset.workspace = true
+rayon.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true

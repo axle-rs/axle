@@ -1,0 +1,36 @@
+[package]
+name = "axle-plugin"
+description = "Runs plugins: separate programs, written in any language, that Axle starts and talks to in JSON"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+axle-cache.workspace = true
+axle-globwalk.workspace = true
+axle-paths.workspace = true
+blake3.workspace = true
+flate2.workspace = true
+ignore.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tar.workspace = true
+toml.workspace = true
+ureq.workspace = true
+which.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true
+flate2.workspace = true
+tar.workspace = true
+
+[lints]
+workspace = true

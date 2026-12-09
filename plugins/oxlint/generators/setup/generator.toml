@@ -1,0 +1,13 @@
+description = "Sets Oxlint up in a package: its config, a lint script and the oxlint package"
+destination = "{{ folder(package) }}"
+conflicts = [
+    ".oxlintrc.json",
+    "oxlint.config.ts",
+    "oxlint.config.mts",
+    "oxlint.config.js",
+    "oxlint.config.mjs",
+]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"

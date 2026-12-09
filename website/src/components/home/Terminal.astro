@@ -1,0 +1,405 @@
+---
+import Window from './Window.astro'
+
+type Task = { name: string; cached?: boolean; start: number; end?: number; ready?: number }
+type State = 'waiting' | 'running' | 'cached' | 'passed'
+type Row =
+    | { heading: string; count: number }
+    | { name: string; state: State; status: string; selected: boolean }
+
+const tasks: Task[] = [
+    { name: '@acme/config#build', cached: true, start: 0.3, end: 0.5 },
+    { name: '@acme/utils#build', cached: true, start: 0.5, end: 0.7 },
+    { name: '@acme/api#build', cached: true, start: 0.7, end: 0.9 },
+    { name: '@acme/ui#build', start: 0.9, end: 2.4 },
+    { name: '@acme/docs#build', start: 2.4, end: 3.6 },
+    { name: '@acme/web#dev', start: 2.4, ready: 3.3 },
+]
+const selected = '@acme/web#dev'
+const finished = 4.8
+const bar = 16
+
+const output = [
+    { text: '> vite', at: 2.5 },
+    { text: '', at: 3.3 },
+    { text: '  VITE v7.2.0  ready in 312 ms', at: 3.3 },
+    { text: '', at: 3.3 },
+    { text: '  ➜  Local:   http://localhost:5173/', at: 3.3 },
+    { text: '  ➜  Network: use --host to expose', at: 3.3 },
+    { text: '12:04:31 [vite] hmr update /src/App.tsx', at: 4.4 },
+]
+
+const sections = ['Running', 'Done', 'Waiting']
+const seconds = (time: number) => `${time.toFixed(1)}s`
+
+function stateAt(task: Task, at: number): State {
+    if (at < task.start) return 'waiting'
+    if (task.end === undefined || at < task.end) return 'running'
+    return task.cached ? 'cached' : 'passed'
+}
+
+function section(state: State) {
+    if (state === 'running') return 'Running'
+    if (state === 'waiting') return 'Waiting'
+    return 'Done'
+}
+
+function status(task: Task, state: State, at: number) {
+    if (state === 'cached') return 'cached'
+    if (state === 'passed' && task.end !== undefined) return seconds(task.end - task.start)
+    if (state === 'running') {
+        return task.ready !== undefined && at >= task.ready ? 'ready' : seconds(at - task.start)
+    }
+    return ''
+}
+
+const moments = [
+    0,
+    ...tasks.flatMap((task) => [task.start, task.end, task.ready]),
+    ...output.map((line) => line.at),
+    finished,
+]
+    .filter((at) => at !== undefined)
+    .toSorted((one, other) => one - other)
+    .filter((at, index, all) => all.indexOf(at) === index)
+
+const frames = moments.map((at, index) => {
+    const states = tasks.map((task) => stateAt(task, at))
+    const rows = sections.flatMap((title): Row[] => {
+        const inside = tasks
+            .map((task) => ({ task, state: stateAt(task, at) }))
+            .filter(({ state }) => section(state) === title)
+        if (inside.length === 0) return []
+        return [
+            { heading: title, count: inside.length },
+            ...inside.map(({ task, state }) => ({
+                name: task.name,
+                state,
+                status: status(task, state, at),
+                selected: task.name === selected,
+            })),
+        ]
+    })
+    const done = states.filter((state) => state === 'cached' || state === 'passed').length
+    const shown = tasks.findIndex((task) => task.name === selected)
+    return {
+        from: at,
+        to: moments[index + 1],
+        rows,
+        done,
+        cached: states.filter((state) => state === 'cached').length,
+        filled: Math.floor((done * bar) / tasks.length),
+        elapsed: seconds(at),
+        restart: states[shown] === 'running',
+    }
+})
+
+const icons: Partial<Record<State, string>> = { waiting: '·', cached: '✓', passed: '✓' }
+---
+
+<Window>
+    <div class="stage" aria-hidden="true">
+        {
+            frames.map((frame) => (
+                <div
+                    class:list={['frame', { last: frame.to === undefined }]}
+                    style={`--from: ${frame.from}s; --to: ${frame.to ?? frame.from}s`}
+                >
+                    <div class="header">
+                        <span>
+                            <b class="command">axle</b> <b>run dev build</b>
+                        </span>
+                        <span class="progress">
+                            <span class="bar">{'━'.repeat(frame.filled)}</span>
+                            <span class="dim">{'─'.repeat(bar - frame.filled)}</span>
+                            <b>
+                                {' '}
+                                {frame.done}/{tasks.length}
+                            </b>
+                            {frame.cached > 0 && <span class="cached"> · {frame.cached} cached</span>}
+                            <span class="dim"> · {frame.elapsed}</span>
+                        </span>
+                    </div>
+                    <div class="panes">
+                        <div class="pane tasks">
+                            <span class="pane-title">Tasks</span>
+                            {frame.rows.map((row) =>
+                                'heading' in row ? (
+                                    <div class={`heading ${row.heading.toLowerCase()}`}>
+                                        {row.heading} <span class="dim">{row.count}</span>
+                                    </div>
+                                ) : (
+                                    <div class:list={['task', row.state, { selected: row.selected }]}>
+                                        <span class="icon">{icons[row.state] ?? ''}</span>
+                                        <span class="name">{row.name}</span>
+                                        <span class="status">{row.status}</span>
+                                    </div>
+                                ),
+                            )}
+                        </div>
+                        <div class="pane output">
+                            <span class="pane-title">{selected}</span>
+                            {output
+                                .filter((line) => line.at <= frame.from)
+                                .map((line) => (
+                                    <p class="line">{line.text}</p>
+                                ))}
+                        </div>
+                    </div>
+                    <div class="keys">
+                        <kbd>↑↓</kbd> select <kbd>/</kbd> search <kbd>p</kbd> pin
+                        {frame.restart && (
+                            <>
+                                <kbd>r</kbd> restart
+                            </>
+                        )}
+                        <kbd>q</kbd> quit
+                    </div>
+                </div>
+            ))
+        }
+    </div>
+</Window>
+
+<style>
+    .stage {
+        display: grid;
+        padding: 0.5rem 0.625rem 0;
+    }
+
+    .frame {
+        grid-area: 1 / 1;
+        visibility: hidden;
+        animation:
+            show 0s linear var(--from) forwards,
+            hide 0s linear var(--to) forwards;
+    }
+
+    .frame.last {
+        animation: show 0s linear var(--from) forwards;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0 0.25rem 0.375rem;
+        white-space: nowrap;
+    }
+
+    .command,
+    .bar {
+        color: var(--running);
+    }
+
+    .dim {
+        color: var(--axle-terminal-dim);
+    }
+
+    .cached {
+        color: var(--cached);
+    }
+
+    .panes {
+        display: grid;
+        grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+        min-block-size: 13rem;
+    }
+
+    .pane {
+        position: relative;
+        border: 1px solid var(--axle-terminal-dim);
+        padding: 0.625rem 0.75rem 0.5rem;
+        min-inline-size: 0;
+        overflow-x: clip;
+        overflow-y: visible;
+    }
+
+    .tasks {
+        border-inline-end: 0;
+        border-start-start-radius: 0.5rem;
+        border-end-start-radius: 0.5rem;
+    }
+
+    .output {
+        border-color: var(--running);
+        border-start-end-radius: 0.5rem;
+        border-end-end-radius: 0.5rem;
+    }
+
+    .pane-title {
+        position: absolute;
+        inset-block-start: -0.8em;
+        inset-inline-start: 0.625rem;
+        padding: 0 0.375rem;
+        background: var(--axle-terminal);
+        font-weight: 700;
+        color: var(--axle-terminal-dim);
+        white-space: nowrap;
+    }
+
+    .output .pane-title {
+        color: var(--running);
+    }
+
+    .heading {
+        font-weight: 700;
+    }
+
+    .heading.running {
+        color: var(--running);
+    }
+
+    .heading.done {
+        color: var(--passed);
+    }
+
+    .heading.waiting {
+        color: var(--axle-terminal-dim);
+    }
+
+    .task {
+        display: flex;
+        gap: 0.625rem;
+        padding-inline-start: 0.625rem;
+        white-space: nowrap;
+    }
+
+    .task.selected {
+        background: var(--axle-terminal-selected);
+    }
+
+    .task.cached .name,
+    .task.passed .name {
+        color: var(--axle-terminal-dim);
+    }
+
+    .task.selected .name {
+        font-weight: 700;
+        color: var(--running);
+    }
+
+    .icon {
+        inline-size: 1ch;
+        color: var(--axle-terminal-dim);
+    }
+
+    .passed .icon {
+        color: var(--passed);
+    }
+
+    .cached .icon,
+    .cached .status {
+        color: var(--cached);
+    }
+
+    .running .icon {
+        color: var(--running);
+    }
+
+    .running .icon::before {
+        content: '⠋';
+        animation: spin 0.8s steps(1) infinite;
+    }
+
+    .name {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .status {
+        color: var(--axle-terminal-dim);
+    }
+
+    .line {
+        margin: 0;
+        min-block-size: 1lh;
+        white-space: pre;
+    }
+
+    .line:first-of-type {
+        color: var(--axle-terminal-dim);
+    }
+
+    .keys {
+        padding: 0.5rem 0.25rem;
+        color: var(--axle-terminal-dim);
+        font-size: 0.75rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    kbd {
+        margin-inline: 0.5rem 0.25rem;
+        padding: 0 0.375rem;
+        border-radius: 0.25rem;
+        background: var(--axle-terminal-line);
+        color: var(--axle-terminal-text);
+        font-family: inherit;
+        font-weight: 700;
+    }
+
+    kbd:first-child {
+        margin-inline-start: 0;
+    }
+
+    @keyframes show {
+        to {
+            visibility: visible;
+        }
+    }
+
+    @keyframes hide {
+        to {
+            visibility: hidden;
+        }
+    }
+
+    @keyframes spin {
+        0% {
+            content: '⠋';
+        }
+        20% {
+            content: '⠙';
+        }
+        40% {
+            content: '⠸';
+        }
+        60% {
+            content: '⠴';
+        }
+        80% {
+            content: '⠦';
+        }
+    }
+
+    @media (max-width: 34rem) {
+        .panes {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.75rem;
+        }
+
+        .tasks,
+        .output {
+            border: 1px solid var(--axle-terminal-dim);
+            border-radius: 0.5rem;
+        }
+
+        .output {
+            border-color: var(--running);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .frame,
+        .running .icon::before {
+            animation: none;
+        }
+
+        .frame.last {
+            visibility: visible;
+        }
+    }
+</style>

@@ -1,0 +1,4 @@
+name = "tsdown"
+title = "tsdown"
+protocol = 1
+command = ["node", "dist/plugin.js"]

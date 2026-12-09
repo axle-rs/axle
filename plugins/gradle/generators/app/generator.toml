@@ -1,0 +1,16 @@
+description = "A Java app built with Gradle, with JUnit tests"
+destination = "apps/{{ name }}"
+next = [
+    "It builds with the gradle on your PATH. To pin Gradle's version for everyone, run gradle wrapper in apps/{{ name }} and commit what it writes.",
+]
+
+[variables.name]
+prompt = "The app's name"
+help = "Its folder in apps and its Gradle project name, such as server."
+pattern = "[a-z][a-z0-9-]*"
+
+[variables.group]
+prompt = "The Java package"
+help = "Where its classes go, such as com.acme."
+pattern = "[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*"
+default = "com.example"

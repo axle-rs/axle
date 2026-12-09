@@ -1,0 +1,16 @@
+{
+    "name": "axle-graph",
+    "version": "1.0.0",
+    "private": true,
+    "description": "The browser app behind axle graph: an interactive view of the project and task graphs",
+    "type": "module",
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

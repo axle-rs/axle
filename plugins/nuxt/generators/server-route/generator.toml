@@ -1,0 +1,26 @@
+description = "A server route in a Nuxt app, which answers HTTP requests"
+destination = "{{ folder(app) }}/{{ directory }}"
+
+[variables.app]
+prompt = "Which app"
+help = "The Nuxt app the route goes in."
+choices = "packages"
+uses = ["nuxt"]
+
+[variables.route]
+prompt = "The route"
+help = "Its path in the server folder, in api/ or routes/, such as api/users or api/users/[id]."
+pattern = '(api|routes)(/[a-z0-9_.()\[\]-]+)+'
+
+[variables.method]
+prompt = "Method"
+help = "Any answers every method."
+choices = ["any", "get", "post", "put", "patch", "delete"]
+titles = { any = "Any", get = "GET", post = "POST", put = "PUT", patch = "PATCH", delete = "DELETE" }
+default = "any"
+
+[variables.directory]
+prompt = "The server folder"
+help = "Where server code is, in the app's folder."
+default = "server"
+advanced = true

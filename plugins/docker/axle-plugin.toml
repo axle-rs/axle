@@ -1,0 +1,5 @@
+name = "docker"
+title = "Docker"
+protocol = 1
+command = ["node", "dist/plugin.js"]
+generators = "generators"

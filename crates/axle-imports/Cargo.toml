@@ -1,0 +1,23 @@
+[package]
+name = "axle-imports"
+description = "Finds the imports of JavaScript and TypeScript files, so Axle can tell which packages depend on which from the source and which test files a change reaches"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+axle-paths.workspace = true
+ignore.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,124 @@
+---
+import { Icon, LinkButton } from '@astrojs/starlight/components'
+import PackageManagerCommand from './PackageManagerCommand.astro'
+import Terminal from './home/Terminal.astro'
+
+const { data } = Astro.locals.starlightRoute.entry
+const { title = data.title, tagline, actions = [] } = data.hero ?? {}
+---
+
+<section class="hero not-content">
+    <div class="glow" aria-hidden="true"></div>
+    <a class="badge" href="https://github.com/axle-rs/axle">
+        <span class="dot" aria-hidden="true"></span>
+        Free and open source, written in Rust
+        <Icon name="right-arrow" size="0.875rem" />
+    </a>
+    <h1 id="_top" data-page-title set:html={title} />
+    {tagline && <p class="tagline" set:html={tagline} />}
+    <div class="actions">
+        {
+            actions.map(({ link, text, variant, icon }) => (
+                <LinkButton href={link} variant={variant} icon={icon?.name}>
+                    {text}
+                </LinkButton>
+            ))
+        }
+    </div>
+    <div class="install">
+        <PackageManagerCommand action="dlx" name="@axle-rs/axle" args="init" />
+    </div>
+    <div class="demo">
+        <Terminal />
+    </div>
+</section>
+
+<style>
+    .hero {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+        padding-block: 3rem 2rem;
+        text-align: center;
+    }
+
+    .glow {
+        position: absolute;
+        inset: -6rem -20vw auto;
+        block-size: 44rem;
+        background:
+            radial-gradient(ellipse 30% 40% at 30% 30%, var(--axle-glow-pink), transparent 70%),
+            radial-gradient(ellipse 35% 45% at 50% 25%, var(--axle-glow), transparent 70%),
+            radial-gradient(ellipse 30% 40% at 70% 35%, var(--axle-glow-blue), transparent 70%);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3125rem 0.875rem;
+        border: 1px solid var(--border-strong);
+        border-radius: 999rem;
+        background: color-mix(in srgb, var(--sl-color-black) 70%, transparent);
+        font-size: var(--sl-text-xs);
+        font-weight: 500;
+        color: var(--sl-color-gray-2);
+        text-decoration: none;
+        transition: border-color 0.15s;
+    }
+
+    .badge:hover {
+        border-color: var(--sl-color-gray-3);
+        color: var(--sl-color-white);
+    }
+
+    .dot {
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background: var(--axle-gradient);
+    }
+
+    h1 {
+        margin: 0;
+        max-inline-size: 18ch;
+        font-size: clamp(2.5rem, 1.5rem + 4.5vw, 4.75rem);
+        line-height: 1.02;
+        letter-spacing: -0.045em;
+        font-weight: 700;
+        color: var(--sl-color-white);
+        text-wrap: balance;
+    }
+
+    .tagline {
+        margin: 0;
+        max-inline-size: 40rem;
+        font-size: clamp(var(--sl-text-base), 0.9rem + 0.45vw, var(--sl-text-xl));
+        line-height: 1.6;
+        color: var(--sl-color-gray-2);
+        text-wrap: pretty;
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-block-start: 0.5rem;
+    }
+
+    .install {
+        inline-size: min(100%, 30rem);
+        text-align: start;
+    }
+
+    .demo {
+        inline-size: min(100%, 60rem);
+        margin-block-start: 2.5rem;
+        text-align: start;
+    }
+</style>

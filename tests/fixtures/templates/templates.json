@@ -1,0 +1,29 @@
+{
+    "templates": [
+        {
+            "name": "web",
+            "title": "Web app",
+            "kind": "frontend",
+            "description": "A web app with a build script"
+        },
+        {
+            "name": "empty",
+            "title": "Empty",
+            "kind": "empty",
+            "description": "Just the workspace"
+        },
+        {
+            "name": "broken",
+            "title": "Broken",
+            "kind": "library",
+            "description": "Lists a plugin that doesn't exist",
+            "plugins": ["no-such-plugin"]
+        },
+        {
+            "name": "linted",
+            "title": "Linted",
+            "kind": "backend",
+            "description": "An app that uses the shared config packages"
+        }
+    ]
+}

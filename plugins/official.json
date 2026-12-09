@@ -1,0 +1,282 @@
+{
+    "plugins": [
+        {
+            "name": "angular",
+            "description": "Build, serve and test every Angular workspace, with the build output cached.",
+            "source": "npm:@axle-rs/plugin-angular",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/angular",
+            "generators": ["app", "component", "library", "service"],
+            "detects": ["@angular/cli"]
+        },
+        {
+            "name": "astro",
+            "description": "Build, serve, preview and check every Astro site, with the build output cached.",
+            "source": "npm:@axle-rs/plugin-astro",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/astro",
+            "generators": ["app", "component", "page"],
+            "detects": ["astro"]
+        },
+        {
+            "name": "biome",
+            "description": "Lint and check every package with a Biome config, cached per package.",
+            "source": "npm:@axle-rs/plugin-biome",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/biome",
+            "generators": ["setup"]
+        },
+        {
+            "name": "cargo",
+            "description": "Build, test and lint the crates of Cargo workspaces alongside the rest of a repository.",
+            "source": "npm:@axle-rs/plugin-cargo",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/cargo",
+            "generators": ["app", "library"]
+        },
+        {
+            "name": "conformance",
+            "description": "Rules every project follows, such as a README, a license and required scripts, checked by axle boundaries.",
+            "source": "npm:@axle-rs/plugin-conformance",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/conformance"
+        },
+        {
+            "name": "cypress",
+            "description": "Run the end-to-end and component tests of every package with a Cypress config.",
+            "source": "npm:@axle-rs/plugin-cypress",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/cypress",
+            "generators": ["setup", "test"],
+            "detects": ["cypress"]
+        },
+        {
+            "name": "docker",
+            "description": "Build an image for every Dockerfile after the package it ships, and cache it as an archive when you ask.",
+            "source": "npm:@axle-rs/plugin-docker",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/docker",
+            "generators": ["dockerfile"]
+        },
+        {
+            "name": "dotnet",
+            "description": "Build and test the C# and F# projects of .NET solutions alongside the rest of a repository.",
+            "source": "npm:@axle-rs/plugin-dotnet",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/dotnet",
+            "generators": ["app", "library"]
+        },
+        {
+            "name": "esbuild",
+            "description": "Build every package that uses esbuild, with the bundle cached.",
+            "source": "npm:@axle-rs/plugin-esbuild",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/esbuild",
+            "detects": ["esbuild"]
+        },
+        {
+            "name": "eslint",
+            "description": "Lint every package with an ESLint flat config, cached per package.",
+            "source": "npm:@axle-rs/plugin-eslint",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/eslint",
+            "generators": ["setup"]
+        },
+        {
+            "name": "go",
+            "description": "Build and test the Go modules of a repository alongside everything else.",
+            "source": "npm:@axle-rs/plugin-go",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/go",
+            "generators": ["app", "library"]
+        },
+        {
+            "name": "gradle",
+            "description": "Build and test the projects of Gradle builds alongside the rest of a repository.",
+            "source": "npm:@axle-rs/plugin-gradle",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/gradle",
+            "generators": ["app", "library"]
+        },
+        {
+            "name": "jest",
+            "description": "Run and cache the tests of every package with a Jest config.",
+            "source": "npm:@axle-rs/plugin-jest",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/jest",
+            "generators": ["setup", "test"],
+            "detects": ["jest"]
+        },
+        {
+            "name": "maven",
+            "description": "Build and test the modules of Maven builds alongside the rest of a repository.",
+            "source": "npm:@axle-rs/plugin-maven",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/maven",
+            "generators": ["app", "library"]
+        },
+        {
+            "name": "nestjs",
+            "description": "Build, serve and start every NestJS app, with the build output cached.",
+            "source": "npm:@axle-rs/plugin-nestjs",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/nestjs",
+            "generators": ["app", "resource"],
+            "detects": ["@nestjs/core"]
+        },
+        {
+            "name": "next",
+            "description": "Build, serve and start every Next.js app, with the build output cached.",
+            "source": "npm:@axle-rs/plugin-next",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/next",
+            "generators": ["layout", "page", "route-handler", "server-action"],
+            "detects": ["next"]
+        },
+        {
+            "name": "nuxt",
+            "description": "Build, serve and preview every Nuxt app, with the build output cached.",
+            "source": "npm:@axle-rs/plugin-nuxt",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/nuxt",
+            "generators": ["page", "server-route"],
+            "detects": ["nuxt"]
+        },
+        {
+            "name": "owners",
+            "description": "Write CODEOWNERS for GitHub, GitLab or Bitbucket from each project's owners, and keep it in step with axle sync.",
+            "source": "npm:@axle-rs/plugin-owners",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/owners"
+        },
+        {
+            "name": "oxlint",
+            "description": "Lint every package with an Oxlint config, cached per package.",
+            "source": "npm:@axle-rs/plugin-oxlint",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/oxlint",
+            "generators": ["setup"]
+        },
+        {
+            "name": "playwright",
+            "description": "Run the end-to-end tests of every package with a Playwright config.",
+            "source": "npm:@axle-rs/plugin-playwright",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/playwright",
+            "generators": ["setup", "test"],
+            "detects": ["@playwright/test"]
+        },
+        {
+            "name": "prettier",
+            "description": "Check and write the formatting of every package Prettier is set up for, with the check cached.",
+            "source": "npm:@axle-rs/plugin-prettier",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/prettier",
+            "generators": ["setup"]
+        },
+        {
+            "name": "prisma",
+            "description": "Generate the Prisma client of every package with a Prisma schema, cached until the schema changes.",
+            "source": "npm:@axle-rs/plugin-prisma",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/prisma",
+            "generators": ["setup"],
+            "detects": ["prisma"]
+        },
+        {
+            "name": "python",
+            "description": "Build, test and cache Python projects managed by uv or Poetry alongside JavaScript packages.",
+            "source": "npm:@axle-rs/plugin-python",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/python",
+            "generators": ["app", "library"]
+        },
+        {
+            "name": "react",
+            "description": "Generate React apps, React Native apps, libraries, components, contexts and hooks.",
+            "source": "npm:@axle-rs/plugin-react",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/react",
+            "generators": ["app", "component", "context", "hook", "library", "native-app"]
+        },
+        {
+            "name": "react-native",
+            "description": "Start Metro for every React Native and Expo app, and cache Expo exports.",
+            "source": "npm:@axle-rs/plugin-react-native",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/react-native",
+            "generators": ["component", "screen"],
+            "detects": ["react-native"]
+        },
+        {
+            "name": "react-router",
+            "description": "Build, serve, start and type-check every React Router app, with the build output cached.",
+            "source": "npm:@axle-rs/plugin-react-router",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/react-router",
+            "generators": ["route"],
+            "detects": ["@react-router/dev"]
+        },
+        {
+            "name": "rollup",
+            "description": "Build every package with a Rollup config, with the bundle cached.",
+            "source": "npm:@axle-rs/plugin-rollup",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/rollup",
+            "detects": ["rollup"]
+        },
+        {
+            "name": "rsbuild",
+            "description": "Build, serve and preview every package with an Rsbuild config.",
+            "source": "npm:@axle-rs/plugin-rsbuild",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/rsbuild",
+            "detects": ["@rsbuild/core"]
+        },
+        {
+            "name": "rspack",
+            "description": "Build every package with an Rspack config, with the bundle cached.",
+            "source": "npm:@axle-rs/plugin-rspack",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/rspack",
+            "detects": ["@rspack/cli", "@rspack/core"]
+        },
+        {
+            "name": "storybook",
+            "description": "Build and serve the Storybook of every package that has one, with the static build cached.",
+            "source": "npm:@axle-rs/plugin-storybook",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/storybook",
+            "generators": ["setup", "story"],
+            "detects": ["storybook"]
+        },
+        {
+            "name": "stylelint",
+            "description": "Lint the CSS of every package with a Stylelint config, cached per package.",
+            "source": "npm:@axle-rs/plugin-stylelint",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/stylelint",
+            "generators": ["setup"]
+        },
+        {
+            "name": "svelte",
+            "description": "Build, serve, preview and check every SvelteKit app, and generate Svelte apps, libraries, components and routes.",
+            "source": "npm:@axle-rs/plugin-svelte",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/svelte",
+            "generators": ["app", "component", "library", "route"],
+            "detects": ["@sveltejs/kit", "svelte"]
+        },
+        {
+            "name": "tsdown",
+            "description": "Build every library with a tsdown or tsup config, with the bundle cached.",
+            "source": "npm:@axle-rs/plugin-tsdown",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/tsdown",
+            "detects": ["tsdown"]
+        },
+        {
+            "name": "typescript",
+            "description": "Type-check every package with a tsconfig.json, and build those whose build script runs tsc, cached until a source file or tsconfig changes.",
+            "source": "npm:@axle-rs/plugin-typescript",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/typescript",
+            "generators": ["app", "library", "setup"]
+        },
+        {
+            "name": "vite",
+            "description": "Build, serve and preview every package with a Vite config, with the build output cached.",
+            "source": "npm:@axle-rs/plugin-vite",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/vite",
+            "detects": ["vite"]
+        },
+        {
+            "name": "vitest",
+            "description": "Run and cache the tests of every package with a Vitest config.",
+            "source": "npm:@axle-rs/plugin-vitest",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/vitest",
+            "generators": ["setup", "test"],
+            "detects": ["vitest"]
+        },
+        {
+            "name": "vue",
+            "description": "Generate Vue apps with Vite, Nuxt or Rsbuild, libraries, components and composables.",
+            "source": "npm:@axle-rs/plugin-vue",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/vue",
+            "generators": ["app", "component", "composable", "library"]
+        },
+        {
+            "name": "webpack",
+            "description": "Build every package with a webpack config, with the bundle cached.",
+            "source": "npm:@axle-rs/plugin-webpack",
+            "repository": "https://github.com/axle-rs/axle/tree/main/plugins/webpack",
+            "detects": ["webpack"]
+        }
+    ]
+}

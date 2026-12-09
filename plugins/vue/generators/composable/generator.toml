@@ -1,0 +1,24 @@
+description = "A Vue composable, with its test if you like"
+destination = "{{ folder(package) }}/{{ directory }}"
+
+[variables.name]
+prompt = "The composable's name"
+help = "Starting with use, such as useCounter."
+pattern = "use[A-Z][A-Za-z0-9]*"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["vue"]
+
+[variables.test]
+prompt = "Write a test"
+help = "With Vitest, which the package installs."
+kind = "yes-no"
+default = true
+
+[variables.directory]
+prompt = "The composables' folder"
+help = "Where composables are, in the package's folder."
+default = "src/composables"
+advanced = true

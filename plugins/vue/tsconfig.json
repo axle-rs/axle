@@ -1,0 +1,13 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "types": ["node"],
+        "paths": {
+            "@axle-rs/plugin": ["../../npm/plugin/src/index.ts"],
+            "@axle-rs/plugin/*": ["../../npm/plugin/src/*.ts"]
+        }
+    },
+    "include": ["generators", "test", "vitest.config.ts"]
+}

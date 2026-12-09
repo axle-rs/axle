@@ -1,0 +1,167 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/axle-rs/axle"
+authors = ["Ali Raees"]
+
+[workspace.dependencies]
+axle-cache = { path = "crates/axle-cache" }
+axle-config = { path = "crates/axle-config" }
+axle-daemon = { path = "crates/axle-daemon" }
+axle-engine = { path = "crates/axle-engine" }
+axle-filewatch = { path = "crates/axle-filewatch" }
+axle-generate = { path = "crates/axle-generate" }
+axle-frameworks = { path = "crates/axle-frameworks" }
+axle-globwalk = { path = "crates/axle-globwalk" }
+axle-imports = { path = "crates/axle-imports" }
+axle-hash = { path = "crates/axle-hash" }
+axle-lsp = { path = "crates/axle-lsp" }
+axle-lockfiles = { path = "crates/axle-lockfiles" }
+axle-mcp = { path = "crates/axle-mcp" }
+axle-boundaries = { path = "crates/axle-boundaries" }
+axle-migrate = { path = "crates/axle-migrate" }
+axle-package-manager = { path = "crates/axle-package-manager" }
+axle-paths = { path = "crates/axle-paths" }
+axle-plugin = { path = "crates/axle-plugin" }
+axle-profile = { path = "crates/axle-profile" }
+axle-proxy = { path = "crates/axle-proxy" }
+axle-prune = { path = "crates/axle-prune" }
+axle-query = { path = "crates/axle-query" }
+axle-release = { path = "crates/axle-release" }
+axle-repository = { path = "crates/axle-repository" }
+axle-run = { path = "crates/axle-run" }
+axle-server = { path = "crates/axle-server" }
+axle-scm = { path = "crates/axle-scm" }
+axle-task-access = { path = "crates/axle-task-access" }
+axle-task-graph = { path = "crates/axle-task-graph" }
+axle-test-utils = { path = "crates/axle-test-utils" }
+axle-ui = { path = "crates/axle-ui" }
+axum = { version = "0.8.9", default-features = false }
+http-body-util = "0.1.5"
+hyper = { version = "1.13.0", default-features = false }
+hyper-util = { version = "0.1.21", default-features = false }
+anstream = "1.0.1"
+anstyle = "1.0.15"
+base64 = "0.23.1"
+blake3 = "1.8.9"
+chacha20poly1305 = "0.11.0"
+clap = { version = "4.6.10", features = ["derive"] }
+clap_complete = "4.6.12"
+ctrlc = "3.5.3"
+filedescriptor = "0.8.3"
+flate2 = "1.1.11"
+getrandom = "0.4.3"
+globset = "0.4.22"
+hkdf = "0.13.0"
+hmac = "0.13.0"
+httpdate = "1.0.3"
+ignore = "0.4.35"
+notify = "9.0.0"
+jiff = { version = "1.1.0", default-features = false, features = ["std"] }
+jsonc-parser = { version = "0.34.0", features = ["cst"] }
+junction = { version = "2.1.0", default-features = false }
+lsp-server = "0.10.0"
+lsp-types = "0.97.0"
+percent-encoding = "2.3.2"
+pete = "0.13.0"
+portable-pty = "0.9.0"
+ratatui = "0.30.2"
+rusty-s3 = { version = "0.12.0", default-features = false, features = ["rustcrypto", "xml"] }
+rpassword = "7.5.5"
+rayon = "1.12.0"
+regex = "1.13.2"
+rustix = { version = "1.1.6", features = ["process"] }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+schemars = "1.2.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+serde-saphyr = "3.0.0"
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+similar = "3.2.1"
+tar = "0.4.46"
+tokio = "1.54.1"
+tempfile = "3.27.0"
+toml = "1.2.3"
+toml_edit = "0.25.21"
+oxc = { version = "0.162.0", default-features = false, features = [
+    "codegen",
+    "semantic",
+    "transformer",
+] }
+ureq = { version = "3.6.0", default-features = false, features = [
+    "gzip",
+    "rustls-no-provider",
+    "rustls-webpki-roots",
+] }
+url = "2.5.9"
+vt100 = "0.18.1"
+which = "8.0.6"
+win32job = "2.1.0"
+zstd = "0.14.5"
+
+[workspace.lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+missing_debug_implementations = "warn"
+redundant_lifetimes = "warn"
+single_use_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+unreachable_pub = "warn"
+unsafe_code = "forbid"
+unused_import_braces = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+allow_attributes = "warn"
+clone_on_ref_ptr = "warn"
+dbg_macro = "warn"
+empty_enum_variants_with_brackets = "warn"
+empty_structs_with_brackets = "warn"
+equatable_if_let = "warn"
+float_cmp_const = "warn"
+fn_to_numeric_cast_any = "warn"
+get_unwrap = "warn"
+if_then_some_else_none = "warn"
+infinite_loop = "warn"
+large_include_file = "warn"
+lossy_float_literal = "warn"
+mem_forget = "warn"
+needless_pass_by_ref_mut = "warn"
+needless_raw_strings = "warn"
+or_fun_call = "warn"
+rc_mutex = "warn"
+redundant_clone = "warn"
+rest_pat_in_fully_bound_structs = "warn"
+self_named_module_files = "warn"
+str_to_string = "warn"
+string_lit_chars_any = "warn"
+todo = "warn"
+try_err = "warn"
+unimplemented = "warn"
+unneeded_field_pattern = "warn"
+unused_result_ok = "warn"
+unwrap_used = "warn"
+use_self = "warn"
+useless_let_if_seq = "warn"
+verbose_file_reads = "warn"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev.package."*"]
+opt-level = 2

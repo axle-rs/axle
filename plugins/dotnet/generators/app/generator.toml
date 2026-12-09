@@ -1,0 +1,13 @@
+description = "A .NET app in C#: a console program or a web API"
+destination = "apps/{{ name }}"
+
+[variables.name]
+prompt = "The project's name"
+help = "Its folder in apps and its project name, such as Api."
+pattern = "[A-Za-z][A-Za-z0-9.]*"
+
+[variables.kind]
+prompt = "Kind"
+choices = ["console", "webapi"]
+titles = { console = "Console app", webapi = "Web API" }
+default = "console"

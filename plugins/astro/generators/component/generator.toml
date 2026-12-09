@@ -1,0 +1,18 @@
+description = "An Astro component with typed props"
+destination = "{{ folder(site) }}/{{ directory }}"
+
+[variables.name]
+prompt = "The component's name"
+help = "In PascalCase, such as Hero."
+pattern = "[A-Z][A-Za-z0-9]*"
+
+[variables.site]
+prompt = "Which site"
+choices = "packages"
+uses = ["astro"]
+
+[variables.directory]
+prompt = "The components' folder"
+help = "Where components are, in the site's folder."
+default = "src/components"
+advanced = true

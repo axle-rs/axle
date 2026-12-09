@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+        />
+        <title>Axle: Generate</title>
+        <style>
+            /* STYLE */
+        </style>
+    </head>
+    <body>
+        <header class="top">
+            <!-- LOGO -->
+            <h1>Generate</h1>
+            <span class="slash" aria-hidden="true">/</span>
+            <span class="where" id="repository"></span>
+        </header>
+        <main class="body">
+            <nav class="rail" aria-label="Generators">
+                <label class="search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.5-3.5" />
+                    </svg>
+                    <input
+                        id="search"
+                        type="search"
+                        placeholder="Search generators"
+                        aria-label="Search generators"
+                    />
+                    <kbd>/</kbd>
+                </label>
+                <div id="list" class="list"></div>
+            </nav>
+            <div class="work">
+                <section id="form" class="form" aria-label="Options"></section>
+                <footer class="bar">
+                    <div class="command">
+                        <span class="prompt" aria-hidden="true">$</span>
+                        <code id="command"></code>
+                        <button
+                            type="button"
+                            id="copy"
+                            class="icon"
+                            title="Copy the command"
+                            aria-label="Copy the command"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="9" y="9" width="12" height="12" rx="2" />
+                                <path
+                                    d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+                    <button type="button" id="generate" class="button primary">
+                        Generate <kbd id="shortcut"></kbd>
+                    </button>
+                </footer>
+            </div>
+            <aside class="preview" aria-label="Preview">
+                <div class="preview-head">
+                    <h2>Files</h2>
+                    <span id="counts" class="counts"></span>
+                </div>
+                <div id="tree" class="tree"></div>
+                <div class="code" id="code-box">
+                    <div class="code-head" id="code-name"></div>
+                    <div class="code-body">
+                        <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+                        <pre id="code"></pre>
+                    </div>
+                </div>
+            </aside>
+        </main>
+        <div id="toast" class="toast" role="status" aria-live="polite">
+            <i aria-hidden="true"></i><span id="toast-text"></span>
+        </div>
+        <script id="form-data" type="application/json">
+            /* DATA */
+        </script>
+        <!-- HOST -->
+        <script type="module">
+            /* SCRIPT */
+        </script>
+    </body>
+</html>

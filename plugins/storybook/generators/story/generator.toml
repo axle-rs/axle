@@ -1,0 +1,25 @@
+description = "Stories for a React component, beside the component"
+destination = "{{ folder(package) }}/{{ directory }}"
+
+[variables.name]
+prompt = "The component's name"
+help = "The file it's exported from has the same name, such as Button for Button.tsx."
+pattern = "[A-Z][A-Za-z0-9]*"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["storybook"]
+
+[variables.framework]
+prompt = "The Storybook framework"
+help = "The one the package's .storybook/main.ts names."
+choices = ["react-vite", "nextjs-vite", "nextjs", "react-webpack5"]
+titles = { react-vite = "React with Vite", nextjs-vite = "Next.js with Vite", nextjs = "Next.js", react-webpack5 = "React with webpack 5" }
+default = "react-vite"
+
+[variables.directory]
+prompt = "The component's folder"
+help = "Where the component is, in the package's folder."
+default = "src/components"
+advanced = true

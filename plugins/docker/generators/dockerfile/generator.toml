@@ -1,0 +1,18 @@
+description = "A Dockerfile for a package, which builds it and serves what it built"
+destination = "{{ folder(package) }}"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+
+[variables.serve]
+prompt = "What the image runs"
+choices = ["node", "static"]
+titles = { node = "Its start script, on Node.js", static = "Its built files, with nginx" }
+default = "node"
+
+[variables.output]
+prompt = "The build's output folder"
+help = "Where its build writes, in the package's folder."
+default = "dist"
+advanced = true

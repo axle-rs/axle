@@ -1,0 +1,72 @@
+{
+    "formatVersion": 1,
+    "packageManager": "npm",
+    "packages": [
+        {
+            "name": "@acme/docs",
+            "path": "apps/docs",
+            "kind": "package",
+            "scripts": ["test"],
+            "dependencies": [],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "test",
+                    "command": "node ../../tests.mjs",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "apps/docs/package.json",
+                        "line": 5
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@acme/web",
+            "path": "apps/web",
+            "kind": "package",
+            "scripts": ["test"],
+            "dependencies": ["@acme/ui"],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "test",
+                    "command": "node ../../tests.mjs",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "apps/web/package.json",
+                        "line": 5
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@acme/ui",
+            "path": "packages/ui",
+            "kind": "package",
+            "scripts": ["test"],
+            "dependencies": [],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "test",
+                    "command": "node ../../tests.mjs",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/ui/package.json",
+                        "line": 5
+                    }
+                }
+            ]
+        }
+    ]
+}

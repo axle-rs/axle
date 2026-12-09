@@ -1,0 +1,19 @@
+description = "Sets ESLint up in a package: a flat config, with typescript-eslint for TypeScript, a lint script and what they need"
+destination = "{{ folder(package) }}"
+conflicts = [
+    "eslint.config.js",
+    "eslint.config.mjs",
+    "eslint.config.cjs",
+    "eslint.config.ts",
+    "eslint.config.mts",
+    "eslint.config.cts",
+]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+
+[variables.react]
+prompt = "Check React hooks"
+help = "Adds eslint-plugin-react-hooks, for a package that uses React."
+kind = "yes-no"

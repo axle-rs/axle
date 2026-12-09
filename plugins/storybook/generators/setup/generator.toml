@@ -1,0 +1,13 @@
+description = "Sets Storybook up in a package: its config, scripts and what it needs"
+destination = "{{ folder(package) }}"
+conflicts = [".storybook"]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+
+[variables.framework]
+prompt = "Framework"
+choices = ["react-vite", "vue3-vite", "sveltekit"]
+titles = { react-vite = "React with Vite", vue3-vite = "Vue with Vite", sveltekit = "SvelteKit" }
+default = "react-vite"

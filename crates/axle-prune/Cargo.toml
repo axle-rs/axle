@@ -1,0 +1,21 @@
+[package]
+name = "axle-prune"
+description = "Trims a lockfile to the packages axle prune keeps, for pnpm, npm, Yarn, Bun, nub and aube"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-lockfiles.workspace = true
+axle-paths.workspace = true
+jsonc-parser.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

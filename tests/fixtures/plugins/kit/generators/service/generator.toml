@@ -1,0 +1,5 @@
+description = "A service the kit plugin runs"
+
+[variables.name]
+prompt = "The service's name"
+pattern = "[a-z][a-z0-9-]*"

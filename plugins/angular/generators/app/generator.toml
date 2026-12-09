@@ -1,0 +1,18 @@
+description = "An Angular app, with standalone components, the router and Vitest"
+creates = "app"
+
+[variables.name]
+prompt = "The app's name"
+help = "Its name in package.json, such as web."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+
+[variables.styling]
+prompt = "Styles"
+choices = ["css", "scss"]
+titles = { css = "CSS", scss = "Sass" }
+default = "css"
+
+[variables.test]
+prompt = "Unit tests with Vitest"
+kind = "yes-no"
+default = true

@@ -1,0 +1,84 @@
+<idea-plugin>
+    <id>dev.axlers.axle</id>
+    <name>Axle</name>
+    <vendor url="https://axlers.dev">Axle</vendor>
+    <description><![CDATA[
+<p><a href="https://axlers.dev">Axle</a>, the build tool for monorepos, in IntelliJ IDEA, WebStorm and the other JetBrains IDEs. Fast, cached builds. One binary, zero config.</p>
+<ul>
+<li><b>The Axle tool window</b> lists every package and its tasks, with whether each would come from the cache and when it last ran, updated as you save. Run a task, run it without its dependencies, or ask why it missed the cache.</li>
+<li><b>A gutter icon</b> beside each script in <code>package.json</code> runs it with Axle.</li>
+<li><b>Runs</b> appear in the Run tool window, through an Axle run configuration that you can save and share.</li>
+<li><b>Show Task Graph</b> draws the tasks of a run, each after what it waits for.</li>
+<li><b>Generate…</b> opens one form with every generator, the repository's, each plugin's and the built-in ones, with a live preview of the files it would write. The generators of plugins you haven't added are listed too, with a button that adds the plugin.</li>
+<li><b>Show Settings</b> shows the settings of the package you're in.</li>
+<li><b><code>axle.toml</code></b> gets errors as you type, completion, hover and go-to-definition.</li>
+<li><b>Set Up Axle</b> adds Axle to a repository without it.</li>
+</ul>
+<p>Needs Axle in the repository: see <a href="https://axlers.dev/docs/getting-started/installation/">Installation</a>.</p>
+]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.json</depends>
+    <depends>com.intellij.modules.jcef</depends>
+    <depends>com.intellij.modules.lsp</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Axle" anchor="right" icon="/icons/axle.svg" factoryClass="dev.axlers.axle.AxleToolWindow"/>
+        <projectConfigurable parentId="tools" id="dev.axlers.axle" displayName="Axle" instance="dev.axlers.axle.AxleConfigurable"/>
+        <configurationType implementation="dev.axlers.axle.AxleRunConfigurationType"/>
+        <runLineMarkerContributor language="JSON" implementationClass="dev.axlers.axle.AxleRunLineMarker"/>
+        <postStartupActivity implementation="dev.axlers.axle.AxleStartup"/>
+        <notificationGroup id="Axle" displayType="BALLOON"/>
+        <fileEditorProvider implementation="dev.axlers.axle.GenerateEditorProvider"/>
+        <platform.lsp.integrationProvider implementation="dev.axlers.axle.AxleLanguageServer"/>
+    </extensions>
+
+    <projectListeners>
+        <listener class="dev.axlers.axle.AxleFiles" topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+    </projectListeners>
+
+    <applicationListeners>
+        <listener class="dev.axlers.axle.AxleTrust" topic="com.intellij.ide.trustedProjects.TrustedProjectsListener"/>
+    </applicationListeners>
+
+    <actions>
+        <action id="Axle.Refresh" class="dev.axlers.axle.RefreshAction" text="Refresh" description="Ask Axle for the tasks again" icon="AllIcons.Actions.Refresh"/>
+        <action id="Axle.Run" class="dev.axlers.axle.RunAction" text="Run Task" description="Run the task with the tasks it depends on" icon="AllIcons.Actions.Execute"/>
+        <action id="Axle.RunOnly" class="dev.axlers.axle.RunOnlyAction" text="Run Task Without Dependencies" description="Run only this task, with axle run --only" icon="AllIcons.Actions.Rerun"/>
+        <action id="Axle.ExplainMiss" class="dev.axlers.axle.ExplainMissAction" text="Explain Cache Miss" description="Show why the task would not come from the cache"/>
+        <action id="Axle.ShowSettings" class="dev.axlers.axle.ShowSettingsAction" text="Show Settings" description="Show axle show for the package"/>
+        <action id="Axle.ShowGraph" class="dev.axlers.axle.ShowGraphAction" text="Show Task Graph" description="Draw the tasks a run would start" icon="AllIcons.Graph.Layout"/>
+        <action id="Axle.Generate" class="dev.axlers.axle.GenerateAction" text="Generate…" description="Fill in a generator's values, preview the files, and generate them" icon="AllIcons.Actions.AddFile"/>
+        <action id="Axle.SetUp" class="dev.axlers.axle.SetUpAction" text="Set Up Axle" description="Add Axle to this repository and install it" icon="AllIcons.General.Add"/>
+        <action id="Axle.ShowVersion" class="dev.axlers.axle.ShowVersionAction" text="Show Version" description="Show the Axle plugin's version"/>
+        <action id="Axle.OpenSettings" class="dev.axlers.axle.OpenSettingsAction" text="Axle Settings" description="Choose which Axle binary to use" icon="AllIcons.General.Settings"/>
+
+        <group id="Axle.Toolbar">
+            <reference ref="Axle.Refresh"/>
+            <reference ref="Axle.Run"/>
+            <reference ref="Axle.ShowGraph"/>
+            <reference ref="Axle.Generate"/>
+            <reference ref="Axle.SetUp"/>
+            <separator/>
+            <reference ref="Axle.OpenSettings"/>
+        </group>
+
+        <group id="Axle.TaskMenu">
+            <reference ref="Axle.Run"/>
+            <reference ref="Axle.RunOnly"/>
+            <separator/>
+            <reference ref="Axle.ExplainMiss"/>
+            <reference ref="Axle.ShowSettings"/>
+            <reference ref="Axle.ShowGraph"/>
+        </group>
+
+        <group id="Axle.Tools" text="Axle" popup="true" icon="/icons/axle.svg">
+            <reference ref="Axle.Refresh"/>
+            <reference ref="Axle.ShowGraph"/>
+            <reference ref="Axle.Generate"/>
+            <reference ref="Axle.ShowSettings"/>
+            <reference ref="Axle.SetUp"/>
+            <reference ref="Axle.ShowVersion"/>
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </group>
+    </actions>
+</idea-plugin>

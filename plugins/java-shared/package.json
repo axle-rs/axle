@@ -1,0 +1,16 @@
+{
+    "name": "axle-java-shared",
+    "version": "1.0.0",
+    "private": true,
+    "description": "The Java code the Gradle and Maven plugins share: JSON, JSON-RPC, finding files and reading task settings",
+    "license": "MIT OR Apache-2.0",
+    "type": "module",
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "test": "node ../../scripts/if-installed.ts javac --release 22 -Xlint:all -Werror -d build/test --source-path src test/axle/plugin/SharedTest.java test/axle/plugin/Check.java && node ../../scripts/if-installed.ts java -cp build/test axle.plugin.SharedTest"
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "typescript": "catalog:"
+    }
+}

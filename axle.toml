@@ -1,0 +1,11 @@
+[release]
+mode = "fixed"
+changelog = false
+hosting = "github"
+alsoUpdate = ["Cargo.toml"]
+
+[[release.groups]]
+name = "editors"
+packages = ["axle"]
+tag = "editors-v{version}"
+alsoUpdate = ["editors/jetbrains/gradle.properties"]

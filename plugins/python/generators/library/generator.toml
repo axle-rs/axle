@@ -1,0 +1,7 @@
+description = "A Python library with uv, which the repository's other projects import"
+destination = "packages/{{ name }}"
+
+[variables.name]
+prompt = "The library's name"
+help = "Its folder in packages and its name in pyproject.toml, such as acme-core."
+pattern = "[a-z][a-z0-9_-]*"

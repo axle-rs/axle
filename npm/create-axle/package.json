@@ -1,0 +1,44 @@
+{
+    "name": "create-axle",
+    "version": "1.0.0",
+    "description": "Create a new monorepo with Axle set up: npm create axle@latest",
+    "keywords": [
+        "axle",
+        "create",
+        "monorepo",
+        "scaffold",
+        "template"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "npm/create-axle"
+    },
+    "bin": {
+        "create-axle": "bin/create-axle.js"
+    },
+    "files": [
+        "bin"
+    ],
+    "type": "module",
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "prepack": "pnpm build && node ../../scripts/licenses.ts .",
+        "test": "pnpm build && vitest run --dir test",
+        "typecheck": "tsc -p . --noEmit"
+    },
+    "dependencies": {
+        "@axle-rs/axle": "workspace:*"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

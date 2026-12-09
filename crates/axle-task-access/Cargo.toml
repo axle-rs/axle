@@ -1,0 +1,25 @@
+[package]
+name = "axle-task-access"
+description = "Notices the inputs a task doesn't declare, by following the files it reads or by running it in a copy of the repository"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+tempfile.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+junction.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+pete.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true

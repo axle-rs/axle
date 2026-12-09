@@ -1,0 +1,16 @@
+[package]
+name = "axle-boundaries"
+description = "Checks which projects may depend on which, using tags, and catches imports of packages a project does not declare, for axle boundaries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true

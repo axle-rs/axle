@@ -1,0 +1,44 @@
+description = "A Vue app, built with Vite, Nuxt or Rsbuild"
+creates = "app"
+
+[variables.name]
+prompt = "The app's name"
+help = "Its name in package.json, such as web."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+group = "Basics"
+
+[variables.framework]
+prompt = "Framework"
+choices = ["vite", "nuxt", "rsbuild"]
+titles = { vite = "Vite", nuxt = "Nuxt", rsbuild = "Rsbuild" }
+default = "vite"
+group = "How it's built"
+
+[variables.router]
+prompt = "Vue Router"
+kind = "yes-no"
+default = true
+when = { framework = ["vite", "rsbuild"] }
+group = "How it's built"
+
+[variables.styling]
+prompt = "Styling"
+choices = ["none", "tailwind"]
+titles = { none = "Plain CSS", tailwind = "Tailwind CSS" }
+default = "none"
+group = "Styling"
+
+[variables.test]
+prompt = "Unit tests with Vitest"
+help = "With Testing Library, in jsdom."
+kind = "yes-no"
+default = true
+group = "Tools"
+
+[variables.telemetry]
+prompt = "Share anonymous usage data with Nuxt"
+help = "Nuxt's telemetry. When this isn't set, nuxt dev stops to ask on its first run."
+kind = "yes-no"
+default = false
+when = { framework = ["nuxt"] }
+group = "Tools"

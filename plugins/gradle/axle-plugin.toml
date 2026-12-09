@@ -1,0 +1,5 @@
+name = "gradle"
+title = "Gradle"
+protocol = 1
+command = ["java", "src/axle/gradle/Main.java"]
+generators = "generators"

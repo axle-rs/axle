@@ -1,0 +1,58 @@
+{
+    "name": "@axle-rs/plugin",
+    "version": "1.0.0",
+    "description": "The TypeScript kit for writing Axle plugins",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "monorepo",
+        "plugin"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "npm/plugin"
+    },
+    "files": [
+        "dist"
+    ],
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./generators": {
+            "types": "./dist/generators.d.ts",
+            "default": "./dist/generators.js"
+        },
+        "./javascript": {
+            "types": "./dist/javascript.d.ts",
+            "default": "./dist/javascript.js"
+        },
+        "./testing": {
+            "types": "./dist/testing.d.ts",
+            "default": "./dist/testing.js"
+        }
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "typecheck": "tsc -p . --noEmit",
+        "test": "vitest run",
+        "prepack": "pnpm build && node ../../scripts/licenses.ts ."
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

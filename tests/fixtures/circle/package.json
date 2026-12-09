@@ -1,0 +1,7 @@
+{
+    "name": "fixture-circle",
+    "private": true,
+    "workspaces": [
+        "packages/*"
+    ]
+}

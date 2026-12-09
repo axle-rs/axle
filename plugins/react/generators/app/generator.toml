@@ -1,0 +1,49 @@
+description = "A React app, built with Vite, Next.js, React Router, Rsbuild, Rspack or webpack"
+creates = "app"
+
+[variables.name]
+prompt = "The app's name"
+help = "Its name in package.json, such as web."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+group = "Basics"
+
+[variables.framework]
+prompt = "Framework"
+choices = ["vite", "next", "react-router", "rsbuild", "rspack", "webpack"]
+titles = { vite = "Vite", next = "Next.js", react-router = "React Router", rsbuild = "Rsbuild", rspack = "Rspack", webpack = "webpack" }
+default = "vite"
+group = "How it's built"
+
+[variables.routing]
+prompt = "Routing"
+choices = ["none", "react-router", "tanstack-router"]
+titles = { none = "None", react-router = "React Router", tanstack-router = "TanStack Router" }
+default = "react-router"
+when = { framework = ["vite", "rsbuild", "rspack", "webpack"] }
+group = "How it's built"
+
+[variables.src]
+prompt = "Keep the code in src/"
+kind = "yes-no"
+default = false
+when = { framework = "next" }
+group = "How it's built"
+
+[variables.styling]
+prompt = "Styling"
+choices = ["css-modules", "tailwind", "none"]
+titles = { css-modules = "CSS modules", tailwind = "Tailwind CSS", none = "None" }
+default = "css-modules"
+group = "Styling"
+
+[variables.test]
+prompt = "Unit tests with Vitest"
+help = "With Testing Library, in jsdom."
+kind = "yes-no"
+default = true
+group = "Tools"
+
+[variables.e2e]
+prompt = "End-to-end tests with Playwright"
+kind = "yes-no"
+group = "Tools"

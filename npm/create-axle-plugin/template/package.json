@@ -1,0 +1,29 @@
+{
+    "name": "{{name}}",
+    "version": "0.1.0",
+    "description": "An Axle plugin",
+    "keywords": [
+        "axle-plugin"
+    ],
+    "files": [
+        "axle-plugin.toml",
+        "dist"
+    ],
+    "type": "module",
+    "scripts": {
+        "build": "esbuild src/main.ts --bundle --platform=node --format=esm --outfile=dist/plugin.js",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "prepack": "npm run build"
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "^{{version}}",
+        "@types/node": "^26.6.11",
+        "esbuild": "^0.28.2",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

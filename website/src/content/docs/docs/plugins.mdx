@@ -1,0 +1,42 @@
+---
+title: Plugins
+description: Every official plugin and those the community publishes, and how to list yours.
+---
+
+import PluginList from '../../../components/PluginList.astro'
+
+Plugins teach Axle other languages and tools. Add one to a repository by its name:
+
+```sh
+axle add vite
+```
+
+[`axle plugins`](/docs/reference/plugins/#finding-plugins) shows the same lists in the terminal, with the plugins the repository uses.
+
+## Official
+
+Built and tested alongside Axle. Each has a page with its tasks and settings.
+
+<PluginList kind="official" />
+
+## Community
+
+Written and published by their authors. Read a plugin's code before you run it, as with any dependency.
+
+<PluginList kind="community" />
+
+## Add yours
+
+[Write a plugin](/docs/extending-axle/writing-a-plugin/) in any language and publish it, usually to npm. Then open a pull request that adds it to [`plugins/community/plugins.json`](https://github.com/axle-rs/axle/blob/main/plugins/community/plugins.json):
+
+```json
+{
+    "name": "cobol",
+    "description": "Builds and tests COBOL programs with GnuCOBOL",
+    "source": "npm:axle-plugin-cobol",
+    "repository": "https://github.com/example/axle-plugin-cobol",
+    "generators": ["program"]
+}
+```
+
+`name` is what `axle add` takes, so it can't be one another plugin has. `source` says where the plugin is, as under `[plugins]` in `axle.toml`, usually an npm package without a version, so `axle add` picks the version that matches the Axle running it, if the plugin has one, or the latest. Once the pull request is merged, the plugin shows up here, and in `axle plugins` and `axle add` from the next version of Axle. `generators` lists the generators the plugin ships, by their folder names, so people see them before adding it; leave it out when there are none.

@@ -1,0 +1,318 @@
+{
+    "type": "object",
+    "properties": {
+        "run": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+        }
+    },
+    "required": ["run"],
+    "oneOf": [
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "watch-change"
+                },
+                "files": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": ["event", "files"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "run-started"
+                },
+                "protocol": {
+                    "type": "integer",
+                    "format": "uint32",
+                    "minimum": 0
+                },
+                "tasks": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0
+                },
+                "concurrency": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0
+                }
+            },
+            "required": ["event", "protocol", "tasks", "concurrency"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "task-started"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "hash": {
+                    "type": ["string", "null"]
+                }
+            },
+            "required": ["event", "task"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "task-ready"
+                },
+                "task": {
+                    "type": "string"
+                }
+            },
+            "required": ["event", "task"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "task-restarted"
+                },
+                "task": {
+                    "type": "string"
+                }
+            },
+            "required": ["event", "task"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "cache-hit"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "hash": {
+                    "type": "string"
+                },
+                "savedMs": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0
+                },
+                "source": {
+                    "$ref": "#/definitions/CacheSource"
+                }
+            },
+            "required": ["event", "task", "hash", "savedMs", "source"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "cache-stored"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "hash": {
+                    "type": "string"
+                },
+                "remote": {
+                    "type": "boolean"
+                }
+            },
+            "required": ["event", "task", "hash", "remote"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "warning"
+                },
+                "task": {
+                    "type": ["string", "null"]
+                },
+                "code": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "hint": {
+                    "type": "string"
+                }
+            },
+            "required": ["event", "code", "message", "hint"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "input-warning"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "reason": {
+                    "$ref": "#/definitions/InputProblem"
+                },
+                "file": {
+                    "type": ["string", "null"]
+                }
+            },
+            "required": ["event", "task", "reason"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "output"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "stream": {
+                    "$ref": "#/definitions/Stream"
+                },
+                "line": {
+                    "type": "string"
+                }
+            },
+            "required": ["event", "task", "stream", "line"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "task-finished"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/Status"
+                },
+                "exitCode": {
+                    "type": ["integer", "null"],
+                    "format": "int32"
+                },
+                "durationMs": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0
+                }
+            },
+            "required": ["event", "task", "status", "durationMs"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "task-skipped"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "reason": {
+                    "$ref": "#/definitions/Skipped"
+                }
+            },
+            "required": ["event", "task", "reason"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "error"
+                },
+                "code": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "hint": {
+                    "type": "string"
+                }
+            },
+            "required": ["event", "code", "message", "hint"]
+        },
+        {
+            "type": "object",
+            "properties": {
+                "event": {
+                    "type": "string",
+                    "const": "run-finished"
+                },
+                "passed": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0
+                },
+                "cached": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0
+                },
+                "failed": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0
+                },
+                "skipped": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0
+                },
+                "durationMs": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0
+                }
+            },
+            "required": ["event", "passed", "cached", "failed", "skipped", "durationMs"]
+        }
+    ],
+    "title": "An event that axle run --json and axle watch --json print",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "definitions": {
+        "CacheSource": {
+            "type": "string",
+            "enum": ["local", "remote"]
+        },
+        "InputProblem": {
+            "type": "string",
+            "enum": ["read", "failed", "differs"]
+        },
+        "Stream": {
+            "type": "string",
+            "enum": ["stdout", "stderr"]
+        },
+        "Status": {
+            "type": "string",
+            "enum": ["passed", "cached", "failed", "stopped"]
+        },
+        "Skipped": {
+            "type": "string",
+            "enum": ["dependency-failed", "stopped"]
+        }
+    }
+}

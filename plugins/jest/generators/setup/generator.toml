@@ -1,0 +1,24 @@
+description = "Sets Jest up in a package: its config for TypeScript, the test types, a test script and what it needs"
+destination = "{{ folder(package) }}"
+conflicts = [
+    "jest.config.ts",
+    "jest.config.js",
+    "jest.config.mjs",
+    "jest.config.cjs",
+    "jest.config.json",
+    "vitest.config.ts",
+    "vitest.config.mts",
+    "vitest.config.js",
+    "vitest.config.mjs",
+]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+
+[variables.environment]
+prompt = "Where tests run"
+help = "jsdom gives tests a browser's document."
+choices = ["node", "jsdom"]
+titles = { node = "Node.js", jsdom = "jsdom, a browser-like DOM" }
+default = "node"

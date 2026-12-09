@@ -1,0 +1,13 @@
+description = "Sets Prisma up in a package: a schema with a first model, its config, scripts and the client"
+destination = "{{ folder(package) }}"
+conflicts = ["prisma/schema.prisma", "prisma.config.ts"]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+
+[variables.database]
+prompt = "Database"
+choices = ["postgresql", "mysql", "sqlite"]
+titles = { postgresql = "PostgreSQL", mysql = "MySQL", sqlite = "SQLite" }
+default = "postgresql"

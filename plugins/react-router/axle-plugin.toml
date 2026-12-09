@@ -1,0 +1,5 @@
+name = "react-router"
+title = "React Router"
+protocol = 1
+command = ["node", "dist/plugin.js"]
+generators = "generators"

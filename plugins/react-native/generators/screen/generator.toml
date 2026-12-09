@@ -1,0 +1,20 @@
+description = "A screen in an Expo Router app"
+destination = "{{ folder(app) }}/{{ directory }}"
+
+[variables.app]
+prompt = "Which app"
+help = "The Expo app the screen goes in."
+choices = "packages"
+uses = ["react-native"]
+
+[variables.route]
+prompt = "The screen's route"
+help = "Its file in the app folder, without .tsx, such as settings, (tabs)/profile or posts/[id]."
+pattern = '[a-z0-9_.()\[\]-]+(/[a-z0-9_.()\[\]-]+)*'
+
+[variables.directory]
+prompt = "The app folder"
+help = "Where Expo Router's routes are, in the app's folder."
+choices = ["app", "src/app"]
+default = "app"
+advanced = true

@@ -1,0 +1,39 @@
+{
+    "name": "@axle-rs/plugin-vue",
+    "version": "1.0.0",
+    "description": "Axle plugin for Vue: generators for Vue apps, libraries, components and composables",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "vue"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "plugins/vue"
+    },
+    "files": [
+        "axle-plugin.toml",
+        "generators"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=22.18"
+    }
+}

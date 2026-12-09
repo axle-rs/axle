@@ -1,0 +1,7 @@
+description = "A Go package other modules import, in its own module"
+destination = "packages/{{ name }}"
+
+[variables.name]
+prompt = "The package's name"
+help = "Its folder in packages, its module path and its package name, such as mathx."
+pattern = "[a-z][a-z0-9]*"

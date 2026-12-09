@@ -1,0 +1,53 @@
+:root {
+    color-scheme: light dark;
+    --page: light-dark(hsl(0, 0%, 100%), hsl(240, 6%, 7%));
+    --panel: light-dark(hsl(240, 11%, 98.5%), hsl(240, 5%, 9%));
+    --field: light-dark(hsl(0, 0%, 100%), hsl(240, 5%, 11%));
+    --raised: light-dark(hsl(240, 8%, 95%), hsl(240, 5%, 14%));
+    --selected: light-dark(hsl(252, 70%, 96%), hsl(250, 22%, 17%));
+    --line: light-dark(hsl(240, 6%, 91%), hsl(240, 4%, 15%));
+    --border: light-dark(hsl(240, 6%, 87%), hsl(240, 4%, 20%));
+    --border-strong: light-dark(hsl(240, 5%, 78%), hsl(240, 4%, 28%));
+    --text: light-dark(hsl(240, 8%, 22%), hsl(240, 6%, 84%));
+    --text-strong: light-dark(hsl(240, 12%, 9%), hsl(240, 10%, 97%));
+    --muted: light-dark(hsl(240, 5%, 38%), hsl(240, 4%, 64%));
+    --faint: light-dark(hsl(240, 4%, 45%), hsl(240, 4%, 55%));
+    --accent: light-dark(hsl(258, 72%, 54%), hsl(256, 88%, 70%));
+    --accent-low: light-dark(hsla(258, 72%, 54%, 0.1), hsla(256, 88%, 66%, 0.14));
+    --accent-text: light-dark(hsl(258, 65%, 40%), hsl(256, 100%, 86%));
+    --ring: light-dark(hsla(258, 72%, 54%, 0.25), hsla(256, 88%, 66%, 0.35));
+    --button: light-dark(hsl(258, 72%, 54%), hsl(258, 80%, 60%));
+    --button-hover: light-dark(hsl(258, 72%, 48%), hsl(258, 80%, 65%));
+    --button-text: hsl(0, 0%, 100%);
+    --track: light-dark(hsl(240, 5%, 82%), hsl(240, 4%, 26%));
+    --shadow-color: light-dark(hsla(240, 10%, 10%, 0.06), hsla(0, 0%, 0%, 0.4));
+    --shadow: 0 1px 2px var(--shadow-color);
+    --success: light-dark(hsl(150, 60%, 34%), hsl(140, 60%, 62%));
+    --info: light-dark(hsl(212, 80%, 44%), hsl(210, 100%, 69%));
+    --warning: light-dark(hsl(32, 90%, 40%), hsl(38, 90%, 62%));
+    --warning-low: light-dark(hsla(38, 92%, 50%, 0.14), hsla(38, 90%, 55%, 0.16));
+    --danger: light-dark(hsl(0, 70%, 46%), hsl(0, 80%, 70%));
+    --danger-low: light-dark(hsla(0, 70%, 50%, 0.07), hsla(0, 80%, 60%, 0.1));
+    --passed: var(--success);
+    --cached: var(--info);
+    --running: light-dark(hsl(258, 72%, 54%), hsl(260, 100%, 76%));
+    --failed: var(--danger);
+    --stopped: var(--warning);
+    --skipped: var(--faint);
+    --radius-small: 4px;
+    --radius: 6px;
+    --radius-large: 8px;
+    --font:
+        'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto,
+        'Helvetica Neue', Arial, sans-serif;
+    --mono:
+        'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+}

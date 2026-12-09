@@ -1,0 +1,6 @@
+description = "A new project with a Makefile"
+destination = "projects"
+
+[variables.name]
+prompt = "The project's name"
+pattern = "[a-z][a-z0-9-]*"

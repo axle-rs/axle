@@ -1,0 +1,4 @@
+name = "conformance"
+title = "Conformance"
+protocol = 1
+command = ["node", "dist/plugin.js"]

@@ -1,0 +1,12 @@
+description = "A Go program, in its own module"
+destination = "apps/{{ name }}"
+
+[variables.name]
+prompt = "The program's name"
+help = "Its folder in apps and its module path, such as api."
+pattern = "[a-z][a-z0-9_-]*"
+
+[variables.http]
+prompt = "Serve HTTP"
+help = "Starts a server with net/http instead of printing a greeting."
+kind = "yes-no"

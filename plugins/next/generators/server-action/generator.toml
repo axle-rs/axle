@@ -1,0 +1,19 @@
+description = "A file of Server Actions in a Next.js app, which forms and Client Components call"
+destination = "{{ folder(app) }}/{{ directory }}"
+
+[variables.name]
+prompt = "The action's name"
+help = "In camelCase, such as createPost."
+pattern = "[a-z][A-Za-z0-9]*"
+
+[variables.app]
+prompt = "Which app"
+help = "The Next.js app the action goes in."
+choices = "packages"
+uses = ["next"]
+
+[variables.directory]
+prompt = "The actions' folder"
+help = "Where Server Actions are, in the app's folder."
+default = "app/actions"
+advanced = true

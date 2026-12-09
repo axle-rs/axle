@@ -1,0 +1,18 @@
+{
+    "plugins": [
+        {
+            "name": "detox",
+            "description": "Build every app with a Detox config for end-to-end tests, and run them.",
+            "source": "npm:@axle-rs/plugin-detox",
+            "repository": "https://github.com/axle-rs/axle-plugins/tree/main/plugins/detox",
+            "generators": ["setup"]
+        },
+        {
+            "name": "rolldown",
+            "description": "Build every package with a Rolldown config, with the output cached.",
+            "source": "npm:@axle-rs/plugin-rolldown",
+            "repository": "https://github.com/axle-rs/axle-plugins/tree/main/plugins/rolldown",
+            "generators": ["setup"]
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+description = "Sets Biome up in a package: its config, check scripts and the Biome package"
+destination = "{{ folder(package) }}"
+conflicts = ["biome.json", "biome.jsonc"]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"

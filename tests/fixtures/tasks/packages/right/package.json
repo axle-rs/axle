@@ -1,0 +1,10 @@
+{
+    "name": "@fixture/right",
+    "private": true,
+    "scripts": {
+        "build": "echo right"
+    },
+    "dependencies": {
+        "@fixture/core": "*"
+    }
+}

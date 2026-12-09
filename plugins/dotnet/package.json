@@ -1,0 +1,43 @@
+{
+    "name": "@axle-rs/plugin-dotnet",
+    "version": "1.0.0",
+    "description": "Axle plugin for .NET: C# and F# solutions and projects, tasks run through dotnet, packages.lock.json hashing, and generators for .NET apps and libraries",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "csharp",
+        "dotnet",
+        "fsharp"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "plugins/dotnet"
+    },
+    "files": [
+        "axle-plugin.toml",
+        "main.cs",
+        "src/*.cs",
+        "generators"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "lint": "node ../../scripts/if-installed.ts dotnet format tests --verify-no-changes",
+        "test": "node ../../scripts/if-installed.ts dotnet test tests",
+        "prepack": "node ../../scripts/licenses.ts ."
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "typescript": "catalog:"
+    },
+    "engines": {
+        "node": ">=22.18"
+    }
+}

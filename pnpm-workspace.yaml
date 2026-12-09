@@ -1,0 +1,25 @@
+packages:
+    - benchmarks
+    - editors/*
+    - npm/*
+    - plugins/*
+    - form
+    - graph
+    - inspector
+    - scripts
+    - website
+catalog:
+    '@types/node': 26.6.11
+    esbuild: 0.28.2
+    typescript: 7.0.2
+    vitest: 5.1.2
+minimumReleaseAgeExclude:
+    - oxfmt
+    - oxlint
+    - '@oxfmt/*'
+    - '@oxlint/*'
+allowBuilds:
+    '@vscode/vsce-sign': true
+    esbuild: true
+overrides:
+    '@vscode/vsce>minimatch': ^11.0.10

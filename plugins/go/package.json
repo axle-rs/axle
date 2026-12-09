@@ -1,0 +1,43 @@
+{
+    "name": "@axle-rs/plugin-go",
+    "version": "1.0.0",
+    "description": "Axle plugin for Go: modules and workspaces, tasks run through go, go.sum hashing, and generators for Go apps and libraries",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "go",
+        "golang"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "plugins/go"
+    },
+    "files": [
+        "axle-plugin.toml",
+        "go.mod",
+        "*.go",
+        "!*_test.go",
+        "generators"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "lint": "node ../../scripts/if-installed.ts go vet ./... && node ../../scripts/if-installed.ts gofmt -d .",
+        "test": "node ../../scripts/if-installed.ts go test ./...",
+        "prepack": "node ../../scripts/licenses.ts ."
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "typescript": "catalog:"
+    },
+    "engines": {
+        "node": ">=22.18"
+    }
+}

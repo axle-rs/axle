@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an idea or improvement for Axle
+labels: [enhancement]
+body:
+    - type: textarea
+      id: problem
+      attributes:
+          label: What problem would this solve?
+          description: Describe the situation you're in, not the solution yet.
+      validations:
+          required: true
+    - type: textarea
+      id: idea
+      attributes:
+          label: What would you like Axle to do?
+      validations:
+          required: true
+    - type: textarea
+      id: alternatives
+      attributes:
+          label: What do you do today instead?
+          description: Workarounds, or other tools you use for this.

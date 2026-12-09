@@ -1,0 +1,5 @@
+name = "go"
+title = "Go"
+protocol = 1
+command = ["go", "run", "."]
+generators = "generators"

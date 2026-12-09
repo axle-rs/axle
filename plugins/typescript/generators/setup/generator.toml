@@ -1,0 +1,13 @@
+description = "Sets TypeScript up in a package: its tsconfig, a typecheck script and the typescript package"
+destination = "{{ folder(package) }}"
+conflicts = ["tsconfig.json"]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+
+[variables.environment]
+prompt = "Where its code runs"
+choices = ["node", "browser"]
+titles = { node = "Node.js", browser = "The browser" }
+default = "node"

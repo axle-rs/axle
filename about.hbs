@@ -1,0 +1,14 @@
+# Third-party licenses
+
+Axle's binaries are built with these crates. Each license's text follows the crates that use it.
+{{#each licenses}}
+
+## {{{name}}}
+
+{{#each used_by}}- [{{{crate.name}}} {{crate.version}}]({{#if crate.repository}}{{crate.repository}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}})
+{{/each}}
+
+```text
+{{{text}}}
+```
+{{/each}}

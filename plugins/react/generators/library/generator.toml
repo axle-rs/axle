@@ -1,0 +1,19 @@
+description = "A React component library the repository's apps import, built with tsdown, Vite or Rollup"
+creates = "package"
+
+[variables.name]
+prompt = "The library's name"
+help = "Its name in package.json, such as @acme/ui."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+
+[variables.bundler]
+prompt = "Built with"
+choices = ["tsdown", "vite", "rollup"]
+titles = { tsdown = "tsdown", vite = "Vite", rollup = "Rollup" }
+default = "tsdown"
+
+[variables.test]
+prompt = "Unit tests with Vitest"
+help = "With Testing Library, in jsdom."
+kind = "yes-no"
+default = true

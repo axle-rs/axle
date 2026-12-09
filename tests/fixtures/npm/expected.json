@@ -1,0 +1,62 @@
+{
+    "formatVersion": 1,
+    "packageManager": "npm",
+    "packages": [
+        {
+            "name": "@fixture/api",
+            "path": "apps/api",
+            "kind": "package",
+            "scripts": ["build", "test"],
+            "dependencies": ["@fixture/config"],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo build",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "apps/api/package.json",
+                        "line": 5
+                    }
+                },
+                {
+                    "name": "test",
+                    "command": "echo test",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "apps/api/package.json",
+                        "line": 6
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@fixture/config",
+            "path": "packages/tools/config",
+            "kind": "package",
+            "scripts": ["build"],
+            "dependencies": [],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo build",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/tools/config/package.json",
+                        "line": 5
+                    }
+                }
+            ]
+        }
+    ]
+}

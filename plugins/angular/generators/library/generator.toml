@@ -1,0 +1,7 @@
+description = "An Angular library the repository's apps import, built with ng-packagr"
+creates = "package"
+
+[variables.name]
+prompt = "The library's name"
+help = "Its name in package.json, such as @acme/ui."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"

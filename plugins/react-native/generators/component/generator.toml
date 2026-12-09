@@ -1,0 +1,24 @@
+description = "A React Native component, with its test if you like"
+destination = "{{ folder(package) }}/{{ directory }}"
+
+[variables.name]
+prompt = "The component's name"
+help = "In PascalCase, such as Avatar."
+pattern = "[A-Z][A-Za-z0-9]*"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["react-native"]
+
+[variables.test]
+prompt = "Write a test"
+help = "With Jest and React Native Testing Library, which the package installs."
+kind = "yes-no"
+default = true
+
+[variables.directory]
+prompt = "The components' folder"
+help = "Where components are, in the package's folder."
+default = "components"
+advanced = true

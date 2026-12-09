@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+        />
+        <title>Axle run</title>
+        <style>
+            /* STYLE */
+        </style>
+    </head>
+    <body>
+        <header>
+            <!-- LOGO -->
+            <h1 id="title"></h1>
+            <p id="totals"></p>
+            <input id="search" type="search" placeholder="Search" aria-label="Search tasks" />
+            <label
+                >Show
+                <select id="status">
+                    <option value="">every task</option>
+                    <option value="passed">passed</option>
+                    <option value="cached">cached</option>
+                    <option value="failed">failed</option>
+                    <option value="stopped">stopped</option>
+                    <option value="skipped">skipped</option>
+                </select>
+            </label>
+        </header>
+        <main>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Task</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Saved</th>
+                        <th scope="col" class="timeline">Timeline</th>
+                    </tr>
+                </thead>
+                <tbody id="tasks"></tbody>
+            </table>
+            <section id="details" hidden></section>
+        </main>
+        <script id="run-data" type="application/json">
+            /* DATA */
+        </script>
+        <script type="module">
+            /* SCRIPT */
+        </script>
+    </body>
+</html>

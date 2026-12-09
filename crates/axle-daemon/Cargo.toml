@@ -1,0 +1,22 @@
+[package]
+name = "axle-daemon"
+description = "The server behind axle daemon, which keeps the repository loaded for an editor and tells it when files change"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-engine.workspace = true
+axle-filewatch.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true

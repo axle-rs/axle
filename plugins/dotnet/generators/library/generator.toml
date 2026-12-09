@@ -1,0 +1,12 @@
+description = "A .NET class library in C#, with an xUnit test project if you like"
+destination = "packages/{{ name }}"
+
+[variables.name]
+prompt = "The project's name"
+help = "Its folder in packages and its project name, such as Acme.Core."
+pattern = "[A-Za-z][A-Za-z0-9.]*"
+
+[variables.test]
+prompt = "A test project with xUnit"
+kind = "yes-no"
+default = true

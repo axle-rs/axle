@@ -1,0 +1,25 @@
+description = "Sets Playwright up in a package: its config, a first test, scripts and what it needs"
+destination = "{{ folder(package) }}"
+conflicts = [
+    "playwright.config.ts",
+    "playwright.config.js",
+    "playwright.config.mjs",
+    "cypress.config.ts",
+    "cypress.config.js",
+    "cypress.config.mjs",
+]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+
+[variables.url]
+prompt = "The address it tests"
+help = "Where the app runs while it's tested. Left empty, it's where the package's framework serves it, such as http://localhost:5173 for Vite."
+default = ""
+advanced = true
+
+[variables.server]
+prompt = "The command that starts the app"
+help = "Playwright runs it before the tests, unless the app is already running."
+default = "npm run dev"

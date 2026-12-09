@@ -1,0 +1,18 @@
+description = "A TypeScript library the repository's packages import, built with tsdown, tsc, Rollup, esbuild or Vite"
+creates = "package"
+
+[variables.name]
+prompt = "The library's name"
+help = "Its name in package.json, such as @acme/utils."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+
+[variables.bundler]
+prompt = "Built with"
+choices = ["tsdown", "tsc", "rollup", "esbuild", "vite"]
+titles = { tsdown = "tsdown", tsc = "tsc", rollup = "Rollup", esbuild = "esbuild", vite = "Vite" }
+default = "tsdown"
+
+[variables.test]
+prompt = "Unit tests with Vitest"
+kind = "yes-no"
+default = true

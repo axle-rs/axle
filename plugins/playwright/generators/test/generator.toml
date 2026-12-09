@@ -1,0 +1,24 @@
+description = "An end-to-end test that opens a page"
+destination = "{{ folder(package) }}/{{ directory }}"
+
+[variables.name]
+prompt = "What it tests"
+help = "Its title in the report, such as checkout or signing in."
+pattern = "[A-Za-z][A-Za-z0-9 -]*"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["@playwright/test"]
+
+[variables.page]
+prompt = "The page it opens"
+help = "A path from the baseURL in playwright.config.ts."
+default = "/"
+pattern = "/.*"
+
+[variables.directory]
+prompt = "The tests' folder"
+help = "The testDir in playwright.config.ts."
+default = "e2e"
+advanced = true

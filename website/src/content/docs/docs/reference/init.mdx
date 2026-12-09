@@ -1,0 +1,41 @@
+---
+title: axle init
+description: Add Axle to an existing repository, with an axle.toml and Axle installed as a dev dependency.
+---
+
+import PackageManagerCommand from '../../../../components/PackageManagerCommand.astro'
+
+```sh
+axle init [--force] [--dry-run]
+```
+
+Adds Axle to the repository you run it in. Before Axle is installed, run it through your package manager:
+
+<PackageManagerCommand action="dlx" name="@axle-rs/axle" args="init" />
+
+It:
+
+- writes an `axle.toml` at the root with the [`#:schema` line](/docs/reference/configuration/#editor-support), since Axle needs no other settings to start
+- adds `@axle-rs/axle` to the root `package.json`'s `devDependencies`, unless it's already a dependency
+- adds `.axle/` to `.gitignore`, unless it's listed
+
+```text
+Created axle.toml
+Updated package.json
+Updated .gitignore
+
+Next, run pnpm install to install Axle.
+```
+
+Then install, as it says, with the repository's package manager:
+
+<PackageManagerCommand action="install" />
+
+`package.json` and `.gitignore` keep their formatting, comments and line endings; only the new lines change. Axle writes all the files or none, so a file it [can't write](/docs/messages/file-not-written/) leaves everything as it was.
+
+## Options
+
+| Option      | What it does                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| `--force`   | replaces an `axle.toml` that is already there; without it, one is an [error](/docs/messages/config-already-exists/) |
+| `--dry-run` | prints the changes as a diff and writes nothing                                                                     |

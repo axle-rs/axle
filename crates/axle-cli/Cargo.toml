@@ -1,0 +1,56 @@
+[package]
+name = "axle-cli"
+description = "The build tool for monorepos. Fast, cached builds. One binary, zero config."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords = ["monorepo", "build-tool", "task-runner", "build-cache", "remote-cache"]
+categories = ["command-line-utilities", "development-tools::build-utils"]
+publish = false
+
+[[bin]]
+name = "axle"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-boundaries.workspace = true
+axle-cache.workspace = true
+axle-config.workspace = true
+axle-daemon.workspace = true
+axle-engine.workspace = true
+axle-generate.workspace = true
+axle-filewatch.workspace = true
+axle-hash.workspace = true
+axle-lsp.workspace = true
+axle-mcp.workspace = true
+axle-profile.workspace = true
+axle-proxy.workspace = true
+axle-query.workspace = true
+axle-repository.workspace = true
+axle-run.workspace = true
+axle-task-graph.workspace = true
+axle-ui.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+ctrlc.workspace = true
+getrandom.workspace = true
+serde_json.workspace = true
+rpassword.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+filedescriptor.workspace = true
+
+[dev-dependencies]
+axle-server.workspace = true
+axle-test-utils.workspace = true
+serde-saphyr.workspace = true
+which.workspace = true
+
+[build-dependencies]
+oxc.workspace = true

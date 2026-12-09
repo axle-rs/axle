@@ -1,0 +1,10 @@
+{
+    "name": "@acme/web",
+    "version": "1.0.0",
+    "scripts": {
+        "test": "node ../../tests.mjs"
+    },
+    "dependencies": {
+        "@acme/ui": "1.0.0"
+    }
+}

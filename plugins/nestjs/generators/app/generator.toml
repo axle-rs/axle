@@ -1,0 +1,12 @@
+description = "A NestJS app, with a first module, controller and service"
+creates = "app"
+
+[variables.name]
+prompt = "The app's name"
+help = "Its name in package.json, such as api."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+
+[variables.test]
+prompt = "Unit tests with Jest"
+kind = "yes-no"
+default = true

@@ -1,0 +1,117 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "import", "node", "promise", "vitest"],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "error",
+        "perf": "error"
+    },
+    "env": {
+        "node": true,
+        "es2024": true
+    },
+    "rules": {
+        "eslint/no-array-constructor": "error",
+        "eslint/no-empty": "error",
+        "eslint/no-empty-function": "error",
+        "eslint/no-promise-executor-return": "error",
+        "eslint/no-use-before-define": [
+            "error",
+            {
+                "functions": false
+            }
+        ],
+        "eslint/no-var": "error",
+        "eslint/radix": "error",
+        "eslint/require-await": "error",
+        "typescript/await-thenable": "error",
+        "typescript/consistent-type-imports": "error",
+        "typescript/no-array-delete": "error",
+        "typescript/no-base-to-string": "error",
+        "typescript/no-confusing-void-expression": [
+            "error",
+            {
+                "ignoreArrowShorthand": true
+            }
+        ],
+        "typescript/no-deprecated": "error",
+        "typescript/no-duplicate-type-constituents": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-for-in-array": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/no-meaningless-void-operator": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-misused-spread": "error",
+        "typescript/no-mixed-enums": "error",
+        "typescript/no-non-null-assertion": "error",
+        "typescript/no-redundant-type-constituents": "error",
+        "typescript/no-unnecessary-boolean-literal-compare": "error",
+        "typescript/no-unnecessary-condition": "error",
+        "typescript/no-unnecessary-template-expression": "error",
+        "typescript/no-unnecessary-type-arguments": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unnecessary-type-parameters": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-unsafe-unary-minus": "error",
+        "typescript/only-throw-error": "error",
+        "typescript/prefer-nullish-coalescing": "error",
+        "typescript/prefer-optional-chain": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/prefer-reduce-type-parameter": "error",
+        "typescript/prefer-return-this-type": "error",
+        "typescript/related-getter-setter-pairs": "error",
+        "typescript/require-array-sort-compare": "error",
+        "typescript/restrict-template-expressions": "error",
+        "typescript/return-await": "error",
+        "typescript/switch-exhaustiveness-check": "error",
+        "typescript/unbound-method": "error",
+        "typescript/use-unknown-in-catch-callback-variable": "error",
+        "unicorn/escape-case": "error",
+        "unicorn/no-array-for-each": "error",
+        "unicorn/no-array-reduce": "error",
+        "unicorn/no-array-sort": "error",
+        "unicorn/no-hex-escape": "error",
+        "unicorn/prefer-code-point": "error",
+        "unicorn/prefer-import-meta-properties": "error",
+        "unicorn/prefer-string-replace-all": "error",
+        "unicorn/prefer-type-error": "error"
+    },
+    "ignorePatterns": ["target/**", "**/dist/**", "**/.astro/**", "tests/fixtures/templates/**"],
+    "overrides": [
+        {
+            "files": ["editors/vscode/src/**"],
+            "rules": {
+                "unicorn/require-post-message-target-origin": "off"
+            }
+        },
+        {
+            "files": ["**/*.js", "**/*.mjs", "**/*.cjs"],
+            "rules": {
+                "typescript/no-unsafe-argument": "off",
+                "typescript/no-unsafe-assignment": "off",
+                "typescript/no-unsafe-call": "off",
+                "typescript/no-unsafe-member-access": "off",
+                "typescript/no-unsafe-return": "off",
+                "typescript/prefer-nullish-coalescing": "off"
+            }
+        },
+        {
+            "files": ["**/test/**", "**/tests/**", "**/*.test.*", "plugins/testing.mts"],
+            "rules": {
+                "typescript/no-unsafe-argument": "off",
+                "typescript/no-unsafe-assignment": "off",
+                "typescript/no-unsafe-call": "off",
+                "typescript/no-unsafe-member-access": "off",
+                "typescript/no-unsafe-return": "off",
+                "eslint/no-empty-function": "off"
+            }
+        }
+    ]
+}

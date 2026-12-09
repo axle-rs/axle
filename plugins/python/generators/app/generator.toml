@@ -1,0 +1,7 @@
+description = "A Python app with uv: a command its project installs, and its tests"
+destination = "apps/{{ name }}"
+
+[variables.name]
+prompt = "The app's name"
+help = "Its folder in apps and its name in pyproject.toml, such as worker."
+pattern = "[a-z][a-z0-9_-]*"

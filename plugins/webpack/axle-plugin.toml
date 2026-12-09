@@ -1,0 +1,4 @@
+name = "webpack"
+title = "webpack"
+protocol = 1
+command = ["node", "dist/plugin.js"]

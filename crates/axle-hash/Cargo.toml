@@ -1,0 +1,32 @@
+[package]
+name = "axle-hash"
+description = "Hashes each task's inputs into the key its cached result is stored under"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-globwalk.workspace = true
+axle-paths.workspace = true
+axle-repository.workspace = true
+axle-scm.workspace = true
+axle-task-graph.workspace = true
+blake3.workspace = true
+ignore.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+which.workspace = true
+axle-config.workspace = true
+axle-test-utils.workspace = true

@@ -1,0 +1,37 @@
+[package]
+name = "axle-run"
+description = "Schedules and runs tasks in parallel, in dependency order, and collects their output"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-config.workspace = true
+axle-repository.workspace = true
+axle-task-graph.workspace = true
+portable-pty.workspace = true
+serde.workspace = true
+schemars.workspace = true
+serde_json.workspace = true
+vt100.workspace = true
+which.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+win32job.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+axle-task-access.workspace = true
+
+[dev-dependencies]
+axle-paths.workspace = true
+axle-test-utils.workspace = true

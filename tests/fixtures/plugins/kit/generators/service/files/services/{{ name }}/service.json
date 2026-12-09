@@ -1,0 +1,1 @@
+{ "name": "{{ name }}", "tasks": { "build": "node ../../print.js {{ name }}" } }

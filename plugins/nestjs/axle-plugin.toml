@@ -1,0 +1,5 @@
+name = "nestjs"
+title = "NestJS"
+protocol = 1
+command = ["node", "dist/plugin.js"]
+generators = "generators"

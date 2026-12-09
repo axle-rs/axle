@@ -1,0 +1,16 @@
+{
+    "name": "axle-form",
+    "version": "1.0.0",
+    "private": true,
+    "description": "The Generate form the editor extensions show: pick a generator, fill in its options and preview the files",
+    "type": "module",
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

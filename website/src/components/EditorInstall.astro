@@ -1,0 +1,70 @@
+---
+import { LinkButton } from '@astrojs/starlight/components'
+import logo from '../assets/logo.svg'
+import { STORES } from '../editors.ts'
+---
+
+<div class="editor-install not-content">
+    {
+        STORES.map(({ editors, store, href }) => (
+            <div class="editor-install-card">
+                <div class="editor-install-header">
+                    <img src={logo.src} alt="Axle" width="36" height="36" />
+                    <div>
+                        <p class="editor-install-name">{editors}</p>
+                        <p class="editor-install-store">{store} · Free</p>
+                    </div>
+                </div>
+                <LinkButton href={href} icon="external">
+                    Install
+                </LinkButton>
+            </div>
+        ))
+    }
+</div>
+
+<style>
+    .editor-install {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+        gap: 1rem;
+        margin-block: 1.5rem;
+    }
+
+    .editor-install-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.25rem;
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        background: var(--panel);
+    }
+
+    .editor-install-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .editor-install-card p {
+        margin: 0;
+    }
+
+    .editor-install-name {
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--sl-color-white);
+    }
+
+    .editor-install-store {
+        font-size: var(--sl-text-sm);
+        color: var(--sl-color-gray-3);
+    }
+
+    .editor-install-card :global(.sl-link-button) {
+        align-self: flex-start;
+        margin: 0;
+    }
+</style>

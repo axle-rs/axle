@@ -1,0 +1,32 @@
+image: node:lts
+
+definitions:
+  caches:
+    axle: .axle/cache
+  steps:
+    - step: &axle
+        name: Axle
+        clone:
+          depth: full
+        caches:
+          - axle
+        script:
+          - npm install --global corepack && corepack enable
+          - pnpm install --frozen-lockfile
+          - export AXLE_CACHE_DIR="$BITBUCKET_CLONE_DIR/.axle/cache"
+          - export AXLE_SHARD="$((BITBUCKET_PARALLEL_STEP + 1))/$BITBUCKET_PARALLEL_STEP_COUNT"
+          - if [ -n "$BITBUCKET_PR_DESTINATION_BRANCH" ]; then git fetch origin "+refs/heads/$BITBUCKET_PR_DESTINATION_BRANCH:refs/remotes/origin/$BITBUCKET_PR_DESTINATION_BRANCH"; AXLE_SCM_BASE="origin/$BITBUCKET_PR_DESTINATION_BRANCH" pnpm exec axle run build test --affected; else pnpm exec axle run build test; fi
+
+pipelines:
+  pull-requests:
+    "**":
+      - parallel:
+          - step: *axle
+          - step: *axle
+          - step: *axle
+  branches:
+    main:
+      - parallel:
+          - step: *axle
+          - step: *axle
+          - step: *axle

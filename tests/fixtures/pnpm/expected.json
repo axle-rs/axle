@@ -1,0 +1,62 @@
+{
+    "formatVersion": 1,
+    "packageManager": "pnpm",
+    "packages": [
+        {
+            "name": "@fixture/web",
+            "path": "apps/web",
+            "kind": "package",
+            "scripts": ["build", "test"],
+            "dependencies": ["@fixture/ui"],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo build",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "apps/web/package.json",
+                        "line": 5
+                    }
+                },
+                {
+                    "name": "test",
+                    "command": "echo test",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "apps/web/package.json",
+                        "line": 6
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@fixture/ui",
+            "path": "packages/ui",
+            "kind": "package",
+            "scripts": ["build"],
+            "dependencies": [],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo build",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/ui/package.json",
+                        "line": 5
+                    }
+                }
+            ]
+        }
+    ]
+}

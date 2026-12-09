@@ -1,0 +1,4 @@
+name = "vue"
+title = "Vue"
+protocol = 1
+generators = "generators"

@@ -1,0 +1,18 @@
+[package]
+name = "axle-migrate"
+description = "Rewrites settings written for an earlier Axle version, keeping their formatting, for axle migrate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json.workspace = true
+toml.workspace = true
+toml_edit.workspace = true

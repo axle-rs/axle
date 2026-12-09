@@ -1,0 +1,3 @@
+name = "renames"
+protocol = 1
+command = ["node", "index.mts"]

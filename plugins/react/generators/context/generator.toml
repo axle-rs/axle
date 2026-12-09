@@ -1,0 +1,24 @@
+description = "A React context, with its provider and the hook that reads it"
+destination = "{{ folder(package) }}"
+
+[variables.name]
+prompt = "The context's name"
+help = "In PascalCase, such as Theme, which makes ThemeProvider and useTheme."
+pattern = "[A-Z][A-Za-z0-9]*"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["react"]
+
+[variables.test]
+prompt = "Write a test"
+help = "With Vitest and Testing Library, added to the package if it doesn't have them."
+kind = "yes-no"
+default = true
+
+[variables.directory]
+prompt = "The contexts' folder"
+help = "Where contexts are, in the package's folder."
+default = "src/contexts"
+advanced = true

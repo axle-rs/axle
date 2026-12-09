@@ -1,0 +1,11 @@
+{
+    "name": "@fixture/server",
+    "private": true,
+    "scripts": {
+        "build": "echo build",
+        "test": "echo test"
+    },
+    "dependencies": {
+        "@fixture/shared": "workspace:*"
+    }
+}

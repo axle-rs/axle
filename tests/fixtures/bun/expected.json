@@ -1,0 +1,62 @@
+{
+    "formatVersion": 1,
+    "packageManager": "bun",
+    "packages": [
+        {
+            "name": "@fixture/server",
+            "path": "packages/server",
+            "kind": "package",
+            "scripts": ["build", "test"],
+            "dependencies": ["@fixture/shared"],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo build",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/server/package.json",
+                        "line": 5
+                    }
+                },
+                {
+                    "name": "test",
+                    "command": "echo test",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/server/package.json",
+                        "line": 6
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@fixture/shared",
+            "path": "packages/shared",
+            "kind": "package",
+            "scripts": ["build"],
+            "dependencies": [],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo build",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/shared/package.json",
+                        "line": 5
+                    }
+                }
+            ]
+        }
+    ]
+}

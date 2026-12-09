@@ -1,0 +1,45 @@
+{
+    "name": "create-axle-plugin",
+    "version": "1.0.0",
+    "description": "Start a new Axle plugin from a template: pnpm create axle-plugin",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "create",
+        "scaffold",
+        "template"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "npm/create-axle-plugin"
+    },
+    "bin": {
+        "create-axle-plugin": "bin/create-axle-plugin.js"
+    },
+    "files": [
+        "bin",
+        "example-generator",
+        "template"
+    ],
+    "type": "module",
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "prepack": "pnpm build && node ../../scripts/licenses.ts .",
+        "test": "pnpm build && vitest run --dir test",
+        "typecheck": "tsc -p . --noEmit"
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "@types/node": "catalog:",
+        "esbuild": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

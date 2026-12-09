@@ -1,0 +1,26 @@
+---
+title: Add to an existing repository
+description: Add Axle to a JavaScript monorepo you already have, keeping its scripts, package manager and layout.
+---
+
+import PackageManagerCommand from '../../../../components/PackageManagerCommand.astro'
+
+Axle reads the files your repository already has, so there is nothing to write first. [`axle init`](/docs/reference/init/) adds it to the root `package.json` and `.gitignore` and writes a starting `axle.toml`.
+
+## What your repository needs
+
+For a monorepo, a root folder with a `pnpm-workspace.yaml` or a `package.json` with a `workspaces` list, and a `name` in each package's `package.json`. Otherwise, any folder with a `package.json`.
+
+[Structuring a repository](/docs/crafting-your-repository/structuring-a-repository/) has the details.
+
+## See what Axle found
+
+[Install Axle](/docs/getting-started/installation/), then run this anywhere inside the repository:
+
+<PackageManagerCommand action="exec" name="axle" args="list" />
+
+It lists every package with its scripts and the packages it depends on. Then run a script in all of them:
+
+<PackageManagerCommand action="exec" name="axle" args="run build" />
+
+If Axle reports a problem, look it up under [messages](/docs/messages/).

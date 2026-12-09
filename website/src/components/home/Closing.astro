@@ -1,0 +1,102 @@
+---
+import { Icon, LinkButton } from '@astrojs/starlight/components'
+
+const places = [
+    { icon: 'vscode', title: 'VS Code', link: '/docs/getting-started/editor-integration/' },
+    {
+        icon: 'jetbrains',
+        title: 'JetBrains IDEs',
+        link: '/docs/getting-started/editor-integration/#jetbrains-ides',
+    },
+    { icon: 'comment-alt', title: 'AI coding agents', link: '/docs/getting-started/ai-agents/' },
+    { icon: 'puzzle', title: 'Official and community plugins', link: '/docs/plugins/' },
+] as const
+---
+
+<section class="closing not-content" aria-labelledby="closing-title">
+    <h2 id="closing-title">Try it in your repository</h2>
+    <div class="actions">
+        <LinkButton href="/docs/getting-started/installation/" icon="right-arrow">Read the docs</LinkButton>
+        <LinkButton href="https://github.com/axle-rs/axle" variant="secondary" icon="github" iconPlacement="start">
+            Star it on GitHub
+        </LinkButton>
+    </div>
+    <ul aria-label="Also works with">
+        {
+            places.map((place) => (
+                <li>
+                    <a href={place.link}>
+                        <Icon name={place.icon} size="1rem" />
+                        {place.title}
+                    </a>
+                </li>
+            ))
+        }
+    </ul>
+</section>
+
+<style>
+    .closing {
+        position: relative;
+        margin-block: 4rem 1rem;
+        padding: clamp(2.5rem, 1rem + 5vw, 4.5rem) clamp(1.5rem, 1rem + 3vw, 3rem);
+        border: 1px solid transparent;
+        border-radius: 1.25rem;
+        background:
+            radial-gradient(ellipse 50% 70% at 20% 0%, var(--axle-glow-pink), transparent 70%) padding-box,
+            radial-gradient(ellipse 50% 70% at 80% 100%, var(--axle-glow-blue), transparent 70%) padding-box,
+            linear-gradient(var(--panel), var(--panel)) padding-box,
+            var(--axle-gradient) border-box;
+        text-align: center;
+    }
+
+    h2 {
+        margin: 0 0 1.75rem;
+        font-size: clamp(var(--sl-text-2xl), 1.25rem + 1.5vw, var(--sl-text-4xl));
+        letter-spacing: -0.03em;
+        color: var(--sl-color-white);
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem 1.75rem;
+        margin: 2.5rem auto 0;
+        padding: 1.5rem 0 0;
+        max-inline-size: 44rem;
+        border-block-start: 1px solid var(--border);
+        list-style: none;
+    }
+
+    ul a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: var(--sl-text-sm);
+        color: var(--sl-color-gray-3);
+        text-decoration: none;
+        transition: color 0.15s;
+    }
+
+    ul a:hover {
+        color: var(--sl-color-white);
+    }
+
+    ul a :global(svg) {
+        color: var(--sl-color-text-accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        ul a {
+            transition: none;
+        }
+    }
+</style>

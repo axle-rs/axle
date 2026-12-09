@@ -1,0 +1,7 @@
+{
+    "name": "fixture-broken",
+    "private": true,
+    "workspaces": [
+        "packages/*"
+    ]
+}

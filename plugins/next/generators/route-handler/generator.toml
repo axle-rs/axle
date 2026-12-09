@@ -1,0 +1,26 @@
+description = "A route handler in a Next.js app, which answers HTTP requests at its route"
+destination = "{{ folder(app) }}/{{ directory }}/{{ route }}"
+
+[variables.app]
+prompt = "Which app"
+help = "The Next.js app the handler goes in."
+choices = "packages"
+uses = ["next"]
+
+[variables.route]
+prompt = "The handler's route"
+help = "Its path in the app folder, such as api/users or api/users/[id]."
+pattern = '[a-z0-9_.()\[\]-]+(/[a-z0-9_.()\[\]-]+)*'
+
+[variables.methods]
+prompt = "Methods"
+kind = "choices"
+choices = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+default = ["GET"]
+
+[variables.directory]
+prompt = "The app folder"
+help = "Where the App Router's routes are, in the app's folder."
+choices = ["app", "src/app"]
+default = "app"
+advanced = true

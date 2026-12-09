@@ -1,0 +1,13 @@
+description = "Sets Stylelint up in a package: its config, a lint script and what it needs"
+destination = "{{ folder(package) }}"
+conflicts = [
+    ".stylelintrc",
+    ".stylelintrc.json",
+    "stylelint.config.js",
+    "stylelint.config.mjs",
+    "stylelint.config.cjs",
+]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"

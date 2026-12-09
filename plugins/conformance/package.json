@@ -1,0 +1,42 @@
+{
+    "name": "@axle-rs/plugin-conformance",
+    "version": "1.0.0",
+    "description": "Axle plugin for conformance: checks the rules every project follows, such as a README, a license, required scripts and files, and no banned packages",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "conformance"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "plugins/conformance"
+    },
+    "files": [
+        "axle-plugin.toml",
+        "dist"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "esbuild src/main.ts --bundle --platform=node --format=esm --outfile=dist/plugin.js",
+        "typecheck": "tsc -p . --noEmit",
+        "test": "vitest run",
+        "prepack": "pnpm build && node ../../scripts/licenses.ts ."
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "@types/node": "catalog:",
+        "esbuild": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

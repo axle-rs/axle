@@ -1,0 +1,9 @@
+# axle-task-access
+
+Notices the inputs a task doesn't declare, so `axle run --check-inputs` can report them. On Linux it follows the files the task reads; on every system it can make a copy of the repository holding only the task's inputs, to run the task in again.
+
+`Traced::spawn` starts a command under Linux's `ptrace`, through [pete](https://crates.io/crates/pete), and follows it and every process and thread it starts. Each `open`, `openat` and `openat2` that succeeds for reading a file is noted by the path its file descriptor points to. `try_wait` gives the exit status once every process has ended, and `into_files` the files they read. A tracer thread owns the child, because only the thread that traces a process may wait for it. Following every system call makes tasks noticeably slower, which is why the check is opt-in.
+
+`Sandbox::new` makes a folder in the system's temporary folder and copies into it the files it's given, as paths relative to the repository; a path with `..` or a root is skipped. Every `node_modules` beside or above a copied file, and the root's `.yarn`, becomes a real folder with a link to each installed package: a junction on Windows, which needs no administrator rights, through [junction](https://crates.io/crates/junction), and a symbolic link elsewhere. Files in it are copied, a scope folder such as `@acme` gets a link per package, a link to a workspace package points at its folder in the copy, and hidden folders other than `.bin` and `.pnpm`, which are tools' caches, are left out. `same` compares a file in the copy with the repository's, reading the copy's path in it as the repository's. Dropping the sandbox removes the folder, and the links without what they point to.
+
+macOS and Windows have no way to follow file access that works without special permissions, so they check with the sandbox; Linux can use either. [Design: checking inputs in a sandbox](../../docs/design/19-input-check-sandbox.md) has the decisions.

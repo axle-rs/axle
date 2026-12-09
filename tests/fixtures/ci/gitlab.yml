@@ -1,0 +1,24 @@
+default:
+  image: node:lts
+
+variables:
+  GIT_DEPTH: "0"
+  AXLE_CACHE_DIR: $CI_PROJECT_DIR/.axle/cache
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+axle:
+  cache:
+    key: axle-$CI_COMMIT_REF_SLUG
+    fallback_keys:
+      - axle-$CI_DEFAULT_BRANCH
+    paths:
+      - .axle/cache
+  script:
+    - npm install --global corepack && corepack enable
+    - pnpm install --frozen-lockfile
+    - export AXLE_SCM_BASE="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-$CI_COMMIT_BEFORE_SHA}"
+    - if [ -n "$AXLE_SCM_BASE" ] && ! git cat-file -e "$AXLE_SCM_BASE^{commit}" 2>/dev/null; then pnpm exec axle run build test; else pnpm exec axle run build test --affected; fi

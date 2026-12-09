@@ -1,0 +1,23 @@
+[package]
+name = "axle-benchmarks"
+description = "Checks Axle's speed budgets on generated repositories, in a release build"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+axle-config.workspace = true
+axle-hash.workspace = true
+axle-paths.workspace = true
+axle-repository.workspace = true
+axle-run.workspace = true
+axle-scm.workspace = true
+axle-task-graph.workspace = true
+axle-test-utils.workspace = true

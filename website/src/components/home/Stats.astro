@@ -1,0 +1,70 @@
+---
+import { plugins } from '../../plugins.ts'
+
+const stats = [
+    { value: '1', label: 'native binary' },
+    { value: '6', label: 'package managers' },
+    { value: String((await plugins('official')).length), label: 'official plugins' },
+    { value: String((await plugins('community')).length), label: 'community plugins' },
+]
+---
+
+<section class="stats not-content" aria-label="Axle in numbers">
+    <dl>
+        {
+            stats.map((stat) => (
+                <div>
+                    <dt>{stat.label}</dt>
+                    <dd>{stat.value}</dd>
+                </div>
+            ))
+        }
+    </dl>
+</section>
+
+<style>
+    .stats {
+        padding-block: 2rem 1rem;
+    }
+
+    dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+        margin: 0;
+        border-block: 1px solid var(--border);
+    }
+
+    div {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 0.25rem;
+        padding: 1.5rem 1.25rem;
+    }
+
+    div + div {
+        border-inline-start: 1px solid var(--border);
+    }
+
+    dd {
+        margin: 0;
+        font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        background: var(--axle-gradient);
+        background-clip: text;
+        color: transparent;
+        inline-size: fit-content;
+    }
+
+    dt {
+        font-size: var(--sl-text-sm);
+        color: var(--sl-color-gray-3);
+    }
+
+    @media (max-width: 50rem) {
+        div + div {
+            border-inline-start: 0;
+        }
+    }
+</style>

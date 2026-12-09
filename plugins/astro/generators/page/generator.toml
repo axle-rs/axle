@@ -1,0 +1,32 @@
+description = "A page in an Astro site"
+destination = "{{ folder(site) }}"
+
+[variables.site]
+prompt = "Which site"
+help = "The Astro site the page goes in."
+choices = "packages"
+uses = ["astro"]
+
+[variables.route]
+prompt = "The page's route"
+help = "Its file in src/pages, without .astro, such as about, blog/[slug] or index."
+pattern = '[a-z0-9_.\[\]-]+(/[a-z0-9_.\[\]-]+)*'
+
+[variables.wrapped]
+prompt = "Wrap it in a layout"
+help = "A component in src/layouts that holds the page's head and frame, written if the site doesn't have it yet."
+kind = "yes-no"
+default = true
+
+[variables.layout]
+prompt = "The layout"
+help = "Its name, such as Layout for src/layouts/Layout.astro."
+default = "Layout"
+pattern = '[A-Z][A-Za-z0-9]*'
+when = { wrapped = true }
+
+[variables.directory]
+prompt = "The pages folder"
+help = "Where pages are, in the site's folder."
+default = "src/pages"
+advanced = true

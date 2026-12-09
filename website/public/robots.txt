@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://axlers.dev/sitemap-index.xml

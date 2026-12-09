@@ -1,0 +1,10 @@
+# axle-generate
+
+Creates packages and files from templates for `axle generate`.
+
+- `Generator::read` reads a generator's folder: `generator.toml` with its description, `destination` and variables, in the order they're listed, and either a `files` folder of templates or a `generator.ts`, `.mjs` or `.js`. A key it doesn't know, a variable name that isn't one, a `pattern` that doesn't compile, `choices` that aren't a list or `"packages"`, a `kind` that disagrees with the other keys, or a `when` naming a variable not listed before it or a value it can't have is an `Error::Mistake`.
+- Each `Variable` has a `Kind`: `Text`, `Choice`, `Choices` or `YesNo`. `Variable::check` checks a value by its kind, against its `pattern`, matched whole, and its `choices`; `offered` gives the choices to show; `shown` says whether its `when` holds for the values so far; and `unset` is the value it takes when it isn't asked.
+- `render` fills `{{ name }}` placeholders, with the filters `kebab`, `snake`, `camel`, `pascal`, `upper`, `lower` and `folder`, which turns a package's name into its folder written around a value, as in `{{ kebab(name) }}`, and `{{ "…" }}` for literal text. Anything else between braces is left alone, so JSX's `{{ … }}` needs no escaping, and a missing variable or unknown filter is an error with its line. The call form works in file names on Windows, where `|` can't.
+- `Generator::files` renders each template's name and contents, dropping a `.template` ending, or runs the script with Node.js in a child process with the values and the workspace's projects on standard input and a 30-second limit, and places every file under the destination. `inside` keeps each path in the repository and out of `.git`.
+
+It reads and renders but never writes: `axle-engine` plans the files as changes, refusing any that exist, and `axle-cli` asks for missing values in a terminal. See [docs/design/12-generators-and-migrations.md](../../docs/design/12-generators-and-migrations.md) and the [guide to writing generators](../../website/src/content/docs/docs/crafting-your-repository/writing-generators.md).

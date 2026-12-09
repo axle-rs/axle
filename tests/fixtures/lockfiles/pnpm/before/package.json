@@ -1,0 +1,1 @@
+{ "name": "root", "private": true, "workspaces": ["packages/*"], "devDependencies": { "is-number": "7.0.0" } }

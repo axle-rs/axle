@@ -1,0 +1,17 @@
+{
+    "name": "axle-comparison",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Times Axle, Turborepo and Nx on generated monorepos",
+    "type": "module",
+    "scripts": {
+        "bench": "node run.ts",
+        "test": "vitest run",
+        "typecheck": "tsc -p . --noEmit"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    }
+}

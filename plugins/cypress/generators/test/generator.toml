@@ -1,0 +1,22 @@
+description = "A Cypress end-to-end test that opens a page"
+destination = "{{ folder(package) }}/{{ directory }}"
+
+[variables.name]
+prompt = "What it tests"
+help = "Its file name, such as checkout or sign-in."
+pattern = "[a-z0-9][a-z0-9-]*"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["cypress"]
+
+[variables.path]
+prompt = "The page it opens"
+default = "/"
+
+[variables.directory]
+prompt = "The tests' folder"
+help = "Where end-to-end tests are, in the package's folder."
+default = "cypress/e2e"
+advanced = true

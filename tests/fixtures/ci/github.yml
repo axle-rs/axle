@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  axle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - uses: actions/cache@v6
+        with:
+          path: .axle/cache
+          key: axle-${{ runner.os }}-${{ github.sha }}
+          restore-keys: axle-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: if [ -n "$AXLE_SCM_BASE" ] && ! git cat-file -e "$AXLE_SCM_BASE^{commit}" 2>/dev/null; then pnpm exec axle run build test; else pnpm exec axle run build test --affected; fi
+        env:
+          AXLE_CACHE_DIR: ${{ github.workspace }}/.axle/cache
+          AXLE_SCM_BASE: ${{ github.event_name == 'push' && github.event.before || '' }}
+          AXLE_REMOTE_CACHE_TOKEN: ${{ secrets.AXLE_REMOTE_CACHE_TOKEN }}
+          AXLE_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.AXLE_REMOTE_CACHE_SIGNATURE_KEY }}

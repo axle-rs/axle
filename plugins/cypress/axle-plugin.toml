@@ -1,0 +1,5 @@
+name = "cypress"
+title = "Cypress"
+protocol = 1
+command = ["node", "dist/plugin.js"]
+generators = "generators"

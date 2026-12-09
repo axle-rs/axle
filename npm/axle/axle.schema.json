@@ -1,0 +1,893 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "additionalProperties": false,
+    "definitions": {
+        "Affected": {
+            "enum": ["tasks", "projects"],
+            "type": "string"
+        },
+        "Age": {
+            "pattern": "^[0-9]+[dh]$",
+            "type": "string"
+        },
+        "BoundariesFile": {
+            "additionalProperties": false,
+            "properties": {
+                "ignoreImports": {
+                    "description": "Import specifiers axle boundaries leaves alone, such as path aliases. * matches any characters.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "rules": {
+                    "description": "Rules checked by axle boundaries, each about the projects with one tag. A project matched by several rules must keep each.",
+                    "items": {
+                        "$ref": "#/definitions/RuleFile"
+                    },
+                    "type": "array"
+                },
+                "undeclaredImports": {
+                    "description": "Whether axle boundaries checks that each file imports only packages its package.json declares, and no other package's files. On by default.",
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        },
+        "CacheFile": {
+            "additionalProperties": false,
+            "properties": {
+                "dir": {
+                    "description": "The cache's folder. A relative path is relative to the repository root.",
+                    "type": "string"
+                },
+                "maxAge": {
+                    "$ref": "#/definitions/Age",
+                    "description": "Entries unused for this long are removed, such as \"14d\" or \"12h\"."
+                },
+                "maxSize": {
+                    "$ref": "#/definitions/Size",
+                    "description": "Above this size the least recently used entries are removed, such as \"10GB\"."
+                },
+                "mode": {
+                    "$ref": "#/definitions/CacheMode",
+                    "description": "What the local and remote caches may do, such as \"local:rw,remote:r\", or \"none\"."
+                },
+                "remote": {
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/RemoteFile"
+                        }
+                    ],
+                    "description": "A cache shared with other machines, such as CI and the team's."
+                }
+            },
+            "type": "object"
+        },
+        "CacheMode": {
+            "pattern": "^(none|local:(rw|r|w|off)(,remote:(rw|r|w|off))?|remote:(rw|r|w|off)(,local:(rw|r|w|off))?)$",
+            "type": "string"
+        },
+        "CheckInputs": {
+            "enum": ["off", "warn", "error"],
+            "type": "string"
+        },
+        "CheckInputsWith": {
+            "enum": ["tracing", "sandbox"],
+            "type": "string"
+        },
+        "Concurrency": {
+            "oneOf": [
+                {
+                    "minimum": 1,
+                    "type": "integer"
+                },
+                {
+                    "pattern": "^[1-9][0-9]*%$",
+                    "type": "string"
+                }
+            ]
+        },
+        "Continue": {
+            "enum": ["never", "always", "dependencies-successful"],
+            "type": "string"
+        },
+        "EnvMode": {
+            "enum": ["strict", "loose"],
+            "type": "string"
+        },
+        "GeneratorFile": {
+            "additionalProperties": false,
+            "properties": {
+                "path": {
+                    "description": "The generator's folder, relative to the repository root.",
+                    "type": "string"
+                }
+            },
+            "required": ["path"],
+            "type": "object"
+        },
+        "HooksFile": {
+            "additionalProperties": false,
+            "properties": {
+                "after": {
+                    "description": "Commands run when the run ends, with AXLE_RUN_STATUS set to passed, failed or stopped.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "before": {
+                    "description": "Commands run at the root, in order, before any task. If one fails, nothing runs.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "Hosting": {
+            "enum": ["github", "gitlab"],
+            "type": "string"
+        },
+        "Input": {
+            "anyOf": [
+                {
+                    "type": "string"
+                },
+                {
+                    "additionalProperties": false,
+                    "properties": {
+                        "command": {
+                            "description": "A command whose output is an input, such as node --version. It runs once per run, through the system's shell, at the repository root.",
+                            "type": "string"
+                        }
+                    },
+                    "required": ["command"],
+                    "type": "object"
+                }
+            ]
+        },
+        "LogOrder": {
+            "enum": ["stream", "grouped"],
+            "type": "string"
+        },
+        "OutputLogs": {
+            "enum": ["full", "new-only", "hash-only", "errors-only", "none"],
+            "type": "string"
+        },
+        "PluginFile": {
+            "additionalProperties": true,
+            "properties": {
+                "hash": {
+                    "description": "The SHA-256 of what Axle downloads for an npm or https:// source, as sha256-<hex>. axle add writes it.",
+                    "type": "string"
+                },
+                "source": {
+                    "description": "Where the plugin is: a folder in the repository relative to the root, npm:<package>@<version>, or the https:// address of a .tar.gz.",
+                    "type": "string"
+                },
+                "timeout": {
+                    "description": "How many seconds the plugin may take to answer before Axle stops it. 30 by default.",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": "integer"
+                }
+            },
+            "required": ["source"],
+            "type": "object"
+        },
+        "ProxyFile": {
+            "additionalProperties": false,
+            "properties": {
+                "port": {
+                    "description": "The port the proxy listens on, on this machine, such as 3000.",
+                    "format": "uint16",
+                    "maximum": 65535,
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "routes": {
+                    "$ref": "#/definitions/Routes",
+                    "description": "Where each request goes: a path such as /api, and the port of the dev server that answers it, such as 4000, or its address. The longest matching path wins."
+                }
+            },
+            "type": "object"
+        },
+        "ReadyFile": {
+            "additionalProperties": false,
+            "properties": {
+                "log": {
+                    "description": "Started once the task prints a line containing this text.",
+                    "type": "string"
+                },
+                "port": {
+                    "description": "Started once something listens on this port on this computer.",
+                    "format": "uint16",
+                    "maximum": 65535,
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "timeout": {
+                    "description": "How many seconds to wait before the task fails. 180 by default.",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "url": {
+                    "description": "Started once this http:// address answers without an error.",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "ReleaseFile": {
+            "additionalProperties": false,
+            "properties": {
+                "alsoUpdate": {
+                    "description": "More files whose version follows a fixed release, such as Cargo.toml: on each line that mentions version, the old version becomes the new one.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "changelog": {
+                    "description": "Whether axle release writes each released package's CHANGELOG.md, or the root's in fixed mode. On by default.",
+                    "type": "boolean"
+                },
+                "groups": {
+                    "description": "Named sets of packages released together, each with its own settings. Packages outside every group follow the settings above.",
+                    "items": {
+                        "$ref": "#/definitions/ReleaseGroupFile"
+                    },
+                    "type": "array"
+                },
+                "hosting": {
+                    "$ref": "#/definitions/Hosting",
+                    "description": "github or gitlab: where axle release publish creates a release for each tag. Leave out for none."
+                },
+                "mode": {
+                    "$ref": "#/definitions/ReleaseMode",
+                    "description": "independent gives each package its own version; fixed gives every package the same one. Independent by default."
+                },
+                "tag": {
+                    "description": "The format of each tag, with {name} for the package's name, or the group's in a fixed group, and {version}. {name}@{version} by default, and v{version} for a fixed repository.",
+                    "type": "string"
+                },
+                "versions": {
+                    "$ref": "#/definitions/VersionSource",
+                    "description": "Where versions come from: commits, from Conventional Commits, or changes, from the change files in .changes. Commits by default."
+                }
+            },
+            "type": "object"
+        },
+        "ReleaseGroupFile": {
+            "additionalProperties": false,
+            "properties": {
+                "alsoUpdate": {
+                    "default": [],
+                    "description": "More files whose version follows the group's, such as a plugin's gradle.properties, in a fixed group: on each line that mentions version, the old version becomes the new one.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "changelog": {
+                    "description": "Whether the group's packages get changelogs. The same as [release] changelog when left out.",
+                    "type": "boolean"
+                },
+                "mode": {
+                    "$ref": "#/definitions/ReleaseMode",
+                    "description": "independent or fixed, for the packages in the group. The same as [release] mode when left out."
+                },
+                "name": {
+                    "description": "The group's name, for axle release --group and its tags.",
+                    "type": "string"
+                },
+                "packages": {
+                    "description": "The packages in the group, by name or by a glob such as @acme/sdk-*. A package can be in only one group.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "tag": {
+                    "description": "The format of the group's tags, with {name} and {version}. {name}@{version} by default, where {name} is the group's name in a fixed group.",
+                    "type": "string"
+                },
+                "versions": {
+                    "$ref": "#/definitions/VersionSource",
+                    "description": "commits or changes, for the packages in the group. The same as [release] versions when left out."
+                }
+            },
+            "required": ["name", "packages"],
+            "type": "object"
+        },
+        "ReleaseMode": {
+            "enum": ["independent", "fixed"],
+            "type": "string"
+        },
+        "RemoteFile": {
+            "additionalProperties": false,
+            "properties": {
+                "encryption": {
+                    "description": "Encrypt entries before they leave the machine, with the key in AXLE_REMOTE_CACHE_ENCRYPTION_KEY.",
+                    "type": "boolean"
+                },
+                "signature": {
+                    "description": "Sign uploaded entries and refuse downloads without a matching signature, with the key in AXLE_REMOTE_CACHE_SIGNATURE_KEY.",
+                    "type": "boolean"
+                },
+                "team": {
+                    "description": "Keeps the entries of different teams or repositories apart on one server. Defaults to \"default\".",
+                    "type": "string"
+                },
+                "timeout": {
+                    "$ref": "#/definitions/Timeout",
+                    "description": "How long a request to the remote cache may go without progress before Axle gives up on it and carries on with the local cache, such as \"30s\" or \"2m\". \"30s\" by default."
+                },
+                "url": {
+                    "description": "Where the remote cache is: the address of an axle-server, s3://bucket/prefix, azure://account/container/prefix, or a shared folder.",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "Routes": {
+            "additionalProperties": {
+                "$ref": "#/definitions/Upstream"
+            },
+            "propertyNames": {
+                "pattern": "^/"
+            },
+            "type": "object"
+        },
+        "RuleFile": {
+            "additionalProperties": false,
+            "properties": {
+                "allow": {
+                    "description": "Tags a dependency of these projects must have one of. Leave out to allow any.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "deny": {
+                    "default": [],
+                    "description": "Tags no dependency of these projects may have.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "tag": {
+                    "description": "The tag of the projects the rule is about, or * for every project.",
+                    "type": "string"
+                }
+            },
+            "required": ["tag"],
+            "type": "object"
+        },
+        "RunFile": {
+            "additionalProperties": false,
+            "properties": {
+                "checkInputs": {
+                    "$ref": "#/definitions/CheckInputs",
+                    "description": "Whether to report tasks that use files that aren't among their inputs: warn, or error to fail the task. It slows tasks down."
+                },
+                "checkInputsWith": {
+                    "$ref": "#/definitions/CheckInputsWith",
+                    "description": "How to check inputs: tracing follows the files each task reads, on Linux only and the default there; sandbox runs each task again in a copy of the repository holding only its inputs, the default elsewhere."
+                },
+                "concurrency": {
+                    "$ref": "#/definitions/Concurrency",
+                    "description": "How many tasks run at once, such as 4 or \"50%\" of the cores."
+                },
+                "continue": {
+                    "$ref": "#/definitions/Continue",
+                    "description": "Whether to keep going after a task fails."
+                },
+                "envMode": {
+                    "$ref": "#/definitions/EnvMode",
+                    "description": "Which environment variables tasks see."
+                },
+                "logFile": {
+                    "description": "Also write every task's output and the summary to this file, without colours. A relative path is relative to the repository root.",
+                    "type": "string"
+                },
+                "logOrder": {
+                    "$ref": "#/definitions/LogOrder",
+                    "description": "Print lines as they come, or each task's together."
+                },
+                "outputLogs": {
+                    "$ref": "#/definitions/OutputLogs",
+                    "description": "Which tasks' output to print."
+                },
+                "ui": {
+                    "$ref": "#/definitions/Ui",
+                    "description": "Show the run in an interactive view of every task, the default in a terminal, or as labelled lines with stream."
+                }
+            },
+            "type": "object"
+        },
+        "Size": {
+            "pattern": "^[0-9]+ ?(KB|MB|GB|TB)$",
+            "type": "string"
+        },
+        "SyncFile": {
+            "additionalProperties": false,
+            "properties": {
+                "typescriptReferences": {
+                    "description": "Whether axle sync sets the references of each package's tsconfig.json to the packages it depends on. Off by default.",
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        },
+        "TaskFile": {
+            "additionalProperties": false,
+            "properties": {
+                "arguments": {
+                    "description": "Arguments added after the command or script. With --affected and in axle watch, an argument {changedFiles} stands for the changed files the task reads, and {testFiles} for its test files the change reaches, as paths relative to its project.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "batch": {
+                    "description": "A plugin may run this task together with the same task of other projects in one process. Plugins set it on the tasks they add; false runs the task on its own.",
+                    "type": "boolean"
+                },
+                "cache": {
+                    "description": "false means the task always runs and is never stored.",
+                    "type": "boolean"
+                },
+                "command": {
+                    "description": "What to run, through the system's shell. For a package it replaces the package.json script.",
+                    "type": "string"
+                },
+                "dependsOn": {
+                    "description": "The tasks this one waits for: ^build for build in every project it depends on, codegen for a task of the same project, api#dev for one project's task. Without it, a task waits for ^ itself.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "description": {
+                    "description": "What the task does, in a few words. axle list, axle show, the editors and AI agents show it. A variant keeps its task's.",
+                    "type": "string"
+                },
+                "env": {
+                    "description": "Environment variables that change this task's hash.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "exclusive": {
+                    "description": "The task never runs at the same time as another task.",
+                    "type": "boolean"
+                },
+                "fallbackArguments": {
+                    "description": "The arguments used instead of arguments when Axle can't name the files for {changedFiles} or {testFiles}, so the task runs every test. Without it, arguments are used without those two.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "inputs": {
+                    "description": "What the task reads, so that a change to it makes the task run again: globs relative to the project, {root}/ globs from the repository root, sets named in [inputs], ^set for that set in every project this one depends on, ^outputs for the outputs of the tasks it waits for, and { command = \"node --version\" } for the output of a command. ! leaves files out.",
+                    "items": {
+                        "$ref": "#/definitions/Input"
+                    },
+                    "type": "array"
+                },
+                "interactive": {
+                    "description": "The task reads from the terminal: it gets standard input, runs alone and is never cached.",
+                    "type": "boolean"
+                },
+                "outputs": {
+                    "description": "Globs of the files the task makes, relative to its project. ! leaves files out.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "passThroughEnv": {
+                    "description": "Environment variables this task sees without them changing its hash.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "persistent": {
+                    "description": "The task runs until stopped, such as a dev server. dev, start, serve, preview and watch are persistent unless this is false.",
+                    "type": "boolean"
+                },
+                "ready": {
+                    "$ref": "#/definitions/ReadyFile",
+                    "description": "When this persistent task counts as started, so that tasks waiting for it can begin."
+                },
+                "restart": {
+                    "description": "For a persistent task, axle watch restarts it when a file in its package changes. Off by default, since most dev servers reload on their own.",
+                    "type": "boolean"
+                },
+                "retries": {
+                    "description": "How many more times to run the task when it fails, for tests that fail now and then. Axle warns about a task that passed only on a later try. 0 by default.",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "setEnv": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "Variables set to a fixed value for this task.",
+                    "type": "object"
+                },
+                "split": {
+                    "description": "With axle run --shard, this task runs in every shard, each with its share of the test files for {testFiles}, so one large test suite is spread over CI machines. Needs {testFiles} in arguments.",
+                    "type": "boolean"
+                },
+                "testFiles": {
+                    "description": "Globs of the task's test files, relative to its project, for {testFiles}. ! leaves files out. By default, files named like *.test.ts or *.spec.ts and files in __tests__ folders.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "timeout": {
+                    "$ref": "#/definitions/Timeout",
+                    "description": "How long the task may run before Axle stops it and fails it, such as \"90s\", \"10m\" or \"1h\". A task that runs until stopped has no limit."
+                },
+                "variants": {
+                    "additionalProperties": {
+                        "$ref": "#/definitions/Variant"
+                    },
+                    "description": "Named sets of these keys that apply over the task when axle run is given --variant with the name.",
+                    "type": "object"
+                },
+                "with": {
+                    "description": "Tasks started alongside this persistent task and stopped with it.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "Timeout": {
+            "pattern": "^0*[1-9][0-9]*[hms]$",
+            "type": "string"
+        },
+        "Ui": {
+            "enum": ["stream", "tui"],
+            "type": "string"
+        },
+        "Upstream": {
+            "oneOf": [
+                {
+                    "maximum": 65535,
+                    "minimum": 1,
+                    "type": "integer"
+                },
+                {
+                    "pattern": "^http://[^/]+:[0-9]+/?$",
+                    "type": "string"
+                }
+            ]
+        },
+        "Variant": {
+            "additionalProperties": false,
+            "properties": {
+                "arguments": {
+                    "description": "Arguments added after the command or script. With --affected and in axle watch, an argument {changedFiles} stands for the changed files the task reads, and {testFiles} for its test files the change reaches, as paths relative to its project.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "batch": {
+                    "description": "A plugin may run this task together with the same task of other projects in one process. Plugins set it on the tasks they add; false runs the task on its own.",
+                    "type": "boolean"
+                },
+                "cache": {
+                    "description": "false means the task always runs and is never stored.",
+                    "type": "boolean"
+                },
+                "command": {
+                    "description": "What to run, through the system's shell. For a package it replaces the package.json script.",
+                    "type": "string"
+                },
+                "dependsOn": {
+                    "description": "The tasks this one waits for: ^build for build in every project it depends on, codegen for a task of the same project, api#dev for one project's task. Without it, a task waits for ^ itself.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "env": {
+                    "description": "Environment variables that change this task's hash.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "exclusive": {
+                    "description": "The task never runs at the same time as another task.",
+                    "type": "boolean"
+                },
+                "fallbackArguments": {
+                    "description": "The arguments used instead of arguments when Axle can't name the files for {changedFiles} or {testFiles}, so the task runs every test. Without it, arguments are used without those two.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "inputs": {
+                    "description": "What the task reads, so that a change to it makes the task run again: globs relative to the project, {root}/ globs from the repository root, sets named in [inputs], ^set for that set in every project this one depends on, ^outputs for the outputs of the tasks it waits for, and { command = \"node --version\" } for the output of a command. ! leaves files out.",
+                    "items": {
+                        "$ref": "#/definitions/Input"
+                    },
+                    "type": "array"
+                },
+                "interactive": {
+                    "description": "The task reads from the terminal: it gets standard input, runs alone and is never cached.",
+                    "type": "boolean"
+                },
+                "outputs": {
+                    "description": "Globs of the files the task makes, relative to its project. ! leaves files out.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "passThroughEnv": {
+                    "description": "Environment variables this task sees without them changing its hash.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "persistent": {
+                    "description": "The task runs until stopped, such as a dev server. dev, start, serve, preview and watch are persistent unless this is false.",
+                    "type": "boolean"
+                },
+                "ready": {
+                    "$ref": "#/definitions/ReadyFile",
+                    "description": "When this persistent task counts as started, so that tasks waiting for it can begin."
+                },
+                "restart": {
+                    "description": "For a persistent task, axle watch restarts it when a file in its package changes. Off by default, since most dev servers reload on their own.",
+                    "type": "boolean"
+                },
+                "retries": {
+                    "description": "How many more times to run the task when it fails, for tests that fail now and then. Axle warns about a task that passed only on a later try. 0 by default.",
+                    "format": "uint8",
+                    "maximum": 255,
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "setEnv": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "Variables set to a fixed value for this task.",
+                    "type": "object"
+                },
+                "split": {
+                    "description": "With axle run --shard, this task runs in every shard, each with its share of the test files for {testFiles}, so one large test suite is spread over CI machines. Needs {testFiles} in arguments.",
+                    "type": "boolean"
+                },
+                "testFiles": {
+                    "description": "Globs of the task's test files, relative to its project, for {testFiles}. ! leaves files out. By default, files named like *.test.ts or *.spec.ts and files in __tests__ folders.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "timeout": {
+                    "$ref": "#/definitions/Timeout",
+                    "description": "How long the task may run before Axle stops it and fails it, such as \"90s\", \"10m\" or \"1h\". A task that runs until stopped has no limit."
+                },
+                "with": {
+                    "description": "Tasks started alongside this persistent task and stopped with it.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        },
+        "VersionSource": {
+            "enum": ["commits", "changes"],
+            "type": "string"
+        },
+        "WatchFile": {
+            "additionalProperties": false,
+            "properties": {
+                "ignore": {
+                    "description": "Globs of files that never start a run of axle watch, besides those Git ignores.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "description": "Settings for Axle, the build tool for monorepos. See https://axlers.dev/docs/reference/configuration/.",
+    "properties": {
+        "affected": {
+            "$ref": "#/definitions/Affected",
+            "description": "What --affected looks at: the inputs of each task, the default, or only which projects changed."
+        },
+        "base": {
+            "description": "The branch, tag or commit --affected compares with when neither --base nor AXLE_SCM_BASE names one, such as \"develop\". By default it's origin's default branch, then main or master.",
+            "type": "string"
+        },
+        "boundaries": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/BoundariesFile"
+                }
+            ],
+            "description": "Which projects may depend on which, by tag, and the import checks of axle boundaries."
+        },
+        "cache": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/CacheFile"
+                }
+            ],
+            "description": "Where the local cache is, how big it may grow, and the remote cache."
+        },
+        "extends": {
+            "description": "Presets this file builds on: package names, found in node_modules, or paths to TOML files. Later ones win.",
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "frameworkEnv": {
+            "description": "Whether variables that frameworks put into the build, such as NEXT_PUBLIC_*, change the hash. On by default.",
+            "type": "boolean"
+        },
+        "generators": {
+            "additionalProperties": {
+                "$ref": "#/definitions/GeneratorFile"
+            },
+            "description": "The repository's own generators for axle generate, by name: each a folder with generator.toml and its templates.",
+            "type": "object"
+        },
+        "globalEnv": {
+            "description": "Environment variables that change every task's hash. A name ending in * matches every variable it starts.",
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "globalInputs": {
+            "description": "Globs of the files outside every project that count as inputs of every task. Without it, every such file does.",
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "globalPassThroughEnv": {
+            "description": "Environment variables every task sees without them changing its hash.",
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "hooks": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/HooksFile"
+                }
+            ],
+            "description": "Commands run before and after every axle run."
+        },
+        "implicitDependencies": {
+            "description": "Projects this one depends on that Axle can't see, by name. !name removes a dependency Axle found.",
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "inputs": {
+            "additionalProperties": {
+                "items": {
+                    "$ref": "#/definitions/Input"
+                },
+                "type": "array"
+            },
+            "description": "Named sets of inputs that tasks refer to by name: globs, other sets, and commands whose output counts. default, every file of the project, can be redefined.",
+            "type": "object"
+        },
+        "name": {
+            "description": "The name of a project listed under projects at the root. A package's name comes from its package.json.",
+            "type": "string"
+        },
+        "plugins": {
+            "additionalProperties": {
+                "$ref": "#/definitions/PluginFile"
+            },
+            "description": "Plugins that teach Axle other kinds of projects and tasks, by name.",
+            "type": "object"
+        },
+        "projects": {
+            "description": "Globs of folders that are projects in any language, each with an axle.toml that has a name.",
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "proxy": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/ProxyFile"
+                }
+            ],
+            "description": "A proxy that axle run and axle watch start while dev servers run, so they share one address."
+        },
+        "release": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/ReleaseFile"
+                }
+            ],
+            "description": "How axle release works out versions, writes changelogs and publishes."
+        },
+        "run": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/RunFile"
+                }
+            ],
+            "description": "How axle run runs tasks."
+        },
+        "scanImports": {
+            "description": "Whether to find dependencies between packages and projects from the imports of their JavaScript and TypeScript files too, not only from package.json. Off by default.",
+            "type": "boolean"
+        },
+        "sync": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/SyncFile"
+                }
+            ],
+            "description": "Files axle sync keeps in step with the graph."
+        },
+        "tags": {
+            "description": "Labels for the project, which filters select with tag:<name>.",
+            "items": {
+                "type": "string"
+            },
+            "type": "array"
+        },
+        "tasks": {
+            "additionalProperties": {
+                "$ref": "#/definitions/TaskFile"
+            },
+            "description": "Settings for each task by script name. Here they apply to that task in every project.",
+            "type": "object"
+        },
+        "watch": {
+            "allOf": [
+                {
+                    "$ref": "#/definitions/WatchFile"
+                }
+            ],
+            "description": "What axle watch leaves out."
+        }
+    },
+    "title": "axle.toml",
+    "type": "object"
+}

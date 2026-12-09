@@ -1,0 +1,13 @@
+description = "A React Native app with Expo and Expo Router"
+creates = "app"
+
+[variables.name]
+prompt = "The app's name"
+help = "Its name in package.json, such as mobile."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+
+[variables.test]
+prompt = "Unit tests with Jest"
+help = "With jest-expo and React Native Testing Library."
+kind = "yes-no"
+default = true

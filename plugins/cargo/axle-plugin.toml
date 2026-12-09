@@ -1,0 +1,5 @@
+name = "cargo"
+title = "Cargo"
+protocol = 1
+command = ["cargo", "run", "--quiet", "--frozen", "--release"]
+generators = "generators"

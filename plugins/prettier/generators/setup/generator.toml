@@ -1,0 +1,20 @@
+description = "Sets Prettier up in a package: its config, format scripts and the prettier package"
+destination = "{{ folder(package) }}"
+conflicts = [
+    ".prettierrc",
+    ".prettierrc.json",
+    ".prettierrc.yaml",
+    ".prettierrc.yml",
+    ".prettierrc.js",
+    ".prettierrc.mjs",
+    ".prettierrc.cjs",
+    "prettier.config.js",
+    "prettier.config.mjs",
+    "prettier.config.cjs",
+    "prettier.config.ts",
+    "prettier.config.mts",
+]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"

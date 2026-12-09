@@ -1,0 +1,27 @@
+[package]
+name = "axle-lsp"
+description = "A language server for axle.toml: autocomplete, validation and go-to-definition in editors"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-config.workspace = true
+axle-engine.workspace = true
+axle-query.workspace = true
+axle-repository.workspace = true
+lsp-server.workspace = true
+lsp-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true

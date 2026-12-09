@@ -1,0 +1,39 @@
+{
+    "name": "@axle-rs/plugin-react",
+    "version": "1.0.0",
+    "description": "Axle plugin for React: generators for React and React Native apps, libraries, components, hooks and contexts",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "react"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "plugins/react"
+    },
+    "files": [
+        "axle-plugin.toml",
+        "generators"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=22.18"
+    }
+}

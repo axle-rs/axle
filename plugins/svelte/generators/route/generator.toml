@@ -1,0 +1,32 @@
+description = "A page in a SvelteKit app, with its load function and the files beside it"
+destination = "{{ folder(app) }}/{{ directory }}/{{ route }}"
+
+[variables.app]
+prompt = "Which app"
+help = "The SvelteKit app the page goes in."
+choices = "packages"
+uses = ["@sveltejs/kit"]
+
+[variables.route]
+prompt = "The page's route"
+help = "Its folder in src/routes, such as blog/[slug] or (marketing)/about."
+pattern = '[a-z0-9_.()\[\]=-]+(/[a-z0-9_.()\[\]=-]+)*'
+
+[variables.load]
+prompt = "Where its data loads"
+help = "A universal load runs on the server and in the browser; a server load only on the server."
+choices = ["none", "universal", "server"]
+titles = { none = "None", universal = "Universal, in +page.ts", server = "Server, in +page.server.ts" }
+default = "none"
+
+[variables.files]
+prompt = "Files beside the page"
+help = "Each is a file SvelteKit looks for in the page's folder."
+kind = "choices"
+choices = ["layout", "error"]
+
+[variables.directory]
+prompt = "The routes' folder"
+help = "Where routes are, in the app's folder."
+default = "src/routes"
+advanced = true

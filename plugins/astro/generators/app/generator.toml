@@ -1,0 +1,19 @@
+description = "An Astro site, with a layout, a first page and the integrations you choose"
+creates = "app"
+
+[variables.name]
+prompt = "The site's name"
+help = "Its name in package.json, such as docs."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+
+[variables.integrations]
+prompt = "Integrations"
+kind = "choices"
+choices = ["react", "vue", "svelte", "mdx", "sitemap"]
+titles = { react = "React", vue = "Vue", svelte = "Svelte", mdx = "MDX", sitemap = "Sitemap" }
+
+[variables.styling]
+prompt = "Styling"
+choices = ["none", "tailwind"]
+titles = { none = "Plain CSS", tailwind = "Tailwind CSS" }
+default = "none"

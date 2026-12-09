@@ -1,0 +1,49 @@
+{
+    "formatVersion": 1,
+    "packageManager": "yarn",
+    "packages": [
+        {
+            "name": "@fixture/app",
+            "path": "packages/app",
+            "kind": "package",
+            "scripts": ["build", "test"],
+            "dependencies": ["@fixture/types"],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo build",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/app/package.json",
+                        "line": 5
+                    }
+                },
+                {
+                    "name": "test",
+                    "command": "echo test",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/app/package.json",
+                        "line": 6
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@fixture/types",
+            "path": "packages/types",
+            "kind": "package",
+            "scripts": [],
+            "dependencies": [],
+            "tags": [],
+            "tasks": []
+        }
+    ]
+}

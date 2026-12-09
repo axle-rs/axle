@@ -1,0 +1,154 @@
+{
+    "formatVersion": 1,
+    "packageManager": "npm",
+    "packages": [
+        {
+            "name": "@fixture/core",
+            "path": "packages/core",
+            "kind": "package",
+            "scripts": ["build", "test", "broken", "arguments"],
+            "dependencies": [],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo core",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/core/package.json",
+                        "line": 5
+                    }
+                },
+                {
+                    "name": "test",
+                    "command": "echo tested",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/core/package.json",
+                        "line": 6
+                    }
+                },
+                {
+                    "name": "broken",
+                    "command": "exit 3",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/core/package.json",
+                        "line": 7
+                    }
+                },
+                {
+                    "name": "arguments",
+                    "command": "node ../../arguments.mjs",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/core/package.json",
+                        "line": 8
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@fixture/left",
+            "path": "packages/left",
+            "kind": "package",
+            "scripts": ["build"],
+            "dependencies": ["@fixture/core"],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo left",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/left/package.json",
+                        "line": 5
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@fixture/right",
+            "path": "packages/right",
+            "kind": "package",
+            "scripts": ["build"],
+            "dependencies": ["@fixture/core"],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo right",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/right/package.json",
+                        "line": 5
+                    }
+                }
+            ]
+        },
+        {
+            "name": "@fixture/web",
+            "path": "packages/web",
+            "kind": "package",
+            "scripts": ["build", "test", "broken"],
+            "dependencies": ["@fixture/left", "@fixture/right"],
+            "tags": [],
+            "tasks": [
+                {
+                    "name": "build",
+                    "command": "echo web",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/web/package.json",
+                        "line": 5
+                    }
+                },
+                {
+                    "name": "test",
+                    "command": "echo tested",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/web/package.json",
+                        "line": 6
+                    }
+                },
+                {
+                    "name": "broken",
+                    "command": "echo unreached",
+                    "description": null,
+                    "persistent": false,
+                    "interactive": false,
+                    "cache": true,
+                    "definedAt": {
+                        "file": "packages/web/package.json",
+                        "line": 7
+                    }
+                }
+            ]
+        }
+    ]
+}

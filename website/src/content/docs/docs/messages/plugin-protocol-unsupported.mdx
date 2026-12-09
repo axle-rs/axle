@@ -1,0 +1,25 @@
+---
+title: "A plugin speaks a protocol Axle doesn't know"
+description: 'What "the plugin speaks a version of the plugin protocol this Axle doesn''t know" means and how to fix it.'
+sidebar:
+    order: 68
+---
+
+import PackageManagerCommand from '../../../../components/PackageManagerCommand.astro'
+
+```text
+error: the plugin python speaks version 2 of the plugin protocol, which this Axle doesn't know
+hint: Update Axle, or use a version of the plugin for this Axle.
+```
+
+## Why it happens
+
+Axle and its plugins talk in a protocol with its own version, which a plugin states in its `axle-plugin.toml` and when it starts. This plugin speaks a version this Axle doesn't, usually because the plugin is newer than Axle.
+
+## How to fix it
+
+Update Axle:
+
+<PackageManagerCommand action="add" name="@axle-rs/axle@latest" />
+
+Or pin the plugin to a version made for the Axle you use.

@@ -1,0 +1,44 @@
+{
+    "name": "@axle-rs/plugin-cargo",
+    "version": "1.0.0",
+    "description": "Axle plugin for Cargo: the crates of Rust workspaces, tasks run through cargo, Cargo.lock hashing, and generators for Rust apps and libraries",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "cargo",
+        "rust"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "plugins/cargo"
+    },
+    "files": [
+        "axle-plugin.toml",
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/*.rs",
+        "!src/testing.rs",
+        "generators"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "lint": "cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings",
+        "test": "cargo test --locked",
+        "prepack": "node ../../scripts/licenses.ts ."
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "typescript": "catalog:"
+    },
+    "engines": {
+        "node": ">=22.18"
+    }
+}

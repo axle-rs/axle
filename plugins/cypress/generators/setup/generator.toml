@@ -1,0 +1,20 @@
+description = "Sets Cypress up in a package: its config, a first test, scripts and the cypress package"
+destination = "{{ folder(package) }}"
+conflicts = [
+    "cypress.config.ts",
+    "cypress.config.js",
+    "cypress.config.mjs",
+    "playwright.config.ts",
+    "playwright.config.js",
+    "playwright.config.mjs",
+]
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+
+[variables.url]
+prompt = "The address it tests"
+help = "Where the app runs while it's tested. Left empty, it's where the package's framework serves it, such as http://localhost:5173 for Vite."
+default = ""
+advanced = true

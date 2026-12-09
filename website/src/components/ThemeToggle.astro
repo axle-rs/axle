@@ -1,0 +1,67 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+---
+
+<axle-theme-toggle>
+    <button type="button" aria-label="Switch to light theme" title="Switch to light theme">
+        <Icon name="sun" class="sun" size="1.125rem" />
+        <Icon name="moon" class="moon" size="1.125rem" />
+    </button>
+</axle-theme-toggle>
+
+<script>
+    const KEY = 'starlight-theme'
+
+    class ThemeToggle extends HTMLElement {
+        connectedCallback() {
+            const button = this.querySelector('button')
+            if (!button) return
+            const label = () => {
+                const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+                button.setAttribute('aria-label', `Switch to ${next} theme`)
+                button.title = `Switch to ${next} theme`
+            }
+            label()
+            button.addEventListener('click', () => {
+                const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+                document.documentElement.dataset.theme = theme
+                localStorage.setItem(KEY, theme)
+                label()
+            })
+        }
+    }
+
+    customElements.define('axle-theme-toggle', ThemeToggle)
+</script>
+
+<style>
+    button {
+        display: grid;
+        place-items: center;
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: 0.5rem;
+        background: transparent;
+        color: var(--sl-color-gray-2);
+        cursor: pointer;
+        transition:
+            color 0.15s,
+            border-color 0.15s;
+    }
+
+    button:hover {
+        border-color: var(--sl-color-gray-3);
+        color: var(--sl-color-white);
+    }
+
+    button :global(svg) {
+        grid-area: 1 / 1;
+    }
+
+    :global([data-theme='light']) button :global(.moon),
+    :global([data-theme='dark']) button :global(.sun) {
+        display: none;
+    }
+</style>

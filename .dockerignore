@@ -1,0 +1,11 @@
+*
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!crates/
+!plugins/official.json
+!plugins/community/plugins.json
+crates/*/target
+!LICENSE-MIT
+!LICENSE-APACHE
+!THIRD-PARTY-LICENSES.md

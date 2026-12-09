@@ -1,0 +1,62 @@
+version: 2
+updates:
+    - package-ecosystem: cargo
+      directory: /
+      schedule:
+          interval: weekly
+      groups:
+          cargo:
+              patterns: ['*']
+
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+      groups:
+          npm:
+              patterns: ['*']
+      ignore:
+          - dependency-name: typescript
+            update-types: ['version-update:semver-major']
+
+    - package-ecosystem: github-actions
+      directories:
+          - /
+          - /npm/create-axle-plugin/template
+      schedule:
+          interval: weekly
+      groups:
+          actions:
+              patterns: ['*']
+
+    - package-ecosystem: gradle
+      directory: /editors/jetbrains
+      schedule:
+          interval: weekly
+      groups:
+          gradle:
+              patterns: ['*']
+
+    - package-ecosystem: uv
+      directory: /plugins/python
+      schedule:
+          interval: weekly
+      groups:
+          uv:
+              patterns: ['*']
+
+    - package-ecosystem: nuget
+      directory: /plugins/dotnet/tests
+      schedule:
+          interval: weekly
+      groups:
+          nuget:
+              patterns: ['*']
+
+    - package-ecosystem: docker
+      directory: /crates/axle-server
+      schedule:
+          interval: weekly
+      groups:
+          docker:
+              patterns: ['*']

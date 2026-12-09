@@ -1,0 +1,10 @@
+{
+    "name": "@fixture/b",
+    "private": true,
+    "scripts": {
+        "build": "echo b"
+    },
+    "dependencies": {
+        "@fixture/a": "*"
+    }
+}

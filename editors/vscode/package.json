@@ -1,0 +1,258 @@
+{
+    "name": "axle",
+    "displayName": "Axle",
+    "version": "1.0.0",
+    "private": true,
+    "description": "The build tool for monorepos. Fast, cached builds. One binary, zero config.",
+    "categories": [
+        "Other"
+    ],
+    "keywords": [
+        "build-cache",
+        "build-tool",
+        "cli",
+        "javascript",
+        "monorepo",
+        "remote-cache",
+        "rust",
+        "task-runner",
+        "typescript"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "editors/vscode"
+    },
+    "publisher": "axle-rs",
+    "type": "module",
+    "main": "./dist/extension.cjs",
+    "scripts": {
+        "build": "pnpm --filter @axle-rs/axle build && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --define:import.meta.url=__filename --sourcemap --outfile=dist/extension.cjs",
+        "typecheck": "tsc -p . --noEmit",
+        "test": "vitest run",
+        "test:vscode": "pnpm build && esbuild test/vscode/suite.ts --bundle --platform=node --format=cjs --external:vscode --outfile=out/suite.cjs && node test/vscode/run.ts",
+        "package": "vsce package --no-dependencies",
+        "vscode:prepublish": "pnpm build && node ../../scripts/licenses.ts . && node ../../scripts/third-party.ts ."
+    },
+    "dependencies": {
+        "vscode-languageclient": "12.0.0"
+    },
+    "devDependencies": {
+        "@axle-rs/axle": "workspace:*",
+        "@types/node": "catalog:",
+        "@types/vscode": "1.146.0",
+        "@vscode/test-electron": "3.1.0",
+        "@vscode/vsce": "4.1.1",
+        "esbuild": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "contributes": {
+        "commands": [
+            {
+                "command": "axle.refresh",
+                "title": "Refresh",
+                "category": "Axle",
+                "icon": "$(refresh)"
+            },
+            {
+                "command": "axle.runTask",
+                "title": "Run Task",
+                "category": "Axle",
+                "icon": "$(play)"
+            },
+            {
+                "command": "axle.runTaskOnly",
+                "title": "Run Task Without Dependencies",
+                "category": "Axle"
+            },
+            {
+                "command": "axle.explainMiss",
+                "title": "Explain Cache Miss",
+                "category": "Axle"
+            },
+            {
+                "command": "axle.showSettings",
+                "title": "Show Settings",
+                "category": "Axle",
+                "icon": "$(settings-gear)"
+            },
+            {
+                "command": "axle.showGraph",
+                "title": "Show Task Graph",
+                "category": "Axle",
+                "icon": "$(type-hierarchy)"
+            },
+            {
+                "command": "axle.generate",
+                "title": "Generate…",
+                "category": "Axle",
+                "icon": "$(new-file)"
+            },
+            {
+                "command": "axle.setUp",
+                "title": "Set Up Axle",
+                "category": "Axle",
+                "icon": "$(tools)"
+            },
+            {
+                "command": "axle.showVersion",
+                "title": "Show Version",
+                "category": "Axle"
+            }
+        ],
+        "configuration": {
+            "title": "Axle",
+            "properties": {
+                "axle.path": {
+                    "type": "string",
+                    "default": "",
+                    "scope": "machine-overridable",
+                    "markdownDescription": "The `axle` executable to use, absolute or relative to the workspace folder. When empty, the extension uses `AXLE_BINARY`, then the Axle the repository installs, then `axle` on the `PATH`."
+                }
+            }
+        },
+        "menus": {
+            "commandPalette": [
+                {
+                    "command": "axle.runTask",
+                    "when": "false"
+                },
+                {
+                    "command": "axle.runTaskOnly",
+                    "when": "false"
+                },
+                {
+                    "command": "axle.explainMiss",
+                    "when": "false"
+                }
+            ],
+            "view/title": [
+                {
+                    "command": "axle.setUp",
+                    "when": "view == axle.tasks && axle.needsSetup && axle.found",
+                    "group": "navigation@1"
+                },
+                {
+                    "command": "axle.generate",
+                    "when": "view == axle.tasks && axle.found",
+                    "group": "navigation@2"
+                },
+                {
+                    "command": "axle.showGraph",
+                    "when": "view == axle.tasks && axle.found",
+                    "group": "navigation@3"
+                },
+                {
+                    "command": "axle.refresh",
+                    "when": "view == axle.tasks",
+                    "group": "navigation@4"
+                }
+            ],
+            "view/item/context": [
+                {
+                    "command": "axle.runTask",
+                    "when": "view == axle.tasks && viewItem =~ /^task/",
+                    "group": "inline"
+                },
+                {
+                    "command": "axle.showSettings",
+                    "when": "view == axle.tasks && viewItem == project",
+                    "group": "inline"
+                },
+                {
+                    "command": "axle.runTask",
+                    "when": "view == axle.tasks && viewItem =~ /^task/",
+                    "group": "1_run@1"
+                },
+                {
+                    "command": "axle.runTaskOnly",
+                    "when": "view == axle.tasks && viewItem =~ /^task/",
+                    "group": "1_run@2"
+                },
+                {
+                    "command": "axle.showGraph",
+                    "when": "view == axle.tasks && viewItem =~ /^task/",
+                    "group": "2_explain@1"
+                },
+                {
+                    "command": "axle.explainMiss",
+                    "when": "view == axle.tasks && viewItem == task.cached",
+                    "group": "2_explain@2"
+                },
+                {
+                    "command": "axle.showSettings",
+                    "when": "view == axle.tasks",
+                    "group": "2_explain@3"
+                }
+            ]
+        },
+        "taskDefinitions": [
+            {
+                "type": "axle",
+                "required": [
+                    "task"
+                ],
+                "properties": {
+                    "task": {
+                        "type": "string",
+                        "description": "The task to run, such as build or web#build."
+                    },
+                    "only": {
+                        "type": "boolean",
+                        "description": "Run the task without its dependencies."
+                    }
+                }
+            }
+        ],
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "axle",
+                    "title": "Axle",
+                    "icon": "media/axle.svg"
+                }
+            ]
+        },
+        "views": {
+            "axle": [
+                {
+                    "id": "axle.tasks",
+                    "name": "Tasks",
+                    "icon": "media/axle.svg",
+                    "contextualTitle": "Axle"
+                }
+            ]
+        },
+        "viewsWelcome": [
+            {
+                "view": "axle.tasks",
+                "contents": "Axle isn't set up in this repository yet.\n[Set Up Axle](command:axle.setUp)\n[Learn more](https://axlers.dev/docs/getting-started/add-to-existing-repository/)",
+                "when": "axle.needsSetup && !axle.found"
+            },
+            {
+                "view": "axle.tasks",
+                "contents": "Axle couldn't be found. Install it in the repository, or choose its binary in the settings.\n[Choose Axle's Binary](command:workbench.action.openSettings?%5B%22axle.path%22%5D)\n[Learn more](https://axlers.dev/docs/getting-started/installation/)",
+                "when": "axle.needsSetup == false && axle.found == false"
+            }
+        ]
+    },
+    "activationEvents": [
+        "workspaceContains:axle.toml",
+        "workspaceContains:package.json"
+    ],
+    "icon": "images/icon.png",
+    "engines": {
+        "vscode": "^1.146.0"
+    },
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": false,
+            "description": "Axle runs the binary and the scripts of the repository, so it waits until the workspace is trusted."
+        },
+        "virtualWorkspaces": false
+    }
+}

@@ -1,0 +1,22 @@
+[package]
+name = "axle-filewatch"
+description = "Watches the repository's files and reports changes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+axle-globwalk.workspace = true
+axle-paths.workspace = true
+ignore.workspace = true
+notify.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true
+
+[lints]
+workspace = true

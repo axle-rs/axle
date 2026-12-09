@@ -1,0 +1,31 @@
+description = "A page in a Nuxt app"
+destination = "{{ folder(app) }}/{{ directory }}"
+
+[variables.app]
+prompt = "Which app"
+help = "The Nuxt app the page goes in."
+choices = "packages"
+uses = ["nuxt"]
+
+[variables.route]
+prompt = "The page's route"
+help = "Its file in the pages folder, without .vue, such as about, blog/[slug] or index."
+pattern = '[a-z0-9_.()\[\]-]+(/[a-z0-9_.()\[\]-]+)*'
+
+[variables.fetch]
+prompt = "Fetch data from an API"
+help = "Reads it with useFetch, on the server first and then in the browser."
+kind = "yes-no"
+
+[variables.url]
+prompt = "The API it fetches"
+help = "A path in the app, such as /api/posts, or a full URL."
+default = "/api/hello"
+when = { fetch = true }
+
+[variables.directory]
+prompt = "The pages folder"
+help = "app/pages since Nuxt 4, pages before it."
+choices = ["app/pages", "pages"]
+default = "app/pages"
+advanced = true

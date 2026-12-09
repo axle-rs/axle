@@ -1,0 +1,20 @@
+description = "A layout in a Next.js app, shared by the pages under its route"
+destination = "{{ folder(app) }}/{{ directory }}/{{ route }}"
+
+[variables.app]
+prompt = "Which app"
+help = "The Next.js app the layout goes in."
+choices = "packages"
+uses = ["next"]
+
+[variables.route]
+prompt = "The layout's route"
+help = "Its path in the app folder, such as dashboard or (marketing)."
+pattern = '[a-z0-9_.()\[\]-]+(/[a-z0-9_.()\[\]-]+)*'
+
+[variables.directory]
+prompt = "The app folder"
+help = "Where the App Router's routes are, in the app's folder."
+choices = ["app", "src/app"]
+default = "app"
+advanced = true

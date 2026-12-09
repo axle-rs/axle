@@ -1,0 +1,31 @@
+description = "A page in a Next.js app, with the files beside it"
+destination = "{{ folder(app) }}/{{ directory }}/{{ route }}"
+
+[variables.app]
+prompt = "Which app"
+help = "The Next.js app the page goes in."
+choices = "packages"
+uses = ["next"]
+
+[variables.route]
+prompt = "The page's route"
+help = "Its path in the app folder, such as blog/[slug] or (shop)/cart."
+pattern = '[a-z0-9_.()\[\]-]+(/[a-z0-9_.()\[\]-]+)*'
+
+[variables.files]
+prompt = "Files beside the page"
+help = "Each is a file Next.js looks for in the page's folder."
+kind = "choices"
+choices = ["layout", "loading", "error", "not-found"]
+
+[variables.client]
+prompt = "Make it a Client Component"
+help = "It can use state and effects, but no longer runs on the server."
+kind = "yes-no"
+
+[variables.directory]
+prompt = "The app folder"
+help = "Where the App Router's routes are, in the app's folder."
+choices = ["app", "src/app"]
+default = "app"
+advanced = true

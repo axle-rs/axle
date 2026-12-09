@@ -1,0 +1,5 @@
+name = "vitest"
+title = "Vitest"
+protocol = 1
+command = ["node", "dist/plugin.js"]
+generators = "generators"

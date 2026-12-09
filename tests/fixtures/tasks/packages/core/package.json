@@ -1,0 +1,10 @@
+{
+    "name": "@fixture/core",
+    "private": true,
+    "scripts": {
+        "build": "echo core",
+        "test": "echo tested",
+        "broken": "exit 3",
+        "arguments": "node ../../arguments.mjs"
+    }
+}

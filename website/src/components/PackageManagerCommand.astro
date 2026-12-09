@@ -1,0 +1,22 @@
+---
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components'
+import { type Action, command, MANAGERS } from '../package-managers.ts'
+
+interface Props {
+    action: Action
+    name?: string
+    args?: string
+}
+
+const { action, name, args } = Astro.props
+---
+
+<Tabs syncKey="package-manager">
+    {
+        MANAGERS.map(([label, key]) => (
+            <TabItem label={label}>
+                <Code code={command(key, action, name, args)} lang="sh" />
+            </TabItem>
+        ))
+    }
+</Tabs>

@@ -1,0 +1,7 @@
+description = "A Rust binary crate, which the Cargo workspace lists"
+destination = "apps/{{ name }}"
+
+[variables.name]
+prompt = "The crate's name"
+help = "Its folder in apps and its name in Cargo.toml, such as server."
+pattern = "[a-z][a-z0-9_-]*"

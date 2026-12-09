@@ -1,0 +1,6 @@
+{
+    "private": true,
+    "scripts": {
+        "build": "axle run build"
+    }
+}

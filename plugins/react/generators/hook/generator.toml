@@ -1,0 +1,24 @@
+description = "A React hook, with its test if you like"
+destination = "{{ folder(package) }}"
+
+[variables.name]
+prompt = "The hook's name"
+help = "Starting with use, such as useDebounce."
+pattern = "use[A-Z][A-Za-z0-9]*"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["react"]
+
+[variables.test]
+prompt = "Write a test"
+help = "With Vitest and Testing Library, added to the package if it doesn't have them."
+kind = "yes-no"
+default = true
+
+[variables.directory]
+prompt = "The hooks' folder"
+help = "Where hooks are, in the package's folder."
+default = "src/hooks"
+advanced = true

@@ -1,0 +1,7 @@
+{
+    "name": "@fixture/shared",
+    "private": true,
+    "scripts": {
+        "build": "echo build"
+    }
+}

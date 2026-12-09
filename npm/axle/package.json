@@ -1,0 +1,50 @@
+{
+    "name": "@axle-rs/axle",
+    "version": "1.0.0",
+    "description": "The build tool for monorepos. Fast, cached builds. One binary, zero config.",
+    "keywords": [
+        "build-cache",
+        "build-tool",
+        "cli",
+        "javascript",
+        "monorepo",
+        "remote-cache",
+        "rust",
+        "task-runner",
+        "typescript"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "npm/axle"
+    },
+    "bin": {
+        "axle": "bin/axle.js"
+    },
+    "files": [
+        "axle.schema.json",
+        "bin",
+        "events.schema.json"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "prepack": "pnpm build && node ../../scripts/licenses.ts .",
+        "test": "pnpm build && vitest run",
+        "typecheck": "tsc -p . --noEmit"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=22"
+    }
+}

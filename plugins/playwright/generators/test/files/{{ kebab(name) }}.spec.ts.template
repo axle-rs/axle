@@ -1,0 +1,6 @@
+import { expect, test } from '@playwright/test'
+
+test('{{ name }}', async ({ page }) => {
+    await page.goto('{{ page }}')
+    await expect(page).toHaveURL(/./)
+})

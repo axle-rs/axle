@@ -1,0 +1,49 @@
+[package]
+name = "axle-engine"
+description = "Loads the repository, plans, hashes, caches and runs tasks for every front end"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-boundaries.workspace = true
+axle-cache.workspace = true
+axle-config.workspace = true
+axle-frameworks.workspace = true
+axle-generate.workspace = true
+axle-globwalk.workspace = true
+axle-hash.workspace = true
+axle-imports.workspace = true
+axle-lockfiles.workspace = true
+axle-migrate.workspace = true
+axle-paths.workspace = true
+axle-plugin.workspace = true
+axle-prune.workspace = true
+axle-release.workspace = true
+axle-repository.workspace = true
+axle-run.workspace = true
+axle-scm.workspace = true
+axle-task-access.workspace = true
+axle-task-graph.workspace = true
+flate2.workspace = true
+globset.workspace = true
+jsonc-parser.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde-saphyr.workspace = true
+similar.workspace = true
+tempfile.workspace = true
+tar.workspace = true
+toml_edit.workspace = true
+ureq = { workspace = true, features = ["json"] }
+which.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true

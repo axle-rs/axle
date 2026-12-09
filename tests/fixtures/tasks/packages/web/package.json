@@ -1,0 +1,13 @@
+{
+    "name": "@fixture/web",
+    "private": true,
+    "scripts": {
+        "build": "echo web",
+        "test": "echo tested",
+        "broken": "echo unreached"
+    },
+    "dependencies": {
+        "@fixture/left": "*",
+        "@fixture/right": "*"
+    }
+}

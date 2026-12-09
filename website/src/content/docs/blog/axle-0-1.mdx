@@ -1,0 +1,33 @@
+---
+title: Introducing Axle 0.1
+description: Axle 0.1, the build tool for monorepos written in Rust, runs your scripts in dependency order and in parallel, only where a change reaches, and caches the rest.
+editUrl: false
+tableOfContents: false
+---
+
+import PackageManagerCommand from '../../../components/PackageManagerCommand.astro'
+
+Axle 0.1 is the first release of Axle, the build tool for monorepos, written in Rust. It reads the workspace you already have, runs its scripts in dependency order and in parallel, runs them only in the packages a change touches, and brings back from the cache every task whose inputs haven't changed.
+
+## Start from what you have
+
+There is nothing to configure. Axle finds your packages, scripts and dependencies in the files pnpm, npm, Yarn, Bun, nub or aube already read, and `axle.toml` holds only what it can't find out:
+
+<PackageManagerCommand action="dlx" name="@axle-rs/axle" args="init" />
+
+Or start a new monorepo from one of the [templates](/docs/getting-started/templates/), with a linter, a formatter and CI already set up:
+
+<PackageManagerCommand action="create" name="axle" />
+
+## What's in 0.1
+
+- **A cache you can trust.** Tasks see only the environment variables they declare, `--check-inputs` finds the files a task reads without declaring them, and [`axle why miss`](/docs/reference/run/) says why a task didn't come from the cache.
+- **Only what changed.** [`--affected`](/docs/reference/affected/) runs a task only where a change reaches, down to a single lockfile entry, and [`axle watch`](/docs/reference/watch/) does it as you save.
+- **A shared cache for the team.** A [remote cache](/docs/reference/remote-cache/) on your own `axle-server`, an S3 bucket, an Azure container or a shared folder, with signed and encrypted entries.
+- **Plugins for your tools.** [Official plugins](/docs/plugins/) read the builds, tests and linters of TypeScript, Vite, Next.js, Vitest, Playwright and more, along with Cargo, Go, .NET, Gradle, Maven and Python projects.
+- **Generators, releases and lean images.** [`axle generate`](/docs/reference/generate/) adds apps and packages, [`axle release`](/docs/reference/release/) versions and publishes what changed, and [`axle prune`](/docs/reference/prune/) writes what one app needs for a Docker image.
+- **Your editor and your agent.** The [VS Code and JetBrains extensions](/docs/getting-started/editor-integration/) run and explain tasks beside your code, and [`axle mcp`](/docs/reference/mcp/) lets an AI agent ask Axle about the repository.
+
+## Try it
+
+Follow [installation](/docs/getting-started/installation/), then [add Axle to an existing repository](/docs/getting-started/add-to-existing-repository/). Every change is in the [changelog](https://github.com/axle-rs/axle/blob/main/CHANGELOG.md), and questions and ideas are welcome on [GitHub](https://github.com/axle-rs/axle).

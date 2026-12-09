@@ -1,0 +1,18 @@
+description = "A Node.js app in TypeScript: a script, or an HTTP server with Express"
+creates = "app"
+
+[variables.name]
+prompt = "The app's name"
+help = "Its name in package.json, such as api."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+
+[variables.framework]
+prompt = "Kind"
+choices = ["node", "express"]
+titles = { node = "Node.js", express = "Express" }
+default = "node"
+
+[variables.test]
+prompt = "Unit tests with Vitest"
+kind = "yes-no"
+default = true

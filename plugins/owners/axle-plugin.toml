@@ -1,0 +1,4 @@
+name = "owners"
+title = "Owners"
+protocol = 1
+command = ["node", "dist/plugin.js"]

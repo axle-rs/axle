@@ -1,0 +1,11 @@
+{
+    "name": "fixture-tasks",
+    "private": true,
+    "workspaces": [
+        "packages/*"
+    ],
+    "scripts": {
+        "lint": "echo linted",
+        "loop": "axle run //#loop"
+    }
+}

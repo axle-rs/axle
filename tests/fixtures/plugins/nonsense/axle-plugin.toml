@@ -1,0 +1,3 @@
+name = "nonsense"
+protocol = 1
+command = ["node", "index.mjs"]

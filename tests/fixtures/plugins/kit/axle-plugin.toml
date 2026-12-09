@@ -1,0 +1,4 @@
+name = "kit"
+protocol = 1
+command = ["node", "index.mts"]
+generators = "generators"

@@ -1,0 +1,23 @@
+[package]
+name = "axle-task-graph"
+description = "Builds the task graph from the packages and their dependencies, selects packages with filters, works out which packages a change affects, and checks for tasks that wait for each other"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+axle-config.workspace = true
+axle-globwalk.workspace = true
+axle-paths.workspace = true
+axle-repository.workspace = true
+globset.workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "axle-frameworks"
+description = "Recognises frameworks from a package's dependencies and the environment variables they build into the code"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+axle-test-utils.workspace = true

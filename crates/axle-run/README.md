@@ -1,0 +1,13 @@
+# axle-run
+
+Runs tasks in parallel, in dependency order, through the package manager or the system's shell, and reports what happens as events. Output arrives line by line, and a line longer than one mebibyte arrives in pieces. The events are a versioned protocol: `PROTOCOL` is its version, and `schema()` gives the JSON Schema that `npm/axle/events.schema.json` holds.
+
+Before each task, it asks a `Cache` whether the result is stored. A hit replays the stored output and the task counts as cached; after a task passes, the cache gets its output to store. Two tasks of one package that find their outputs by comparing the folder before and after never run at the same time, and exclusive and interactive tasks run alone. A persistent task releases the tasks waiting for it once its ready check passes: a port, a URL or a line of its log. In strict environment mode, each task gets only the variables it is given. A task a plugin can run in a batch goes to that plugin's `Batcher` together with the plugin's other tasks that are ready at the same moment; the batch counts as one task against the concurrency, and each task in it is still checked, cached and reported on its own.
+
+With `CheckInputs`, a task that passed is checked before its result is stored: on Linux by the files it read, which `Inputs::undeclared` judges, or else in a sandbox, where `Inputs::trial` gives a `Trial` that makes a copy of the repository, the task runs again there with its output held back, and what differs becomes `input-warning` events. A task that fails in the copy has that output shown after all.
+
+A task that fails runs again up to its `retries`, and one that passes only on a later try is reported with the attempts it took. A task that runs longer than its `timeout` is stopped like on Ctrl+C, ended by force if it's still running after a grace period, and fails as timed out; each try gets the whole timeout.
+
+A run listens on a channel of `Control` messages. `Control::Stop`, sent on Ctrl+C, stops every task and waits for them to finish shutting down, and a second one ends them by force; two that arrive within half a second count as one. `Control::Cancel`, for a stop Axle makes itself, such as `axle watch` dropping a run, ends tasks still running five seconds later by force, as a failure that stops the run does. The terminal UI sends `Restart` and typed input through the same channel, and `axle watch` sends `Restart` for a persistent task with `restart = true`.
+
+Under the terminal UI, each task runs in a pseudo-terminal of the size `Options::terminal` gives. A `Recorder` replays such output through a terminal emulator and returns the lines it would show, without cursor movements; the cache stores those lines, and `axle-ui` writes them to a log file.

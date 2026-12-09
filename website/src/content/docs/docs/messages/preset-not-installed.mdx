@@ -1,0 +1,25 @@
+---
+title: "A preset isn't installed"
+description: 'What "the preset that axle.toml extends isn''t installed" means and how to fix it.'
+sidebar:
+    order: 48
+---
+
+import PackageManagerCommand from '../../../../components/PackageManagerCommand.astro'
+
+```text
+error: the preset @acme/axle-preset that axle.toml:1 extends isn't installed
+hint: Add @acme/axle-preset to the repository's devDependencies and install it with the package manager, or fix the name in extends.
+```
+
+## Why it happens
+
+`extends` names a package, and Axle found no folder with that name in `node_modules` at the repository root or above it. Usually the packages aren't installed yet, or the preset isn't a dependency of the repository.
+
+## How to fix it
+
+Add the preset to the root `package.json` as a dev dependency:
+
+<PackageManagerCommand action="add" name="@acme/axle-preset" />
+
+A path to a file in the repository has to start with `.`, such as `./config/axle.base.toml`; otherwise Axle looks for a package.

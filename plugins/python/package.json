@@ -1,0 +1,43 @@
+{
+    "name": "@axle-rs/plugin-python",
+    "version": "1.0.0",
+    "description": "Axle plugin for Python: uv workspaces and Poetry projects, tasks run through uv or Poetry, uv.lock and poetry.lock hashing, and generators for Python apps and libraries",
+    "keywords": [
+        "axle",
+        "axle-plugin",
+        "poetry",
+        "python",
+        "uv"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "plugins/python"
+    },
+    "files": [
+        "axle-plugin.toml",
+        "axle_plugin_python/*.py",
+        "main.py",
+        "generators"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "typecheck": "tsc -p . --noEmit",
+        "lint": "uv run --locked ruff check && uv run --locked ruff format --check",
+        "test": "uv run --locked pytest",
+        "prepack": "node ../../scripts/licenses.ts ."
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "typescript": "catalog:"
+    },
+    "engines": {
+        "node": ">=22.18"
+    }
+}

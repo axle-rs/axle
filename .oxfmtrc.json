@@ -1,0 +1,21 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "printWidth": 100,
+    "tabWidth": 4,
+    "semi": false,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "endOfLine": "lf",
+    "sortImports": true,
+    "ignorePatterns": [
+        "target/**",
+        "**/dist/**",
+        "**/.astro/**",
+        "pnpm-lock.yaml",
+        "tests/fixtures/lockfiles/**",
+        "tests/fixtures/ci/**",
+        "LICENSE-*",
+        "about.hbs",
+        "tests/fixtures/broken-package-json/packages/bad/package.json"
+    ]
+}

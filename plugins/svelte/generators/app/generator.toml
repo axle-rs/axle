@@ -1,0 +1,29 @@
+description = "A Svelte app, with SvelteKit or on Vite alone"
+creates = "app"
+
+[variables.name]
+prompt = "The app's name"
+help = "Its name in package.json, such as web."
+pattern = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*"
+group = "Basics"
+
+[variables.framework]
+prompt = "Framework"
+choices = ["sveltekit", "vite"]
+titles = { sveltekit = "SvelteKit", vite = "Vite" }
+default = "sveltekit"
+group = "How it's built"
+
+[variables.styling]
+prompt = "Styling"
+choices = ["none", "tailwind"]
+titles = { none = "Plain CSS", tailwind = "Tailwind CSS" }
+default = "none"
+group = "Styling"
+
+[variables.test]
+prompt = "Unit tests with Vitest"
+help = "With Testing Library, in jsdom."
+kind = "yes-no"
+default = true
+group = "Tools"

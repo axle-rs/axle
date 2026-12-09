@@ -1,0 +1,4 @@
+name = "rspack"
+title = "Rspack"
+protocol = 1
+command = ["node", "dist/plugin.js"]

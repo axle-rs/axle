@@ -1,0 +1,29 @@
+description = "A standalone Angular component, with its test if you like"
+destination = "{{ folder(package) }}/{{ directory }}/{{ kebab(name) }}"
+
+[variables.name]
+prompt = "The component's name"
+help = "Such as date-picker or DatePicker, which make the DatePicker class and app-date-picker selector."
+pattern = "[A-Za-z][A-Za-z0-9]*(-[a-z0-9]+)*"
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["@angular/core"]
+
+[variables.test]
+prompt = "Write a test"
+help = "With Vitest and TestBed, which the package installs."
+kind = "yes-no"
+default = true
+
+[variables.prefix]
+prompt = "The selector's prefix"
+default = "app"
+advanced = true
+
+[variables.directory]
+prompt = "The components' folder"
+help = "Where components are, in the package's folder."
+default = "src/app"
+advanced = true

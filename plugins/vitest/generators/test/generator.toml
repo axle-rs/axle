@@ -1,0 +1,25 @@
+description = "A Vitest test file for a module"
+destination = "{{ folder(package) }}"
+
+[variables.name]
+prompt = "The module it tests"
+help = "Its file name without the extension, such as format-date for format-date.ts."
+pattern = '[A-Za-z0-9_.\[\]-]+(/[A-Za-z0-9_.\[\]-]+)*'
+
+[variables.package]
+prompt = "Which package"
+choices = "packages"
+uses = ["vitest"]
+
+[variables.environment]
+prompt = "Where it runs"
+help = "jsdom and happy-dom give the test a browser's document; Axle adds the one chosen to the package."
+choices = ["node", "jsdom", "happy-dom"]
+titles = { node = "Node.js", jsdom = "jsdom, a browser-like DOM", happy-dom = "happy-dom, a faster browser-like DOM" }
+default = "node"
+
+[variables.directory]
+prompt = "The module's folder"
+help = "Where the module is, in the package's folder. The test goes beside it."
+default = "src"
+advanced = true

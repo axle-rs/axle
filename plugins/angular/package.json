@@ -1,0 +1,43 @@
+{
+    "name": "@axle-rs/plugin-angular",
+    "version": "1.0.0",
+    "description": "Axle plugin for Angular: adds build, start and test tasks to packages with an angular.json, and generators for Angular apps, libraries, components and services",
+    "keywords": [
+        "angular",
+        "axle",
+        "axle-plugin"
+    ],
+    "homepage": "https://axlers.dev",
+    "bugs": "https://github.com/axle-rs/axle/issues",
+    "license": "MIT OR Apache-2.0",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/axle-rs/axle",
+        "directory": "plugins/angular"
+    },
+    "files": [
+        "axle-plugin.toml",
+        "dist",
+        "generators"
+    ],
+    "type": "module",
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "esbuild src/main.ts --bundle --platform=node --format=esm --outfile=dist/plugin.js",
+        "typecheck": "tsc -p . --noEmit",
+        "test": "vitest run",
+        "prepack": "pnpm build && node ../../scripts/licenses.ts ."
+    },
+    "devDependencies": {
+        "@axle-rs/plugin": "workspace:*",
+        "@types/node": "catalog:",
+        "esbuild": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "engines": {
+        "node": ">=22.18"
+    }
+}

@@ -1,0 +1,28 @@
+description = "A NestJS resource: its module, a controller with the CRUD routes, and a service"
+destination = "{{ folder(app) }}/{{ directory }}/{{ name }}"
+next = [
+    "Add {{ pascal(name) }}Module to the imports of {{ directory }}/app.module.ts, from ./{{ name }}/{{ name }}.module.js.",
+]
+
+[variables.name]
+prompt = "The resource's name"
+help = "In kebab-case and plural, such as users or blog-posts."
+pattern = "[a-z][a-z0-9]*(-[a-z0-9]+)*"
+
+[variables.app]
+prompt = "Which app"
+help = "The NestJS app the resource goes in."
+choices = "packages"
+uses = ["@nestjs/core"]
+
+[variables.test]
+prompt = "Write a test"
+help = "With the app's own test runner, Vitest or Jest."
+kind = "yes-no"
+default = true
+
+[variables.directory]
+prompt = "The source folder"
+help = "Where the app's code is, in its folder."
+default = "src"
+advanced = true

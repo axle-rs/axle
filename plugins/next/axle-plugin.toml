@@ -3,3 +3,4 @@ title = "Next.js"
 protocol = 1
 command = ["node", "dist/plugin.js"]
 generators = "generators"
+settings = ["build", "dev", "start"]

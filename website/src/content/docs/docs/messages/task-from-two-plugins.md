@@ -7,7 +7,7 @@ sidebar:
 
 ```text
 warning: the plugins eslint and oxlint both give web a lint task, so it runs oxlint's command
-hint: Give the task another name in one plugin's settings in axle.toml, such as lint = "lint:oxlint", or leave it out with false.
+hint: Give the task another name in one plugin's table in axle.toml, such as lint = "lint:oxlint" under [plugins.oxlint], or leave it out with false.
 ```
 
 ## Why it happens

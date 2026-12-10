@@ -374,6 +374,11 @@ pub enum Warning {
         project: String,
         plugins: [String; 2],
     },
+    UnknownSetting {
+        plugin: String,
+        setting: String,
+        hint: String,
+    },
 }
 
 #[derive(Debug)]
@@ -739,6 +744,12 @@ impl fmt::Display for Warning {
                 f,
                 "the plugins {first} and {second} both give {project} a {task} task, so it runs {second}'s command"
             ),
+            Self::UnknownSetting {
+                plugin, setting, ..
+            } => write!(
+                f,
+                "the plugin {plugin} has no setting named {setting}, so it's ignored"
+            ),
         }
     }
 }
@@ -751,6 +762,7 @@ impl Warning {
             Self::UnreadableFolder { .. } => "folder-could-not-be-read",
             Self::PluginSkipped { .. } => "plugin-skipped",
             Self::SharedTask { .. } => "task-from-two-plugins",
+            Self::UnknownSetting { .. } => "unknown-plugin-setting",
         }
     }
 
@@ -763,9 +775,9 @@ impl Warning {
             Self::UnreadableFolder { .. } => {
                 "Fix the folder's permissions, or narrow the patterns under projects so they don't reach it."
             }
-            Self::PluginSkipped { hint, .. } => hint,
+            Self::PluginSkipped { hint, .. } | Self::UnknownSetting { hint, .. } => hint,
             Self::SharedTask { .. } => {
-                "Give the task another name in one plugin's settings in axle.toml, such as lint = \"lint:oxlint\", or leave it out with false."
+                "Give the task another name in one plugin's table in axle.toml, such as lint = \"lint:oxlint\" under [plugins.oxlint], or leave it out with false."
             }
         }
     }

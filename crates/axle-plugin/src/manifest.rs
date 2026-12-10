@@ -15,6 +15,7 @@ pub struct Manifest {
     #[serde(default)]
     pub command: Vec<String>,
     pub generators: Option<String>,
+    pub settings: Option<Vec<String>>,
 }
 
 impl Manifest {

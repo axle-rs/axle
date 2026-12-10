@@ -202,6 +202,42 @@ fn depend(workspace: &mut Workspace, edges: Vec<(String, String)>) {
     }
 }
 
+fn unknown_settings(root: &Path, entry: &PluginEntry) -> Vec<Warning> {
+    if entry.settings.is_empty() {
+        return Vec::new();
+    }
+    let Some(known) = crate::plugins::plugin(root, entry)
+        .ok()
+        .and_then(|plugin| axle_plugin::Manifest::read(&entry.name, &plugin.folder).ok())
+        .and_then(|(manifest, _)| manifest.settings)
+    else {
+        return Vec::new();
+    };
+    let hint = if known.is_empty() {
+        format!(
+            "Take it out of [plugins.{}] in axle.toml; the plugin has no settings.",
+            entry.name
+        )
+    } else {
+        let quoted: Vec<String> = known.iter().map(|name| format!("`{name}`")).collect();
+        format!(
+            "Check its name in [plugins.{}] in axle.toml; the plugin's settings are {}.",
+            entry.name,
+            quoted.join(", ")
+        )
+    };
+    entry
+        .settings
+        .keys()
+        .filter(|setting| !known.contains(setting))
+        .map(|setting| Warning::UnknownSetting {
+            plugin: entry.name.clone(),
+            setting: setting.clone(),
+            hint: hint.clone(),
+        })
+        .collect()
+}
+
 #[derive(Default)]
 struct Plugged {
     contributed: Vec<Contributed>,
@@ -247,6 +283,11 @@ fn plugged(
                     hint: failed.hint,
                 }),
         );
+    for entry in entries {
+        config
+            .warnings
+            .extend(unknown_settings(&workspace.root, entry));
+    }
     let contributed = contributed(&asked, &known, &found);
     projects.extend(found);
     for entry in &mut config.plugins {

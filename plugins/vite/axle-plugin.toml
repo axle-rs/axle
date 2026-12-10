@@ -2,3 +2,4 @@ name = "vite"
 title = "Vite"
 protocol = 1
 command = ["node", "dist/plugin.js"]
+settings = ["build", "dev", "preview"]

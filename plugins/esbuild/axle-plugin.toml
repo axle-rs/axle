@@ -2,3 +2,4 @@ name = "esbuild"
 title = "esbuild"
 protocol = 1
 command = ["node", "dist/plugin.js"]
+settings = ["build"]

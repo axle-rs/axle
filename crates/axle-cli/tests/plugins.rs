@@ -47,6 +47,47 @@ fn configured(plugin: &str, settings: &str, service: &str) -> TempDir {
 }
 
 #[test]
+fn warns_about_settings_the_plugin_doesnt_list() {
+    let dir = configured(
+        "services",
+        "format = \"json\"\nfromat = \"junit\"\n",
+        &service("0.135.1"),
+    );
+    let listed = axle!(dir.path(), &["list"]);
+    assert!(listed.status.success(), "{}", stderr(&listed));
+    assert!(
+        !stderr(&listed).contains("no setting named"),
+        "{}",
+        stderr(&listed)
+    );
+
+    let copied = dir.path().join("plugin");
+    fs::create_dir_all(&copied).expect("a folder");
+    copy(&plugin("services"), &copied);
+    let manifest = copied.join("axle-plugin.toml");
+    let text = fs::read_to_string(&manifest).expect("the manifest");
+    fs::write(&manifest, format!("{text}settings = [\"format\"]\n")).expect("written");
+    let config = fs::read_to_string(dir.path().join("axle.toml")).expect("axle.toml");
+    fs::write(
+        dir.path().join("axle.toml"),
+        config.replace(&source("services"), "plugin"),
+    )
+    .expect("written");
+    let listed = axle!(dir.path(), &["list"]);
+    assert!(listed.status.success(), "{}", stderr(&listed));
+    let printed = stderr(&listed);
+    assert!(
+        printed.contains("the plugin services has no setting named fromat, so it's ignored"),
+        "{printed}"
+    );
+    assert!(!printed.contains("named format"), "{printed}");
+    assert!(
+        printed.contains("the plugin's settings are `format`"),
+        "{printed}"
+    );
+}
+
+#[test]
 fn lists_the_projects_a_plugin_finds_with_their_tasks() {
     let dir = repository("services");
     let listed = axle!(dir.path(), &["list", "--json"]);

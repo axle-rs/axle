@@ -2,6 +2,16 @@
 
 This file lists what changed in each version of Axle, newest first, in the sections `axle release` writes: breaking changes, features, fixes and other changes. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The [documentation](https://axlers.dev/docs/) describes each feature in full.
 
+## 1.1.0
+
+### Features
+
+- **Plugin settings:** a plugin lists its settings in `axle-plugin.toml` with `settings = [...]`, and Axle warns with [`unknown-plugin-setting`](https://axlers.dev/docs/messages/unknown-plugin-setting/) about any other key in its table, such as `lnit` for `lint`, instead of ignoring it without a word. Every official plugin lists its settings.
+
+### Fixes
+
+- **`task-from-two-plugins`:** the hint names the table to rename the task in, such as `[plugins.oxlint]`.
+
 ## 1.0.0
 
 ### Breaking changes
@@ -28,7 +38,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **Generate form:** Generate stays disabled while an option is missing or invalid, a value that breaks a pattern is explained in words, small text meets 4.5:1 contrast, and the form fits an editor's side panel.
 - **Gradle and Maven generators:** after a run, they say the project builds with the `gradle` or `mvn` on the `PATH`, and how to add the wrapper that pins its version.
 - **Yarn:** under Yarn 2 or later, a plugin runs a tool its package depends on from that package, instead of with `yarn run -T`, which only finds tools the root depends on.
-- **Templates:** every root has a `typecheck` script where its apps check types, the Vue app's scripts are named `test` and `typecheck` like the others', the Angular root's `dev` runs the plugin's `dev` task, and the dependencies are at their latest versions. TypeScript is held at 6.0, which typescript-eslint supports, the Express apps print "Listening on" without the `debug` package, and the NestJS template drops `@nestjs/observe`. a library, whose Vite config sets `build.lib`, gets only a `build` task, without a `dev` server that serves nothing and takes the port an app would use.
+- **Templates:** every root has a `typecheck` script where its apps check types, the Vue app's scripts are named `test` and `typecheck` like the others', the Angular root's `dev` runs the plugin's `dev` task, and the dependencies are at their latest versions. TypeScript is held at 6.0, which typescript-eslint supports, the Express apps print "Listening on" without the `debug` package, and the NestJS template drops `@nestjs/observe`.
 
 ## 0.2.0
 

@@ -3,3 +3,4 @@ title = "Cypress"
 protocol = 1
 command = ["node", "dist/plugin.js"]
 generators = "generators"
+settings = ["cache", "component", "e2e"]

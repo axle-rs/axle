@@ -3,3 +3,4 @@ title = ".NET"
 protocol = 1
 command = ["dotnet", "run", "--file", "main.cs"]
 generators = "generators"
+settings = ["tasks"]

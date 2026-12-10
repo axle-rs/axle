@@ -3,3 +3,4 @@ title = "Python"
 protocol = 1
 command = ["uv", "run", "--no-project", "--quiet", "--python", ">=3.12", "python", "-B", "main.py"]
 generators = "generators"
+settings = ["tasks"]

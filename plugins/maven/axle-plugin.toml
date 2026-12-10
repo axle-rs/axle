@@ -3,3 +3,4 @@ title = "Maven"
 protocol = 1
 command = ["java", "src/axle/maven/Main.java"]
 generators = "generators"
+settings = ["tasks"]

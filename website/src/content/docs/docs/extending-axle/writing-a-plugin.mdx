@@ -255,6 +255,15 @@ format = "junit"
 
 Axle passes the settings as they are, so check them before you trust them.
 
+List the settings' names in `axle-plugin.toml`, and Axle [warns](/docs/messages/unknown-plugin-setting/) about any other key in the plugin's table, such as a misspelled one, which the plugin would otherwise ignore without a word. `settings = []` says the plugin takes none; without the list, Axle doesn't check:
+
+```toml
+name = "reports"
+protocol = 1
+command = ["node", "dist/plugin.js"]
+settings = ["format"]
+```
+
 ## Tasks for JavaScript tools
 
 A plugin that adds tasks for a JavaScript tool, such as a test runner, to the packages that have its config file can use `@axle-rs/plugin/javascript`, as the official [Vite](/docs/official-plugins/vite/), [Vitest](/docs/official-plugins/vitest/), [Jest](/docs/official-plugins/jest/), [Playwright](/docs/official-plugins/playwright/), [ESLint](/docs/official-plugins/eslint/), [Next.js](/docs/official-plugins/next/) and [webpack](/docs/official-plugins/webpack/) plugins do:

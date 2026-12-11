@@ -543,7 +543,7 @@ impl<'a> Scheduler<'a, '_> {
         let ended = self.ended[place];
         let status = match exit_code {
             0 if cached => Status::Cached,
-            0 => Status::Passed,
+            0 if self.stopping.is_none() => Status::Passed,
             _ if ended || self.stopping.is_some() => Status::Stopped,
             _ => Status::Failed,
         };

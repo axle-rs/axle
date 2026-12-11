@@ -501,6 +501,7 @@ dependencies = [
 name = "axle-run"
 version = "1.0.0"
 dependencies = [
+ "anstream",
  "axle-config",
  "axle-paths",
  "axle-repository",

@@ -13,6 +13,7 @@ publish = false
 workspace = true
 
 [dependencies]
+anstream.workspace = true
 axle-config.workspace = true
 axle-repository.workspace = true
 axle-task-graph.workspace = true

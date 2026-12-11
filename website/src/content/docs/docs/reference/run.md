@@ -263,7 +263,7 @@ A collector that can't be reached is a [warning](/docs/messages/telemetry-not-se
 
 ## Failures and stopping
 
-The first failure stops the run, and Axle exits with that script's exit code. Ctrl+C, or `q` in the terminal UI, stops every task and what those tasks started, and Axle exits with 130. Axle passes the Ctrl+C on and waits for every task to finish shutting down, so a server can close its connections and a script can stop what it started; press Ctrl+C again to end them at once. When a task fails, the others get 5 seconds to stop before they are ended by force. On Windows, persistent tasks, such as dev servers, also stop when Axle itself is ended by force, as from Task Manager.
+The first failure stops the run, and Axle exits with that script's exit code. Ctrl+C, or `q` in the terminal UI, stops every task and what those tasks started, and Axle exits with 130. Axle passes the Ctrl+C on and waits for every task to finish shutting down, so a server can close its connections and a script can stop what it started; press Ctrl+C again to end them at once. On Windows, a task run through a batch file, such as `pnpm.cmd`, ends as soon as its program has stopped, without waiting at cmd's `Terminate batch job (Y/N)?`, which Axle leaves out of the output. When a task fails, the others get 5 seconds to stop before they are ended by force. On Windows, persistent tasks, such as dev servers, also stop when Axle itself is ended by force, as from Task Manager.
 
 ## JSON events
 

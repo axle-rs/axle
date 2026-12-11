@@ -9,7 +9,7 @@ const [action, value] = script.split(':')
 const log = (text) =>
     appendFileSync(join(env.AXLE_ROOT, 'log.txt'), `${text} ${JSON.parse(env.AXLE_TASKS).join()}\n`)
 
-if (action === 'stubborn') process.on('SIGINT', () => {})
+if (action === 'stubborn' || action === 'asks') process.on('SIGINT', () => {})
 if (action === 'graceful') {
     process.on('SIGINT', () => {
         log('interrupted')
@@ -29,7 +29,8 @@ if (action === 'slow-stop') {
     await sleep(Number(value) + 500)
     log('cleaned')
 }
-if (action === 'stubborn' || action === 'graceful') await sleep(60_000)
+if (action === 'asks') console.log('Terminate batch job (Y/N)? ')
+if (action === 'stubborn' || action === 'graceful' || action === 'asks') await sleep(60_000)
 if (action === 'print') console.log(value)
 if (action === 'flood') {
     await new Promise((done) => {
@@ -37,6 +38,10 @@ if (action === 'flood') {
     })
 }
 if (action === 'env') console.log(env[value] ?? '')
+if (action === 'paint') {
+    console.log(`\u001B[1m${value}\u001B[22m: http://localhost:4200/`)
+    await sleep(60_000)
+}
 if (action === 'serve') {
     console.log(value)
     await sleep(60_000)

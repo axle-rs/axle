@@ -124,7 +124,7 @@ A task can wait for a persistent task, such as end-to-end tests that need a serv
 | -------------------------------------- | ---------------------------------------------------------------------- |
 | `{ port = 3000 }`                      | something on this computer listens on the port                         |
 | `{ url = "http://localhost:3000/up" }` | the address, which must start with `http://`, answers without an error |
-| `{ log = "Listening on" }`             | the task prints a line containing the text                             |
+| `{ log = "Listening on" }`             | the task prints a line containing the text, colours aside              |
 | `timeout = 300`                        | added to any of these: seconds to wait, 180 by default                 |
 
 `ready` takes one of `port`, `url` and `log`. A task waiting for a persistent task [without a ready check](/docs/messages/never-ready/) is an error, since it would wait forever, and a ready check that doesn't pass in time [fails the task](/docs/messages/not-ready-in-time/). When everything else has finished, Axle stops the persistent tasks the run started only to wait for. Persistent tasks you name yourself, such as in `axle run dev`, run until you press Ctrl+C.

@@ -25,6 +25,7 @@ const LONGEST_DRAIN: Duration = Duration::from_secs(5);
 const LONGEST_LINE: u64 = 1024 * 1024;
 const PROBE: Duration = Duration::from_millis(250);
 const GRACE: Duration = Duration::from_secs(5);
+const BATCH_PROMPT: &str = "Terminate batch job (Y/N)?";
 
 pub(crate) enum Message {
     Undeclared {
@@ -191,6 +192,7 @@ struct Reader {
 struct Progress {
     lines: AtomicUsize,
     busy: AtomicUsize,
+    prompted: AtomicBool,
 }
 
 pub(crate) fn execute(
@@ -324,6 +326,10 @@ fn supervise(
                 Some(console) if cfg!(windows) && wanted == INTERRUPTED => console.interrupt(),
                 _ => signal(&mut child, wanted),
             }
+        }
+        if handled != RUNNING && handled < KILLED && progress.prompted.load(Ordering::Relaxed) {
+            handled = KILLED;
+            signal(&mut child, KILLED);
         }
         if handled == RUNNING
             && let Some(reason) = clock.overdue(place, way, &ready, messages)
@@ -505,11 +511,17 @@ fn read(stream: Stream, pipe: impl Read + Send + 'static, reader: Reader) {
         let mut pipe = BufReader::new(pipe);
         while let Some(line) = next_line(&mut pipe) {
             progress.busy.fetch_add(1, Ordering::Relaxed);
+            let plain = String::from_utf8_lossy(&anstream::adapter::strip_bytes(&line).into_vec())
+                .into_owned();
+            if plain.contains(BATCH_PROMPT) {
+                progress.prompted.store(true, Ordering::Relaxed);
+                progress.busy.fetch_sub(1, Ordering::Relaxed);
+                continue;
+            }
             keep(&line, stream, recorder.as_mut(), &log);
-            let found = looking_for.as_deref().is_some_and(|text| {
-                String::from_utf8_lossy(&line).contains(text)
-                    && !ready.swap(true, Ordering::Relaxed)
-            });
+            let found = looking_for
+                .as_deref()
+                .is_some_and(|text| plain.contains(text) && !ready.swap(true, Ordering::Relaxed));
             let sent = messages.send(Message::Line {
                 place,
                 stream,

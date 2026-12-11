@@ -451,6 +451,38 @@ fn ends_tasks_by_force_after_a_second_interrupt() {
 }
 
 #[test]
+fn ends_a_task_at_once_when_a_batch_file_asks_whether_to_stop() {
+    let dir = repo(&[]);
+    let plan = plan(vec![task("a", "asks", &[])]);
+    let options = options(&dir, 1);
+    let (stop, controls) = mpsc::channel();
+    let mut printed = Vec::new();
+    let first = thread::scope(|scope| {
+        let interrupts = scope.spawn(|| {
+            wait_for(&dir, "start");
+            thread::sleep(Duration::from_millis(300));
+            let first = Instant::now();
+            stop.send(Control::Stop).expect("the run listens");
+            first
+        });
+        let summary = run(&plan, &options, &controls, &mut |event: &Event| {
+            if let Event::Output { line, .. } = event {
+                printed.push(String::from_utf8_lossy(line).into_owned());
+            }
+        });
+        assert_eq!(summary.exit_code(), 130);
+        interrupts.join().expect("the interrupt is sent")
+    });
+    assert!(first.elapsed() < Duration::from_secs(3));
+    assert!(
+        !printed
+            .iter()
+            .any(|line| line.contains("Terminate batch job")),
+        "{printed:?}"
+    );
+}
+
+#[test]
 fn takes_interrupts_that_arrive_together_as_one() {
     let dir = repo(&[]);
     let plan = plan(vec![task("a", "stubborn", &[])]);
@@ -567,6 +599,22 @@ fn starts_a_waiting_task_once_a_persistent_task_is_ready_and_then_stops_it() {
             ("web#wait:1".to_owned(), Status::Passed),
             ("api#serve:listening".to_owned(), Status::Stopped)
         ]
+    );
+}
+
+#[test]
+fn finds_the_ready_text_in_a_line_with_colours() {
+    let server = persistent(
+        "app",
+        "paint:Local",
+        Some((Check::Log("Local:".to_owned()), 30)),
+    );
+    let ran = start(&plan(vec![server, task("web", "wait:1", &[0])]), 2, |_| {});
+    assert_eq!((ran.summary.passed, ran.summary.failed), (2, 0));
+    assert!(
+        ran.events.iter().any(
+            |event| matches!(event, Event::TaskReady { task, .. } if task == "app#paint:Local")
+        )
     );
 }
 
@@ -925,4 +973,26 @@ fn lets_an_interactive_task_handle_an_interrupt_itself() {
     assert_eq!(summary.exit_code(), 130);
     let log = fs::read_to_string(dir.path().join("log.txt")).expect("the log is readable");
     assert!(log.contains("interrupted"), "{log}");
+}
+
+#[test]
+fn counts_a_task_that_exits_cleanly_on_an_interrupt_as_stopped() {
+    let dir = repo(&[]);
+    let plan = plan(vec![task("a", "slow-stop:200", &[])]);
+    let options = options(&dir, 1);
+    let (stop, controls) = mpsc::channel();
+    let mut statuses = Vec::new();
+    let summary = thread::scope(|scope| {
+        scope.spawn(|| {
+            wait_for(&dir, "start");
+            stop.send(Control::Stop).expect("the run listens");
+        });
+        run(&plan, &options, &controls, &mut |event: &Event| {
+            if let Event::TaskFinished { status, .. } = event {
+                statuses.push(*status);
+            }
+        })
+    });
+    assert_eq!(statuses, [Status::Stopped]);
+    assert_eq!((summary.passed, summary.skipped), (0, 1));
 }

@@ -115,7 +115,7 @@ fn main() -> ExitCode {
             what: Some(Setup::Agents { agent, dry_run }),
         }) => setup::agents(agent, dry_run),
         Some(Command::Setup { what: None }) => help("setup"),
-        Some(Command::Add { plugin, name }) => add::run(&plugin, name.as_deref()),
+        Some(Command::Add { plugins, name }) => add::run(&plugins, name.as_deref()),
         Some(Command::Plugins { json }) => plugins::run(json),
         Some(Command::Login { url, team }) => remote::run_login(url, team),
         Some(Command::Logout { url }) => remote::run_logout(url),

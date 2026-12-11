@@ -16,9 +16,10 @@ axle add python
 axle add npm:axle-plugin-cobol@1.4.0
 axle add https://example.com/axle-reports.tar.gz
 axle add ./tools/axle-services
+axle add rsbuild rspack webpack
 ```
 
-It takes the name of an [official or community plugin](#finding-plugins), an npm package, with or without a version, the `https://` address of a `.tar.gz`, or a folder in the repository. It uses the name the plugin gives itself in its `axle-plugin.toml`, or `--name`, and keeps the rest of `axle.toml` as it was. A name `axle.toml` already has is an [error](/docs/messages/plugin-already-added/). For an npm package without a version it records the latest one, except for an official or community plugin that is published at the same version as Axle, which it takes instead, so the plugin matches the Axle that adds it; and for anything it downloads it records the hash:
+It takes the name of an [official or community plugin](#finding-plugins), an npm package, with or without a version, the `https://` address of a `.tar.gz`, or a folder in the repository. Given several, it adds them in order and stops at the first it can't add. It uses the name the plugin gives itself in its `axle-plugin.toml`, or `--name` when it adds one, and keeps the rest of `axle.toml` as it was. A name `axle.toml` already has is an [error](/docs/messages/plugin-already-added/). For an npm package without a version it records the latest one, except for an official or community plugin that is published at the same version as Axle, which it takes instead, so the plugin matches the Axle that adds it; and for anything it downloads it records the hash:
 
 ```toml
 [plugins.python]

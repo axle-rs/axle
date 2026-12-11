@@ -180,16 +180,17 @@ pub(crate) enum Command {
         #[command(subcommand)]
         what: Option<Setup>,
     },
-    #[command(about = "Add a plugin to axle.toml, downloading it and recording its hash")]
+    #[command(about = "Add plugins to axle.toml, downloading each and recording its hash")]
     Add {
         #[arg(
             value_name = "PLUGIN",
-            help = "The name of an official or community plugin, a folder, npm:<package>[@<version>] or the https:// address of a .tar.gz"
+            required = true,
+            help = "Each plugin to add: the name of an official or community plugin, a folder, npm:<package>[@<version>] or the https:// address of a .tar.gz"
         )]
-        plugin: String,
+        plugins: Vec<String>,
         #[arg(
             long,
-            help = "The name to list it under, instead of the one it gives itself"
+            help = "The name to list the plugin under, instead of the one it gives itself; only with one plugin"
         )]
         name: Option<String>,
     },

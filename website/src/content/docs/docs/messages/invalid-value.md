@@ -21,7 +21,7 @@ error: 'x' in AXLE_CACHE isn't a value for --cache
 hint: Use local: and remote: with rw, r, w or off, such as local:rw,remote:r, or none.
 ```
 
-The code also covers a remote cache address Axle can't use, such as an `s3://` address without a bucket or a scheme it doesn't know, a team name with characters it doesn't take, and, for `axle login`, an empty token or an address that isn't a server's. For [`axle release`](/docs/reference/release/), it covers a `--group` that isn't one of the `[[release.groups]]` in `axle.toml`, and a `--pre` name npm can't use as a tag, such as `latest`, `1` or `v2`.
+The code also covers a remote cache address Axle can't use, such as an `s3://` address without a bucket or a scheme it doesn't know, a team name with characters it doesn't take, and, for `axle login`, an empty token or an address that isn't a server's. For [`axle release`](/docs/reference/release/), it covers a `--group` that isn't one of the `[[release.groups]]` in `axle.toml`, and a `--pre` name npm can't use as a tag, such as `latest`, `1` or `v2`. For `axle add`, it covers `--name` given with more than one plugin.
 
 ## How to fix it
 

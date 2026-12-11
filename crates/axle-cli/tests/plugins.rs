@@ -641,6 +641,30 @@ fn adds_a_plugin_from_a_folder_keeping_the_file_as_it_was() {
 }
 
 #[test]
+fn adds_several_plugins_in_one_go_until_one_fails() {
+    let dir = plain();
+    let renamed = axle!(
+        dir.path(),
+        &["add", "./tools/reports", "cobol", "--name", "mine"]
+    );
+    assert_eq!(renamed.status.code(), Some(1));
+    assert!(
+        stderr(&renamed).contains("--name renames one plugin, and you're adding several"),
+        "{}",
+        stderr(&renamed)
+    );
+    let output = axle!(dir.path(), &["add", "./tools/reports", "cobol"]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        stderr(&output).contains("there's no plugin named cobol"),
+        "{}",
+        stderr(&output)
+    );
+    let text = fs::read_to_string(dir.path().join("axle.toml")).expect("axle.toml");
+    assert!(text.contains("[plugins.reports]"), "{text}");
+}
+
+#[test]
 fn keeps_the_schema_line_first_when_adding_a_plugin() {
     let dir = plain();
     let schema = "#:schema ./node_modules/@axle-rs/axle/axle.schema.json\n";

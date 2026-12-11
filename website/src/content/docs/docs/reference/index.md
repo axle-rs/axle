@@ -41,7 +41,7 @@ description: Every axle command and the options that all of them share, such as 
 | [`axle daemon`](/docs/reference/daemon/)                                            | keeps the repository loaded for an editor, which starts it                               |
 | [`axle mcp`](/docs/reference/mcp/)                                                  | the MCP server for AI coding agents, which they start                                    |
 | [`axle setup agents`](/docs/reference/mcp/#setting-up-agents)                       | configures AI coding agents to use Axle's MCP server, and tells them how                 |
-| [`axle add <plugin>`](/docs/reference/plugins/#adding-a-plugin)                     | adds a plugin to `axle.toml`, downloading it and recording its hash                      |
+| [`axle add <plugin>...`](/docs/reference/plugins/#adding-a-plugin)                  | adds plugins to `axle.toml`, downloading each and recording its hash                     |
 | [`axle plugins`](/docs/reference/plugins/#finding-plugins)                          | lists the official and community plugins, and the ones in use                            |
 | [`axle info`](/docs/reference/info/)                                                | shows Axle's version, the system and the repository's setup, for bug reports             |
 | [`axle docs <words>`](/docs/reference/docs/)                                        | finds the pages of the documentation about something, with their Markdown                |

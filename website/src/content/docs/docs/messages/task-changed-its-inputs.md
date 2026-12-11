@@ -12,7 +12,7 @@ hint: Run the task that changes these files before the others, such as a formatt
 
 ## Why it happens
 
-The task changed files Git tracks, or files it read as inputs, while it ran. A formatter or a linter with automatic fixes does this. A stored result would describe files that no longer exist in that form, so Axle doesn't store it. The run itself still passes.
+The task changed files Git tracks, or files it read as inputs, while it ran. Files matching the task's own `outputs` don't count unless Git tracks them. A formatter or a linter with automatic fixes does this. A stored result would describe files that no longer exist in that form, so Axle doesn't store it. The run itself still passes.
 
 ## How to fix it
 

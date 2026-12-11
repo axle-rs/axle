@@ -16,6 +16,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **Failed tasks in strict mode:** the hint names the left-out environment variables only when the task's output mentions them, instead of counting every left-out variable after any failure.
 - **`task-from-two-plugins`:** the hint names the table to rename the task in, such as `[plugins.oxlint]`.
 - **Stopping on Windows:** after Ctrl+C, a task run through a batch file, such as `pnpm.cmd` or `vite.cmd`, ends as soon as cmd asks `Terminate batch job (Y/N)?`, instead of after about 13 seconds, and the question isn't printed.
+- **Cache:** a `node_modules` folder inside a task's declared outputs, such as the server dependencies Nuxt bundles into `.output/server` or the assets Expo exports, is stored and restored with the rest, so a cached build runs like a fresh one. Files Git doesn't track that match a task's own `outputs` are no longer among its inputs, so an output folder missing from `.gitignore` doesn't keep the task from being cached.
 
 ## 1.0.0
 

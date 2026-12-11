@@ -5,6 +5,7 @@ use std::hash::BuildHasher;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
+use axle_globwalk::Matcher;
 use axle_repository::{Kind, Workspace};
 use axle_task_graph::{Globals, Plan, Task, TaskKind};
 use serde::{Deserialize, Serialize};
@@ -293,6 +294,7 @@ pub fn inputs(
             continue;
         }
         let (mut files, uses) = sources.gather(task);
+        leave_out_outputs(context.files, task, &mut files);
         let extra = extras.get(place).cloned().unwrap_or_default();
         for path in &extra.files {
             if let Some(id) = reader.read(&context.workspace.root, path)? {
@@ -316,6 +318,17 @@ pub fn inputs(
         found.push(Some(inputs));
     }
     Ok(found)
+}
+
+fn leave_out_outputs(files: &Files, task: &Task, chosen: &mut BTreeMap<String, FileId>) {
+    let Some(matcher) = task
+        .config
+        .outputs_from_root(task.folder.as_str())
+        .and_then(|globs| Matcher::new(globs.iter().map(String::as_str)).ok())
+    else {
+        return;
+    };
+    chosen.retain(|path, _| !(files.untracked(path) && matcher.matches(path)));
 }
 
 fn task_inputs(

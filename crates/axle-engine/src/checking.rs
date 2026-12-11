@@ -132,6 +132,7 @@ impl Declared {
             root,
             folder: &task.folder,
             skip: &task.skip,
+            outputs: task.declared.as_deref().unwrap_or_default(),
         })
         .map_err(io::Error::other)
     }

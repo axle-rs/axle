@@ -128,7 +128,7 @@ A task's hash covers everything that could change what it does:
 
 - Files are identified the way Git identifies them, by the ID of their content as Git would store it, after its line-ending filters, so a file has the same ID before and after it is committed, and Git can supply the IDs of unchanged files without Axle reading them. An executable file's ID ends in `+x`, from Git's index for unchanged files and from the file system for changed ones on macOS and Linux, so making a script executable changes the hash; on Windows, which has no such bit, it comes from the index.
 - `inputs` and `globalInputs` in [configuration](05-configuration.md#inputs) narrow the two rows of files.
-- Files in nested packages belong to those packages, as for `--affected`. Files Git ignores, such as `node_modules` and build output, are never inputs, except the `.env` files above.
+- Files in nested packages belong to those packages, as for `--affected`. Files Git ignores, such as `node_modules` and build output, are never inputs, except the `.env` files above. Neither are files Git doesn't track that match the task's own declared `outputs`, so an output folder missing from `.gitignore` doesn't stop the task from being cached.
 - If the lockfile can't be read, the whole file is hashed instead, and Axle warns as `--affected` does.
 - The `node` program is identified by its path, size and modification time, which is enough to notice another Node version without starting it.
 - A new version of Axle starts with an empty cache in effect, so a change to how Axle runs tasks can never give an old result.
@@ -136,7 +136,7 @@ A task's hash covers everything that could change what it does:
 
 ### Outputs
 
-- With `outputs` in `axle.toml`, the files matching those globs after the task are its outputs.
+- With `outputs` in `axle.toml`, the files matching those globs after the task are its outputs. A `node_modules` folder inside an output folder, such as the one Nuxt bundles into `.output/server`, is part of the outputs; the package's own `node_modules` never is.
 - Without them, Axle finds the outputs itself: every file Git ignores in the folders of the package that the task created, changed or removed files in, leaving out `node_modules`, `.env` files and the cache folders of the frameworks it finds, such as `.next/cache`. Taking whole folders keeps files the task left untouched because they were already up to date.
 - So that this is exact, two tasks of the same package that both find their outputs this way don't run at the same time. Tasks of different packages still run side by side, and declaring `outputs` removes the limit. The [decisions](#decisions) say why.
 - Files a task writes outside its package folder aren't found. The `{root}/` prefix lets a task declare them in `outputs`.

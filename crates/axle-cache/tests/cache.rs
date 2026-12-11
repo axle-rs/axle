@@ -40,20 +40,26 @@ fn source() -> TempDir {
     ])
 }
 
-fn watched(root: &Path) -> Snapshot {
+fn watched(root: &Path, outputs: &[String]) -> Snapshot {
     snapshot(Watch {
         root,
         folder: "web",
         skip: &[],
+        outputs,
     })
     .expect("the folder is read")
 }
 
 fn found(root: &Path, declared: Option<&[&str]>, run: impl FnOnce()) -> Outputs {
-    let before = watched(root);
+    let made: Vec<String> = declared
+        .unwrap_or_default()
+        .iter()
+        .map(|glob| (*glob).to_owned())
+        .collect();
+    let before = watched(root, &made);
     thread::sleep(Duration::from_millis(20));
     run();
-    let after = watched(root);
+    let after = watched(root, &made);
     let inputs = BTreeSet::from(["web/package.json".to_owned(), "web/src/index.ts".to_owned()]);
     outputs("web", declared, &inputs, &before, &after).expect("the outputs are found")
 }
@@ -174,6 +180,38 @@ fn takes_declared_outputs_with_files_left_out() {
     });
     assert_eq!(listed(&outputs), ["web/dist/index.js"]);
     assert_eq!(outputs.removed, ["web/dist/old.js"]);
+}
+
+#[test]
+fn takes_installed_folders_inside_declared_outputs() {
+    let root = source();
+    let outputs = found(root.path(), Some(&[".output/**"]), || {
+        write(
+            root.path(),
+            &[
+                ("web/.output/server/index.mjs", "server"),
+                ("web/.output/server/node_modules/vue/index.mjs", "vue"),
+                ("web/node_modules/vue/index.mjs", "installed"),
+            ],
+        );
+    });
+    assert_eq!(
+        listed(&outputs),
+        [
+            "web/.output/server/index.mjs",
+            "web/.output/server/node_modules/vue/index.mjs"
+        ]
+    );
+}
+
+#[test]
+fn leaves_declared_outputs_git_doesnt_ignore_out_of_the_inputs() {
+    let root = source();
+    let outputs = found(root.path(), Some(&["out/**"]), || {
+        write(root.path(), &[("web/out/index.js", "built")]);
+    });
+    assert_eq!(listed(&outputs), ["web/out/index.js"]);
+    assert_eq!(outputs.changed_inputs, NONE);
 }
 
 #[test]

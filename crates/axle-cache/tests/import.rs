@@ -36,6 +36,7 @@ fn packed(root: &Path, cache: &Cache, inputs: &Inputs) -> Vec<u8> {
             root,
             folder: "web",
             skip: &[],
+            outputs: &[],
         })
         .expect("the folder is read")
     };

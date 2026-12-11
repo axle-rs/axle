@@ -824,6 +824,27 @@ fn never_looks_for_outputs_outside_the_repository() {
 }
 
 #[test]
+fn counts_installed_folders_inside_an_output_folder() {
+    let dir = repo(&[
+        ("web/package.json", "{}"),
+        ("web/.output/server/index.mjs", "server"),
+        ("web/.output/server/node_modules/vue/index.mjs", "vue"),
+        ("web/node_modules/vue/index.mjs", "installed"),
+    ]);
+    assert_eq!(
+        produced(dir.path(), &["web/.output/**".to_owned()]).expect("the outputs are found"),
+        [
+            "web/.output/server/index.mjs",
+            "web/.output/server/node_modules/vue/index.mjs"
+        ]
+    );
+    assert_eq!(
+        produced(dir.path(), &["web/**".to_owned()]).expect("the outputs are found"),
+        ["web/.output/server/index.mjs", "web/package.json"]
+    );
+}
+
+#[test]
 fn counts_a_link_among_the_outputs() {
     let dir = repo(&[("dist/a.js", "a")]);
     let link = dir.path().join("dist").join("current.js");

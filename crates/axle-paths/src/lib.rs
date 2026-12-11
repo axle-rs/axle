@@ -7,7 +7,8 @@ use std::path::{Component, Path, PathBuf};
 use serde::Serialize;
 
 const ROOT: &str = ".";
-const SKIPPED: [&str; 3] = [".git", ".axle", "node_modules"];
+const INSTALLED: &str = "node_modules";
+const SKIPPED: [&str; 3] = [".git", ".axle", INSTALLED];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(transparent)]
@@ -70,13 +71,20 @@ impl fmt::Display for RelativePath {
 
 #[must_use]
 pub fn skipped(name: &OsStr) -> bool {
-    SKIPPED.iter().any(|skip| {
-        if cfg!(windows) {
-            name.eq_ignore_ascii_case(skip)
-        } else {
-            name == *skip
-        }
-    })
+    SKIPPED.iter().any(|skip| named(name, skip))
+}
+
+#[must_use]
+pub fn installed(name: &OsStr) -> bool {
+    named(name, INSTALLED)
+}
+
+fn named(name: &OsStr, wanted: &str) -> bool {
+    if cfg!(windows) {
+        name.eq_ignore_ascii_case(wanted)
+    } else {
+        name == wanted
+    }
 }
 
 #[must_use]

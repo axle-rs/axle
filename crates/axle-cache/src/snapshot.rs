@@ -31,6 +31,7 @@ pub struct Watch<'a> {
     pub root: &'a Path,
     pub folder: &'a str,
     pub skip: &'a [String],
+    pub outputs: &'a [String],
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -83,6 +84,14 @@ fn walk(watch: Watch<'_>, everything: bool) -> Result<Vec<String>, Error> {
         .iter()
         .map(|path| watch.root.join(path))
         .collect();
+    let made: Vec<PathBuf> = watch
+        .outputs
+        .iter()
+        .filter(|glob| !glob.starts_with('!'))
+        .map(|glob| folder_of(glob))
+        .filter(|folder| !folder.is_empty())
+        .map(|folder| start.join(folder))
+        .collect();
     let mut builder = ignore::WalkBuilder::new(&start);
     if everything {
         builder.standard_filters(false);
@@ -91,7 +100,8 @@ fn walk(watch: Watch<'_>, everything: bool) -> Result<Vec<String>, Error> {
     }
     let walk = builder
         .filter_entry(move |entry| {
-            !axle_paths::skipped(entry.file_name())
+            (!axle_paths::skipped(entry.file_name())
+                || made_inside(entry.file_name(), entry.path(), &made))
                 && !skipped.iter().any(|skip| entry.path() == skip)
         })
         .build();
@@ -113,6 +123,20 @@ fn walk(watch: Watch<'_>, everything: bool) -> Result<Vec<String>, Error> {
     Ok(found)
 }
 
+fn folder_of(glob: &str) -> String {
+    let parts: Vec<&str> = glob.split('/').collect();
+    parts[..parts.len().saturating_sub(1)]
+        .iter()
+        .copied()
+        .take_while(|part| !axle_globwalk::is_glob(part) && *part != "..")
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+fn made_inside(name: &std::ffi::OsStr, path: &Path, made: &[PathBuf]) -> bool {
+    axle_paths::installed(name) && made.iter().any(|folder| path.starts_with(folder))
+}
+
 pub fn outputs(
     folder: &str,
     declared: Option<&[&str]>,
@@ -132,8 +156,19 @@ pub fn outputs(
         .filter(|path| !after.files.contains_key(*path))
         .map(String::as_str)
         .collect();
+    let made = declared
+        .map(|globs| Matcher::new(globs.iter().copied()))
+        .transpose()
+        .map_err(|error| Error::Read {
+            file: declared.unwrap_or_default().join(", "),
+            reason: error.to_string(),
+        })?;
     let is_input = |path: &str| {
-        inputs.contains(path) || after.files.get(path).is_some_and(|seen| !seen.ignored)
+        inputs.contains(path)
+            || (after.files.get(path).is_some_and(|seen| !seen.ignored)
+                && !made
+                    .as_ref()
+                    .is_some_and(|made| made.matches(&local(folder, path))))
     };
     let changed_inputs: Vec<String> = changed
         .iter()

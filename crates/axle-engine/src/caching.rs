@@ -677,6 +677,7 @@ impl Hook {
             root: &self.root,
             folder: &task.folder,
             skip: &task.skip,
+            outputs: task.declared.as_deref().unwrap_or_default(),
         })
     }
 

@@ -54,13 +54,13 @@ A task's hash covers everything that could change what it does. When any of thes
 
 A file counts by two things. One is its content as Git stores it, after the line-ending conversion of `core.autocrlf` and `.gitattributes`, so a file with Windows line endings hashes the same before and after it is committed. The other is whether it is executable: making a script executable with `chmod +x`, or with `git update-index --chmod=+x` on Windows, where the file system has no such bit, changes the hash.
 
-Nothing in a hash depends on the machine or the folder, so the same commit on two machines with the same system and tools gets the same hashes. Axle asks `node` for its version once and remembers it in the cache folder until the program changes. The script's command is part of `package.json`, which is one of the package's files. Files Git ignores, such as `node_modules` and build output, never count, apart from the `.env` files above. When the lockfile can't be read, the whole file counts for every task, and Axle [warns](/docs/messages/lockfile-unreadable/#when-a-run-hashes-tasks). Outside a Git repository, Axle reads every file, following `.gitignore`.
+Nothing in a hash depends on the machine or the folder, so the same commit on two machines with the same system and tools gets the same hashes. Axle asks `node` for its version once and remembers it in the cache folder until the program changes. The script's command is part of `package.json`, which is one of the package's files. Files Git ignores, such as `node_modules` and build output, never count, apart from the `.env` files above. Neither do files Git doesn't track that match the task's own `outputs`. When the lockfile can't be read, the whole file counts for every task, and Axle [warns](/docs/messages/lockfile-unreadable/#when-a-run-hashes-tasks). Outside a Git repository, Axle reads every file, following `.gitignore`.
 
 ## Outputs
 
 On a hit, Axle writes back the task's outputs exactly as the task made them, with executable bits and symbolic links, and removes the files it removed. If they are already on disk because the last run made or restored them, Axle leaves them alone.
 
-- With `outputs` in [`axle.toml`](/docs/reference/configuration/#tasks), the files matching those patterns are the outputs.
+- With `outputs` in [`axle.toml`](/docs/reference/configuration/#tasks), the files matching those patterns are the outputs, including a `node_modules` folder inside an output folder, such as `.output/server/node_modules`.
 - Without them, Axle finds the outputs itself: the files Git ignores in the folders the task wrote to, leaving out `node_modules`, `.env` files and the cache folders of the frameworks it finds, such as `.next/cache`. So that this is exact, two such tasks of the same package don't run at the same time. Tasks of different packages still run side by side, and declaring `outputs` removes the limit.
 - Files a task writes outside its package folder aren't stored, unless `outputs` names them with `{root}/`, such as `{root}/coverage/web/**`.
 

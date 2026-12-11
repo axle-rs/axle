@@ -29,6 +29,7 @@ enum Format {
 pub struct Files {
     entries: Vec<(RelativePath, FileId)>,
     format: Format,
+    untracked: BTreeSet<String>,
 }
 
 enum Read {
@@ -72,6 +73,11 @@ impl Files {
     pub const fn reader(&self) -> Reader {
         Reader(self.format)
     }
+
+    #[must_use]
+    pub fn untracked(&self, path: &str) -> bool {
+        self.untracked.contains(path)
+    }
 }
 
 impl Reader {
@@ -102,9 +108,13 @@ pub fn produced(root: &Path, globs: &[String]) -> Result<Vec<String>, Error> {
         if !start.is_dir() {
             continue;
         }
+        let package = start.join("package.json").is_file();
         let walk = ignore::WalkBuilder::new(&start)
             .standard_filters(false)
-            .filter_entry(|entry| !axle_paths::skipped(entry.file_name()))
+            .filter_entry(move |entry| {
+                !axle_paths::skipped(entry.file_name())
+                    || (!package && entry.depth() > 0 && axle_paths::installed(entry.file_name()))
+            })
             .build();
         for entry in walk {
             let entry = entry.map_err(|error| failed(error.to_string()))?;
@@ -161,6 +171,13 @@ fn indexed(root: &Path, index: axle_scm::Index) -> Result<Files, Error> {
     let changed = stored(root, &index.changed, format, |path| {
         executables.contains(path)
     })?;
+    let known: BTreeSet<&RelativePath> = index.files.iter().map(|tracked| &tracked.path).collect();
+    let untracked: BTreeSet<String> = index
+        .changed
+        .iter()
+        .filter(|path| !known.contains(path))
+        .map(|path| path.as_str().to_owned())
+        .collect();
     let mut entries: BTreeMap<RelativePath, FileId> = index
         .files
         .into_iter()
@@ -183,6 +200,7 @@ fn indexed(root: &Path, index: axle_scm::Index) -> Result<Files, Error> {
     Ok(Files {
         entries: entries.into_iter().collect(),
         format,
+        untracked,
     })
 }
 
@@ -222,6 +240,7 @@ fn walked(root: &Path) -> Result<Files, Error> {
             })
             .collect(),
         format: Format::Sha1,
+        untracked: BTreeSet::new(),
     })
 }
 

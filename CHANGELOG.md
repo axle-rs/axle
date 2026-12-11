@@ -11,7 +11,9 @@ This file lists what changed in each version of Axle, newest first, in the secti
 
 ### Fixes
 
+- **Run header:** `axle run` and `axle exec` name the package manager only when a task runs through it, not for Rust, Go, Python or other commands that run directly.
 - **Stopping with Ctrl+C:** a task that exits cleanly when stopped, as most dev servers do, counts as stopped in the summary instead of passed.
+- **Failed tasks in strict mode:** the hint names the left-out environment variables only when the task's output mentions them, instead of counting every left-out variable after any failure.
 - **`task-from-two-plugins`:** the hint names the table to rename the task in, such as `[plugins.oxlint]`.
 - **Stopping on Windows:** after Ctrl+C, a task run through a batch file, such as `pnpm.cmd` or `vite.cmd`, ends as soon as cmd asks `Terminate batch job (Y/N)?`, instead of after about 13 seconds, and the question isn't printed.
 

@@ -67,6 +67,41 @@ fn exits_with_the_failing_scripts_code_and_explains_it() {
 }
 
 #[test]
+fn names_the_variables_strict_mode_left_out_only_when_the_output_mentions_them() {
+    let dir = repo(&[
+        (
+            "package.json",
+            r#"{ "name": "root", "private": true, "scripts": { "deploy": "node deploy.js", "check": "node check.js" } }"#,
+        ),
+        (
+            "deploy.js",
+            "if (!process.env.AXLE_TEST_TOKEN) { console.error('AXLE_TEST_TOKEN is missing'); process.exit(1) }\n",
+        ),
+        ("check.js", "console.error('2 is not 3'); process.exit(1)\n"),
+    ]);
+    let named = command(dir.path(), &["run", "//#deploy"])
+        .env("AXLE_TEST_TOKEN", "secret")
+        .output()
+        .expect("the axle binary runs");
+    assert!(
+        stderr(&named).contains(
+            "Its output names AXLE_TEST_TOKEN, which strict mode left out; if it needs it, list it under env in axle.toml."
+        ),
+        "{}",
+        stderr(&named)
+    );
+    let unrelated = command(dir.path(), &["run", "//#check"])
+        .env("AXLE_TEST_TOKEN", "secret")
+        .output()
+        .expect("the axle binary runs");
+    assert!(
+        !stderr(&unrelated).contains("strict mode"),
+        "{}",
+        stderr(&unrelated)
+    );
+}
+
+#[test]
 fn keeps_going_when_asked() {
     let output = axle!(&fixture("tasks"), &["run", "broken", "--continue"]);
     assert_eq!(output.status.code(), Some(3));

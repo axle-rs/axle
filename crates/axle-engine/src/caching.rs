@@ -90,7 +90,7 @@ pub struct Prepared {
     pub cache: Option<Cache>,
     pub remote: Option<Remote>,
     pub environments: Option<Vec<Vec<(String, String)>>>,
-    pub left_out: Vec<usize>,
+    pub left_out: Vec<Vec<String>>,
     pub warnings: Vec<Notice>,
     pub(crate) known: HashMap<String, Hash>,
     pub(crate) reader: Option<Reader>,
@@ -464,9 +464,14 @@ pub fn prepare(
         let id = task.id.to_string();
         let hashed = sources.hashed(task);
         let passed = sources.passed(task, &hashed);
-        prepared
-            .left_out
-            .push(sources.environment.len().saturating_sub(passed.len()));
+        prepared.left_out.push(
+            sources
+                .environment
+                .iter()
+                .filter(|(name, _)| !passed.iter().any(|(kept, _)| kept == name))
+                .map(|(name, _)| name.clone())
+                .collect(),
+        );
         environments.push(passed);
         let found = (by_task.remove(&id), pending.remove(&id));
         prepared

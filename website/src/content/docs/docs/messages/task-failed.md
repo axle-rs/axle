@@ -14,10 +14,10 @@ hint: Run axle run @acme/ui#build --only to see it by itself.
 
 The script ended with an error. Its own output, above the message, says why. Unless you pass `--continue`, Axle stops the other tasks.
 
-In strict environment mode, the default, a script only sees the environment variables Axle passes on and those `axle.toml` lists. If it failed and some variables were left out, the hint says how many:
+In strict environment mode, the default, a script only sees the environment variables Axle passes on and those `axle.toml` lists. If it failed and its output names a variable strict mode left out, the hint names it:
 
 ```text
-hint: Run axle run @acme/ui#build --only to see it by itself. It ran without 12 environment variables that strict mode leaves out; if it needs one, list it under env in axle.toml.
+hint: Run axle run @acme/ui#build --only to see it by itself. Its output names API_URL, which strict mode left out; if it needs it, list it under env in axle.toml.
 ```
 
 ## How to fix it

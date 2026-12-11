@@ -90,6 +90,7 @@ fn labels_each_line_with_its_package_and_names_the_command() {
     assert!(output.status.success(), "{}", stderr(&output));
     let text = stdout(&output);
     assert!(text.contains("Running node -e"), "{text}");
+    assert!(!text.contains(" with npm"), "{text}");
     assert!(
         text.lines()
             .any(|line| line.starts_with("@fixture/web#exec") && line.trim_end().ends_with("web")),

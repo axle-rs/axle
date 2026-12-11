@@ -47,6 +47,49 @@ struct Reporter {
     profile: Option<Profile>,
     log: Option<RunLog>,
     ran: Ran,
+    mentioned: Mentioned,
+}
+
+struct Mentioned {
+    left_out: Vec<Vec<String>>,
+    found: Vec<Vec<String>>,
+}
+
+impl Mentioned {
+    fn new(left_out: Option<&[Vec<String>]>) -> Self {
+        let left_out = left_out.map_or_else(Vec::new, <[Vec<String>]>::to_vec);
+        Self {
+            found: vec![Vec::new(); left_out.len()],
+            left_out,
+        }
+    }
+
+    fn record(&mut self, event: &Event) {
+        let Event::Output { place, line, .. } = event else {
+            return;
+        };
+        let (Some(left_out), Some(found)) = (self.left_out.get(*place), self.found.get_mut(*place))
+        else {
+            return;
+        };
+        for name in left_out {
+            if !found.contains(name) && names(line, name) {
+                found.push(name.clone());
+            }
+        }
+    }
+}
+
+fn names(line: &[u8], name: &str) -> bool {
+    let word =
+        |byte: Option<&u8>| byte.is_some_and(|byte| byte.is_ascii_alphanumeric() || *byte == b'_');
+    let name = name.as_bytes();
+    !name.is_empty()
+        && line.windows(name.len()).enumerate().any(|(at, window)| {
+            window == name
+                && !word(at.checked_sub(1).and_then(|before| line.get(before)))
+                && !word(line.get(at + name.len()))
+        })
 }
 
 impl Observer for Reporter {
@@ -55,6 +98,7 @@ impl Observer for Reporter {
             log.event(event);
         }
         self.ran.record(event);
+        self.mentioned.record(event);
         if let Some(profile) = &mut self.profile {
             profile.record(event);
         }
@@ -444,7 +488,7 @@ pub(crate) fn rerun(options: &RunOptions, task: &str) -> String {
 
 fn hint<'a>(
     options: &'a RunOptions,
-    left_out: Option<&'a [usize]>,
+    mentioned: &'a [Vec<String>],
     names: &'a [String],
 ) -> impl Fn(&str) -> String + 'a {
     let names: HashMap<&str, usize> = names
@@ -454,15 +498,21 @@ fn hint<'a>(
         .collect();
     move |task| {
         let rerun = rerun(options, task);
-        let left_out = left_out
-            .zip(names.get(task))
-            .map_or(0, |(left_out, place)| left_out[*place]);
-        if left_out == 0 {
+        let found = names
+            .get(task)
+            .and_then(|place| mentioned.get(*place))
+            .filter(|found| !found.is_empty());
+        let Some(found) = found else {
             return rerun;
-        }
+        };
+        let list = if found.len() == 1 {
+            "if it needs it, list it"
+        } else {
+            "list the ones it needs"
+        };
         format!(
-            "{rerun} It ran without {} that strict mode leaves out; if it needs one, list it under env in axle.toml.",
-            counted(left_out, "environment variable")
+            "{rerun} Its output names {}, which strict mode left out; {list} under env in axle.toml.",
+            joined_or(found, "")
         )
     }
 }
@@ -481,7 +531,7 @@ pub(crate) fn log_failed(path: &Path, error: &io::Error) -> Failed {
 
 struct Finish<'a> {
     tasks: &'a [Planned],
-    left_out: Option<&'a [usize]>,
+    left_out: Option<&'a [Vec<String>]>,
     hook: &'a Hook,
     chosen: &'a Chosen,
     after: &'a [String],
@@ -601,6 +651,7 @@ fn execute(
             .as_ref()
             .map(|log| log.run(&names, run_options.terminal)),
         ran: Ran::new(plan.tasks.len()),
+        mentioned: Mentioned::new(finish.left_out),
     };
     let summary = axle_run::run(plan, &run_options, controls, &mut reporter);
     reporter.idle();
@@ -611,7 +662,7 @@ fn execute(
     for notice in cache_notices(finish) {
         warn(options.json, &notice);
     }
-    let hint = hint(options, finish.left_out, &names);
+    let hint = hint(options, &reporter.mentioned.found, &names);
     if !options.json {
         axle_ui::run_summary(&summary, &hint);
     }
@@ -721,10 +772,14 @@ pub(crate) fn header(workspace: &Workspace, plan: &Plan, concurrency: NonZeroUsi
     } else {
         String::new()
     };
+    let through = if plan.tasks.iter().any(|task| task.config.command.is_none()) {
+        format!(" with {}", workspace.package_manager)
+    } else {
+        String::new()
+    };
     format!(
-        "Running {} in {place} with {}{at_once}.",
-        scripts.join(", "),
-        workspace.package_manager,
+        "Running {} in {place}{through}{at_once}.",
+        scripts.join(", ")
     )
 }
 

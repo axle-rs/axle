@@ -23,14 +23,14 @@ hash = "sha256-…"
 
 A package or project with an `rspack.config` file, `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs`, in its folder gets:
 
-| Task    | Command        | Settings                                        |
-| ------- | -------------- | ----------------------------------------------- |
-| `build` | `rspack build` | `outputs` the output folder                     |
-| `dev`   | `rspack serve` | when the config has a `devServer`; `persistent` |
+| Task    | Command        | Settings                                                                                     |
+| ------- | -------------- | -------------------------------------------------------------------------------------------- |
+| `build` | `rspack build` | `outputs` the output folder                                                                  |
+| `dev`   | `rspack serve` | when the config has a `devServer`; `persistent`, ready when Rspack prints that it `compiled` |
 
 Each command runs through the repository's package manager, such as `pnpm exec rspack build`, so it uses the version the package installs.
 
-The output folder is `output.path` in the config, read without running it, and `dist` by default. When it is set to something other than a plain string, such as `path.resolve(__dirname, 'out')`, the plugin leaves `outputs` out and Axle [finds the outputs](/docs/reference/cache/#outputs) the build writes itself.
+The output folder is `output.path` in the config, read without running it, and `dist` by default. A plain string and `path.resolve(__dirname, 'out')` or `resolve(import.meta.dirname, 'out')`, with `join` too, are read; anything else, such as a variable, leaves `outputs` out, and Axle [finds the outputs](/docs/reference/cache/#outputs) the build writes itself.
 
 ## Scripts the repository already has
 

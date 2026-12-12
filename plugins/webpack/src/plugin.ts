@@ -32,7 +32,7 @@ export default definePlugin({
                           name: dev,
                           command: 'webpack serve',
                           scripts: ['webpack dev'],
-                          settings: { persistent: true },
+                          settings: { persistent: true, ready: { log: 'compiled' } },
                       })
                     : []),
             ]

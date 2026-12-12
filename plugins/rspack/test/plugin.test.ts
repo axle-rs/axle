@@ -34,7 +34,7 @@ describe('the Rspack plugin', () => {
                 project: 'web',
                 name: 'dev',
                 command: 'pnpm exec rspack serve',
-                settings: { persistent: true },
+                settings: { persistent: true, ready: { log: 'compiled' } },
             },
             {
                 project: 'docs',

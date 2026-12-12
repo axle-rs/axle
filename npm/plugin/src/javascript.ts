@@ -148,13 +148,15 @@ export function findConfig(
 
 export function readOption(text: string, key: string): string | null | undefined {
     const set = new RegExp(`(?<![\\w$.])${key}\\s*:`, 'g')
+    const quoted = `(['"\`])([^'"\`$\\\\]*)\\1`
+    const here = `(?:path\\.)?(?:resolve|join)\\(\\s*(?:__dirname|import\\.meta\\.dirname)\\s*,\\s*${quoted}\\s*\\)`
     const literal = new RegExp(
-        `(?<![\\w$.])${key}\\s*:\\s*(['"\`])([^'"\`$\\\\]*)\\1\\s*[,}\\n]`,
+        `(?<![\\w$.])${key}\\s*:\\s*(?:${quoted}|${here.replace('\\1', '\\3')})\\s*[,}\\n]`,
         'g',
     )
     const uses = [...text.matchAll(set)].length
     if (uses === 0) return undefined
-    const literals = [...text.matchAll(literal)].map((match) => match[2] ?? '')
+    const literals = [...text.matchAll(literal)].map((match) => match[2] ?? match[4] ?? '')
     const [first = ''] = literals
     return literals.length === uses && new Set(literals).size === 1 && first !== '' ? first : null
 }

@@ -142,6 +142,8 @@ describe('readOption', () => {
         expect(readOption("build: { outDir: 'build' },", 'outDir')).toBe('build')
         expect(readOption('{ outDir: "out"\n}', 'outDir')).toBe('out')
         expect(readOption("a: { outDir: 'x' }, b: { outDir: 'x' }", 'outDir')).toBe('x')
+        expect(readOption("{ path: resolve(import.meta.dirname, 'rsout') },", 'path')).toBe('rsout')
+        expect(readOption('{ path: path.resolve(__dirname, "build") }\n', 'path')).toBe('build')
     })
 
     it('tells an option it cannot read from one that is not there', () => {

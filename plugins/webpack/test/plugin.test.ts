@@ -33,7 +33,7 @@ describe('the webpack plugin', () => {
                 project: 'web',
                 name: 'dev',
                 command: 'pnpm exec webpack serve',
-                settings: { persistent: true },
+                settings: { persistent: true, ready: { log: 'compiled' } },
             },
         ])
         await axle.stop()
@@ -41,7 +41,9 @@ describe('the webpack plugin', () => {
 
     it.each([
         ["module.exports = { output: { path: 'build' } }", ['build/**']],
-        ["module.exports = { output: { path: path.resolve(__dirname, 'out') } }", undefined],
+        ["module.exports = { output: { path: path.resolve(__dirname, 'out') } }", ['out/**']],
+        ["export default { output: { path: resolve(import.meta.dirname, 'out') } }", ['out/**']],
+        ['module.exports = { output: { path: somewhere } }', undefined],
     ])('reads the output folder from %s', async (config, outputs) => {
         const [build] = await tasks({ 'apps/web/webpack.config.js': config })
         expect(build?.settings?.outputs).toEqual(outputs)

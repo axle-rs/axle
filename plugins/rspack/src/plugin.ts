@@ -32,7 +32,7 @@ export default definePlugin({
                           name: dev,
                           command: 'rspack serve',
                           scripts: ['rspack dev'],
-                          settings: { persistent: true },
+                          settings: { persistent: true, ready: { log: 'compiled' } },
                       })
                     : []),
             ]

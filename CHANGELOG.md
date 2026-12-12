@@ -14,6 +14,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 
 - **CI workflows:** `axle generate ci` sets up Rust, Go, .NET, uv and a JDK with Maven or Gradle when the repository uses the `cargo`, `go`, `dotnet`, `python`, `maven` or `gradle` plugin, so their tasks also run on GitLab and Bitbucket, whose `node:lts` image has none of them.
 - **Plugins added after `axle generate`:** a tool a package only has for a bundler adapter, such as `esbuild` beside `rollup-plugin-esbuild` or `esbuild-loader`, doesn't bring in that tool's plugin, which would give the package no tasks.
+- **Rspack and webpack plugins:** an `output.path` set with `path.resolve(__dirname, 'out')` or `resolve(import.meta.dirname, 'out')` is read, so the build's outputs are declared instead of found after the run.
 - **Expo apps:** `axle create` and `axle generate` keep `expo-env.d.ts` in the app's own `.gitignore`, where Expo looks for it, so the first `expo start` doesn't write a new one.
 - **Dependency versions from generators:** a package a generator adds to a `package.json` that the repository already uses, such as TypeScript, gets the range the repository uses, instead of the generator's own.
 - **`axle generate --no-install` with pnpm:** the next steps say to run `pnpm approve-builds` if `pnpm install` stops at build scripts it hasn't been told about.

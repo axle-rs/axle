@@ -84,16 +84,18 @@ axle generate package admin --folder apps/admin
 
 The `package` generator creates a package in `packages/` when your workspace lists `packages/*`, and otherwise in the first folder it lists, named after the last part of the package's name: `@acme/ui-kit` goes in `packages/ui-kit`. In a terminal it asks where it should go, with that folder as the answer to accept; elsewhere, give `--folder` to put it somewhere else. A repository whose workspace lists no such folder needs it. The folder has to be one the workspace lists, such as `packages/admin` for `packages/*`, since your package manager wouldn't see a package anywhere else; add a new folder to the workspace first.
 
-| File                  | What's in it                                                                               |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `package.json`        | the name, version `0.0.0`, `private`, `"type": "module"`, its exports and a `build` script |
-| `src/index.ts`        | an export to start from, or `src/index.js` when the repository doesn't use TypeScript      |
-| `tsconfig.json`       | with TypeScript only: compiles `src` into `dist` with declarations, and `build` runs `tsc` |
-| `oxlint.config.mts`   | with an `oxlint-config` package: extends it                                                |
-| `eslint.config.mjs`   | with an `eslint-config` package: exports it                                                |
-| `prettier.config.mjs` | with a `prettier-config` package: exports it                                               |
-| `oxfmt.config.mts`    | with an `oxfmt-config` package: extends it                                                 |
-| `biome.json`          | with a `biome-config` package: extends it                                                  |
+| File                  | What's in it                                                                                               |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `README.md`           | the package's name and the command that builds it                                                          |
+| `package.json`        | the name, version `0.0.0`, `private`, `"type": "module"`, its exports and a `build` script                 |
+| `src/index.ts`        | an export to start from, or `src/index.js` when the repository doesn't use TypeScript                      |
+| `tsconfig.json`       | with TypeScript only: compiles `src` into `dist` with declarations; `typecheck` checks all of `src`        |
+| `tsconfig.build.json` | with TypeScript only: the same without the tests, which `build` compiles with `tsc -p tsconfig.build.json` |
+| `oxlint.config.mts`   | with an `oxlint-config` package: extends it                                                                |
+| `eslint.config.mjs`   | with an `eslint-config` package: exports it                                                                |
+| `prettier.config.mjs` | with a `prettier-config` package: exports it                                                               |
+| `oxfmt.config.mts`    | with an `oxfmt-config` package: extends it                                                                 |
+| `biome.json`          | with a `biome-config` package: extends it                                                                  |
 
 For a library that's built with tsdown and tested with Vitest, as in the `library` [template](/docs/getting-started/templates/), give `--with library`: the package is copied from that template and linked to the config packages as [an app](#new-apps) is. `--copy` copies any package, as it does for apps. In a terminal, without either, it asks which of the two it should be.
 

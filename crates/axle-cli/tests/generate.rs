@@ -214,7 +214,7 @@ fn creates_a_package_that_builds() {
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(
         stdout(&output),
-        "Created packages/tools/package.json\nCreated packages/tools/src/index.js\n\nInstalled the dependencies with npm.\n"
+        "Created packages/tools/package.json\nCreated packages/tools/README.md\nCreated packages/tools/src/index.js\n\nInstalled the dependencies with npm.\n"
     );
     assert_eq!(
         read(dir.path(), "packages/tools/src/index.js"),
@@ -262,8 +262,12 @@ fn writes_typescript_when_the_repository_uses_it() {
     assert!(output.status.success(), "{}", stderr(&output));
     let manifest: serde_json::Value =
         serde_json::from_str(&read(dir.path(), "packages/admin/package.json")).expect("JSON");
-    assert_eq!(manifest["scripts"]["build"], "tsc");
+    assert_eq!(manifest["scripts"]["build"], "tsc -p tsconfig.build.json");
     assert_eq!(manifest["devDependencies"]["typescript"], "^5.9.0");
+    assert!(
+        read(dir.path(), "packages/admin/tsconfig.build.json")
+            .contains("\"exclude\": [\"src/**/*.test.*\", \"src/**/*.spec.*\"]")
+    );
     assert!(read(dir.path(), "packages/admin/tsconfig.json").contains("\"rootDir\": \"src\""));
     assert!(dir.path().join("packages/admin/src/index.ts").is_file());
 
@@ -1396,5 +1400,5 @@ fn writes_typescript_when_the_repository_shares_a_typescript_config() {
     let manifest: serde_json::Value =
         serde_json::from_str(&read(&tools, "package.json")).expect("JSON");
     assert_eq!(manifest["devDependencies"]["typescript"], "~6.0.3");
-    assert_eq!(manifest["scripts"]["build"], "tsc");
+    assert_eq!(manifest["scripts"]["build"], "tsc -p tsconfig.build.json");
 }

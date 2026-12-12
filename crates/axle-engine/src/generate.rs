@@ -910,8 +910,19 @@ fn package(
         },
     );
     let mut files = vec![("package.json", json_file("package.json", &manifest))];
+    files.push((
+        "README.md",
+        format!("# {name}\n\nBuild it with `axle run build --filter {name}`.\n"),
+    ));
     if typescript.is_some() {
         files.push(("tsconfig.json", tsconfig(&shared)));
+        files.push((
+            "tsconfig.build.json",
+            pretty(&json!({
+                "extends": "./tsconfig.json",
+                "exclude": ["src/**/*.test.*", "src/**/*.spec.*"],
+            })),
+        ));
     }
     files.extend(linked.files);
     let source = if typescript.is_some() {
@@ -940,7 +951,7 @@ fn new_manifest(
     scripts.insert(
         "build".to_owned(),
         json!(if typescript {
-            "tsc"
+            "tsc -p tsconfig.build.json"
         } else {
             "node --check src/index.js"
         }),

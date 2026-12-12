@@ -30,3 +30,26 @@ fn lists_the_generators_each_official_plugin_ships() {
         );
     }
 }
+
+#[test]
+fn detects_a_tool_only_when_a_package_uses_it_directly() {
+    let dir = axle_test_utils::repo(&[
+        (
+            "packages/ui/package.json",
+            r#"{ "devDependencies": { "esbuild": "^0.28.0", "rollup": "^4.0.0", "rollup-plugin-esbuild": "^6.0.0" } }"#,
+        ),
+        (
+            "packages/tools/package.json",
+            r#"{ "devDependencies": { "esbuild": "^0.28.0" } }"#,
+        ),
+    ]);
+    let folders = |folder: &str| vec![folder.to_owned()];
+    assert_eq!(
+        axle_engine::finish::detected(dir.path(), &folders("packages/ui"), &[]),
+        ["rollup"]
+    );
+    assert_eq!(
+        axle_engine::finish::detected(dir.path(), &folders("packages/tools"), &[]),
+        ["esbuild"]
+    );
+}

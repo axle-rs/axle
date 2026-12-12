@@ -187,6 +187,24 @@ fn refuses_values_that_are_missing_or_wrong() {
 }
 
 #[test]
+fn says_how_to_get_past_pnpms_build_scripts_without_installing() {
+    let dir = repo(&[
+        ("package.json", r#"{ "name": "root", "private": true }"#),
+        ("pnpm-workspace.yaml", "packages:\n  - packages/*\n"),
+    ]);
+    let output = axle!(
+        dir.path(),
+        &["generate", "package", "@acme/tools", "--no-install"]
+    );
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(
+        stdout(&output).contains("run pnpm approve-builds to choose which run"),
+        "{}",
+        stdout(&output)
+    );
+}
+
+#[test]
 fn creates_a_package_that_builds() {
     let dir = repo(&[
         ("package.json", ROOT),
@@ -932,7 +950,7 @@ fn kit() -> TempDir {
         ),
         (
             "tools/kit/generators/setup/generator.mjs",
-            "export default ({ variables, projects }) => {\n    const project = projects.find((each) => each.name === variables.package)\n    return { [project.path + '/package.json']: { json: { scripts: { dev: 'other', test: 'vitest' }, devDependencies: { vitest: '^4.0.0' } } } }\n}\n",
+            "export default ({ variables, projects }) => {\n    const project = projects.find((each) => each.name === variables.package)\n    return { [project.path + '/package.json']: { json: { scripts: { dev: 'other', test: 'vitest' }, devDependencies: { typescript: '^5.0.0', vitest: '^4.0.0' } } } }\n}\n",
         ),
         (
             "tools/kit/generators/lint/generator.toml",
@@ -1202,6 +1220,29 @@ fn adds_to_a_json_file_without_changing_what_is_there() {
         &["generate", "kit:setup", "--set", "package=web"]
     );
     assert!(output.status.success(), "{}", stderr(&output));
+
+    fs::create_dir_all(dir.path().join("packages/lib")).expect("a folder");
+    fs::write(
+        dir.path().join("packages/lib/package.json"),
+        "{ \"name\": \"lib\" }\n",
+    )
+    .expect("written");
+    let output = axle!(
+        dir.path(),
+        &[
+            "generate",
+            "kit:setup",
+            "--set",
+            "package=lib",
+            "--no-install"
+        ]
+    );
+    assert!(output.status.success(), "{}", stderr(&output));
+    let config: serde_json::Value =
+        serde_json::from_str(&read(&dir.path().join("packages/lib"), "package.json"))
+            .expect("JSON");
+    assert_eq!(config["devDependencies"]["typescript"], "^6.0.0");
+    assert_eq!(config["devDependencies"]["vitest"], "^4.0.0");
 }
 
 fn registry_with_vue() -> (TempDir, Server, TempDir) {

@@ -406,6 +406,7 @@ fn changes(
             }
             Contents::Text(after) | Contents::Missing(after) => after,
             Contents::Json(merged) => {
+                let merged = aligned(workspace, &file, merged);
                 if let Some(change) = merge(workspace, chosen, &file, &merged)? {
                     changes.push(change);
                 }
@@ -547,6 +548,24 @@ fn project_folder(
         Creates::Package => PACKAGES,
     };
     new_folder(workspace, name, folder, preferred, &generator.name)
+}
+
+fn aligned(workspace: &Workspace, file: &str, mut merged: Value) -> Value {
+    if file != "package.json" && !file.ends_with("/package.json") {
+        return merged;
+    }
+    let ranges = tooling::ranges(workspace);
+    for field in ["dependencies", "devDependencies"] {
+        let Some(Value::Object(dependencies)) = merged.get_mut(field) else {
+            continue;
+        };
+        for (name, range) in dependencies.iter_mut() {
+            if let Some((_, used)) = ranges.iter().find(|(found, _)| found == name) {
+                *range = Value::String(used.clone());
+            }
+        }
+    }
+    merged
 }
 
 fn merge(

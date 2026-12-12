@@ -47,7 +47,7 @@ Official plugins you can add, with their generators:
   astro         app, component, page
 ```
 
-Naming a generator of an official or community plugin that isn't added yet, such as `axle generate vue:app web`, asks in a terminal whether to add the plugin, as [`axle add`](/docs/reference/plugins/) does, then runs the generator. `--add` adds it without asking. Without a terminal, or with `--json` or `--dry-run`, it stops with [`plugin-not-added`](/docs/messages/plugin-not-added/).
+Naming a generator of an official or community plugin that isn't added yet, such as `axle generate vue:app web`, asks in a terminal whether to add the plugin, as [`axle add`](/docs/reference/plugins/) does, then runs the generator. `--add` adds it without asking. If the generator then stops, for example because the package already has a file it would clash with, `axle.toml` is put back as it was. Without a terminal, or with `--json` or `--dry-run`, it stops with [`plugin-not-added`](/docs/messages/plugin-not-added/).
 
 ## Giving values
 
@@ -155,11 +155,11 @@ Axle then [finishes the job](#after-writing): it installs, so the package manage
 
 When a generator adds a project or changes a `package.json`, Axle finishes the job, so the new code runs straight away:
 
-1. It installs with the repository's package manager, at the root. pnpm installs without failing on the build scripts of new dependencies it hasn't been told about: Axle lists them under `allowBuilds` in `pnpm-workspace.yaml`, set to `false`, and names them, so you can set one to `true` when it needs to run.
-2. It adds the [official plugins](/docs/reference/plugins/) for the frameworks and tools the new code depends on and `axle.toml` doesn't have yet, such as `vite` for an app on Vite, so `dev` knows when its server is ready and `build` caches the right files.
+1. It installs with the repository's package manager, at the root. pnpm installs without failing on the build scripts of new dependencies it hasn't been told about: Axle lists them under `allowBuilds` in `pnpm-workspace.yaml`, set to `false`, and names them, so you can set one to `true` when it needs to run. Cypress and Detox can't work without theirs, which download Cypress's app and build Detox's framework cache, so those two are set to `true` and their scripts run.
+2. It adds the [official plugins](/docs/reference/plugins/) for the frameworks and tools the new code depends on and `axle.toml` doesn't have yet, such as `vite` for an app on Vite, but not for a tool it only has for a bundler adapter, such as `esbuild` beside `rollup-plugin-esbuild`, so `dev` knows when its server is ready and `build` caches the right files.
 3. It runs the `format` task of each package it wrote to, so the files follow the repository's formatter.
 
-A step that fails is a warning: the files are written all the same, and Axle says what to run. `--no-install` skips all three, and `--dry-run` writes nothing at all. With `--json`, the report says whether it `installed`, which build scripts it `leftOff`, the `pluginsAdded` and the packages it `formatted`.
+A step that fails is a warning: the files are written all the same, and Axle says what to run. `--no-install` skips all three; with pnpm, Axle then says to run `pnpm approve-builds` if your own `pnpm install` stops at build scripts it hasn't been told about. `--dry-run` writes nothing at all. With `--json`, the report says whether it `installed`, which build scripts it `leftOff` and which it `built`, the `pluginsAdded` and the packages it `formatted`.
 
 ## Moving a package
 

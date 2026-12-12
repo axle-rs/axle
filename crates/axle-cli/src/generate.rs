@@ -1,4 +1,6 @@
 use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -11,7 +13,7 @@ use axle_engine::relocate;
 use axle_engine::tooling::Shared;
 use axle_engine::{Failed, add, catalog, finish};
 use axle_generate::{Choices, Creates, Error, Generator, Kind as VariableKind, NO, Variable, YES};
-use axle_repository::Workspace;
+use axle_repository::{PackageManager, Workspace};
 use axle_ui::ask::Choice;
 use axle_ui::{BOLD, DIM};
 use serde_json::{Value, json};
@@ -43,8 +45,9 @@ impl Shown {
 }
 
 pub(crate) fn run(options: &GenerateOptions) -> ExitCode {
+    let mut added = None;
     let done = repository::configured(Plugins::Required)
-        .and_then(|(workspace, config)| with_plugin(workspace, config, options))
+        .and_then(|(workspace, config)| with_plugin(workspace, config, options, &mut added))
         .and_then(|(workspace, config)| match &options.generator {
             None if options.printed.html => form(&workspace, &config),
             None if !options.printed.json && axle_ui::ask::interactive() => {
@@ -66,6 +69,9 @@ pub(crate) fn run(options: &GenerateOptions) -> ExitCode {
                 options.framework.as_deref(),
             ),
         });
+    if let (Err(_), Some((root, change))) = (&done, &added) {
+        put_back(root, change);
+    }
     if options.printed.json {
         if let Ok(shown) = &done {
             let mut report = shown.json.clone();
@@ -90,10 +96,19 @@ fn stopped() -> Failed {
     Failed::new("generator-variable-missing", &"stopped", "")
 }
 
+fn put_back(root: &Path, change: &Change) {
+    let path = root.join(&change.file);
+    let _ = match &change.before {
+        Some(before) => fs::write(&path, before),
+        None => fs::remove_file(&path),
+    };
+}
+
 fn with_plugin(
     workspace: Workspace,
     config: Config,
     options: &GenerateOptions,
+    added_to: &mut Option<(PathBuf, Change)>,
 ) -> Result<(Workspace, Config), Failed> {
     let Some(plugin) = [options.generator.as_deref(), options.framework.as_deref()]
         .into_iter()
@@ -120,6 +135,7 @@ fn with_plugin(
         "Added the plugin {} from {} to axle.toml.",
         added.name, added.source
     ));
+    *added_to = Some((workspace.root, added.change));
     repository::configured(Plugins::Required)
 }
 
@@ -441,6 +457,19 @@ fn finish(
         json!({ "installed": false, "leftOff": [], "pluginsAdded": [], "formatted": [] });
     let mut next: Vec<String> = finishing.next.to_vec();
     if options.no_install || options.dry_run {
+        if options.no_install
+            && finishing.install
+            && workspace.package_manager == PackageManager::Pnpm
+        {
+            if !next.iter().any(|line| line.starts_with(&install_line)) {
+                next.push(format!(
+                    "{install_line} to install what the new code needs."
+                ));
+            }
+            next.push(
+                "If pnpm install stops at build scripts it hasn't been told about, run pnpm approve-builds to choose which run.".to_owned(),
+            );
+        }
         report["next"] = json!(next);
         return (lines, next, report);
     }
@@ -458,6 +487,7 @@ fn finish(
                 }
                 report["installed"] = json!(true);
                 report["leftOff"] = json!(installed.left_off);
+                report["built"] = json!(installed.built);
             }
             Err(failed) => {
                 axle_ui::warning(&failed.message, &failed.hint);

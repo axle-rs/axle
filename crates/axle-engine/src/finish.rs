@@ -17,10 +17,12 @@ const ALLOW_BUILDS: &str = "allowBuilds:";
 const INDENT: &str = "    ";
 const PACKAGE_JSON: &str = "package.json";
 const FORMAT: &str = "format";
+const NEEDS_BUILD: [&str; 2] = ["cypress", "detox"];
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Installed {
     pub left_off: Vec<String>,
+    pub built: Vec<String>,
 }
 
 pub fn install(
@@ -39,8 +41,22 @@ pub fn install(
             ),
         )
     };
-    let program = which::which(manager.program())
-        .map_err(|_| failed(format!("{} isn't installed", manager.program())))?;
+    let program = which::which(manager.program()).map_err(|_| {
+        Failed::new(
+            "install-failed",
+            &format!(
+                "{} install didn't run: {} isn't installed",
+                manager.program(),
+                manager.program()
+            ),
+            format!(
+                "Install {}, then run {} install in {}.",
+                manager.program(),
+                manager.program(),
+                target.display()
+            ),
+        )
+    })?;
     let mut command = Command::new(program);
     command.arg("install");
     if manager == PackageManager::Pnpm {
@@ -63,20 +79,53 @@ pub fn install(
     if manager != PackageManager::Pnpm {
         return Ok(Installed::default());
     }
-    Ok(Installed {
-        left_off: leave_off(target, &ignored_builds(target))?,
-    })
+    let (needed, others): (Vec<String>, Vec<String>) = ignored_builds(target)
+        .into_iter()
+        .partition(|name| NEEDS_BUILD.contains(&name.as_str()));
+    let left_off = list_builds(target, &others, false)?;
+    let built = list_builds(target, &needed, true)?;
+    if !built.is_empty() {
+        let status = Command::new(
+            which::which(manager.program()).map_err(|error| failed(error.to_string()))?,
+        )
+        .arg("rebuild")
+        .args(&built)
+        .current_dir(target)
+        .stdin(Stdio::null())
+        .stdout(if output_to_stderr {
+            Stdio::from(std::io::stderr())
+        } else {
+            Stdio::inherit()
+        })
+        .status()
+        .map_err(|error| failed(error.to_string()))?;
+        if !status.success() {
+            return Err(failed(format!(
+                "its rebuild of {} didn't finish",
+                built.join(", ")
+            )));
+        }
+    }
+    Ok(Installed { left_off, built })
 }
 
 impl Installed {
     #[must_use]
     pub fn note(&self) -> Option<String> {
-        (!self.left_off.is_empty()).then(|| {
-            format!(
+        let mut notes = Vec::new();
+        if !self.built.is_empty() {
+            notes.push(format!(
+                "Ran the build scripts of {}, which it needs to work, and allowed them in pnpm-workspace.yaml",
+                self.built.join(", ")
+            ));
+        }
+        if !self.left_off.is_empty() {
+            notes.push(format!(
                 "Left the build scripts of {} off in pnpm-workspace.yaml; set one to true under allowBuilds if it needs to run",
                 self.left_off.join(", ")
-            )
-        })
+            ));
+        }
+        (!notes.is_empty()).then(|| notes.join(". "))
     }
 }
 
@@ -118,7 +167,7 @@ fn quoted(name: &str) -> String {
     }
 }
 
-fn leave_off(target: &Path, names: &[String]) -> Result<Vec<String>, Failed> {
+fn list_builds(target: &Path, names: &[String], allowed: bool) -> Result<Vec<String>, Failed> {
     let file = target.join(PNPM_WORKSPACE);
     let before = fs::read_to_string(&file).unwrap_or_default();
     let listed: PnpmWorkspace = serde_saphyr::from_str(&before).unwrap_or_default();
@@ -144,7 +193,7 @@ fn leave_off(target: &Path, names: &[String]) -> Result<Vec<String>, Failed> {
         for (offset, name) in missing.iter().enumerate() {
             lines.insert(
                 header + 1 + offset,
-                format!("{indent}{}: false", quoted(name)),
+                format!("{indent}{}: {allowed}", quoted(name)),
             );
         }
     } else {
@@ -155,7 +204,7 @@ fn leave_off(target: &Path, names: &[String]) -> Result<Vec<String>, Failed> {
         lines.extend(
             missing
                 .iter()
-                .map(|name| format!("{INDENT}{}: false", quoted(name))),
+                .map(|name| format!("{INDENT}{}: {allowed}", quoted(name))),
         );
     }
     let mut after = lines.join("\n");
@@ -179,10 +228,17 @@ fn dependencies(manifest: &Value) -> BTreeSet<String> {
 
 #[must_use]
 pub fn detected(target: &Path, folders: &[String], added: &[String]) -> Vec<String> {
-    let used: BTreeSet<String> = folders
+    let listed: BTreeSet<String> = folders
         .iter()
         .filter_map(|folder| manifest(target, folder))
         .flat_map(|manifest| dependencies(&manifest))
+        .collect();
+    let used: BTreeSet<&String> = listed
+        .iter()
+        .filter(|name| {
+            !listed.contains(&format!("rollup-plugin-{name}"))
+                && !listed.contains(&format!("{name}-loader"))
+        })
         .collect();
     catalog::plugins()
         .into_iter()

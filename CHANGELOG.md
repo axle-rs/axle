@@ -12,12 +12,17 @@ This file lists what changed in each version of Axle, newest first, in the secti
 
 ### Fixes
 
+- **Plugins added after `axle generate`:** a tool a package only has for a bundler adapter, such as `esbuild` beside `rollup-plugin-esbuild` or `esbuild-loader`, doesn't bring in that tool's plugin, which would give the package no tasks.
+- **Dependency versions from generators:** a package a generator adds to a `package.json` that the repository already uses, such as TypeScript, gets the range the repository uses, instead of the generator's own.
+- **`axle generate --no-install` with pnpm:** the next steps say to run `pnpm approve-builds` if `pnpm install` stops at build scripts it hasn't been told about.
 - **Generator values:** a value that doesn't match a variable's `pattern` gets the variable's help with the error, so `go:library` says that a Go package name has no `-` or `_`.
 - **Run header:** `axle run` and `axle exec` name the package manager only when a task runs through it, not for Rust, Go, Python or other commands that run directly.
 - **Stopping with Ctrl+C:** a task that exits cleanly when stopped, as most dev servers do, counts as stopped in the summary instead of passed.
 - **Failed tasks in strict mode:** the hint names the left-out environment variables only when the task's output mentions them, instead of counting every left-out variable after any failure.
+- **`install-failed`:** when the package manager isn't installed, the warning says the install didn't run and the hint says to install it, instead of pointing at output that was never printed.
 - **`task-from-two-plugins`:** the hint names the table to rename the task in, such as `[plugins.oxlint]`.
 - **Stopping on Windows:** after Ctrl+C, a task run through a batch file, such as `pnpm.cmd` or `vite.cmd`, ends as soon as cmd asks `Terminate batch job (Y/N)?`, instead of after about 13 seconds, and the question isn't printed.
+- **Installing after `axle generate`:** with pnpm, the build scripts of Cypress and Detox are allowed and run, since `cypress:setup`'s tests can't start without the Cypress app its script downloads; the others are still left off. The JSON report lists them under `built`.
 - **Cache:** a `node_modules` folder inside a task's declared outputs, such as the server dependencies Nuxt bundles into `.output/server` or the assets Expo exports, is stored and restored with the rest, so a cached build runs like a fresh one. Files Git doesn't track that match a task's own `outputs` are no longer among its inputs, so an output folder missing from `.gitignore` doesn't keep the task from being cached.
 
 ## 1.0.0

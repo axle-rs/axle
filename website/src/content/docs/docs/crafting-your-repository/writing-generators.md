@@ -199,7 +199,7 @@ export default function (): GeneratedFiles {
 }
 ```
 
-Each key the file doesn't have yet is added, in objects nested as deep as the value is, and what the file already has stays as it is, with its comments and formatting. A key added to an object whose keys are in alphabetical order, such as `devDependencies`, goes in its place; anywhere else, it goes at the end. When the file isn't there, it's written with the value. That's how setup generators, such as `eslint:setup`, add scripts and packages to a package that already has a `package.json`.
+Each key the file doesn't have yet is added, in objects nested as deep as the value is, and what the file already has stays as it is, with its comments and formatting. A key added to an object whose keys are in alphabetical order, such as `devDependencies`, goes in its place; anywhere else, it goes at the end. When the file isn't there, it's written with the value. In a `package.json`, a package in `dependencies` or `devDependencies` that the repository already uses gets the range it uses there, so one repository doesn't end up with two versions of TypeScript. That's how setup generators, such as `eslint:setup`, add scripts and packages to a package that already has a `package.json`.
 
 A `.gitignore` works the same way without `json`: when the folder already has one, only the lines it doesn't have yet are added at its end, so `storybook:setup` can ignore `storybook-static/` in a package that ignores other things too.
 

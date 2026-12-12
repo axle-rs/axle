@@ -13,6 +13,7 @@ pub const LIMIT: Duration = Duration::from_secs(30);
 const POLL: Duration = Duration::from_millis(20);
 const JSON: &str = "json";
 const MISSING: &str = "missing";
+const UPDATE: &str = "update";
 const RUNNER: &str = r"import { pathToFileURL } from 'node:url'
 const chunks = []
 for await (const chunk of process.stdin) chunks.push(chunk)
@@ -82,7 +83,7 @@ pub(crate) fn run(
             contents(value).map(|contents| (path.clone(), contents)).ok_or_else(|| {
                 failure(
                     format!(
-                        "its script returned something other than text, {{ {JSON}: {{ ... }} }} or {{ {MISSING}: \"...\" }}, for {path}"
+                        "its script returned something other than text, {{ {JSON}: {{ ... }} }}, {{ {MISSING}: \"...\" }} or {{ {UPDATE}: \"...\" }}, for {path}"
                     ),
                     errors.clone(),
                 )
@@ -95,9 +96,14 @@ fn contents(value: Value) -> Option<Contents> {
     match value {
         Value::String(text) => Some(Contents::Text(text)),
         Value::Object(mut wrapper) if wrapper.len() == 1 => {
-            match (wrapper.remove(JSON), wrapper.remove(MISSING)) {
-                (Some(merged @ Value::Object(_)), None) => Some(Contents::Json(merged)),
-                (None, Some(Value::String(text))) => Some(Contents::Missing(text)),
+            match (
+                wrapper.remove(JSON),
+                wrapper.remove(MISSING),
+                wrapper.remove(UPDATE),
+            ) {
+                (Some(merged @ Value::Object(_)), None, None) => Some(Contents::Json(merged)),
+                (None, Some(Value::String(text)), None) => Some(Contents::Missing(text)),
+                (None, None, Some(Value::String(text))) => Some(Contents::Update(text)),
                 _ => None,
             }
         }

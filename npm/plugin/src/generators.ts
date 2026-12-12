@@ -15,6 +15,6 @@ export interface GeneratorInput<V extends object = Record<string, string>> {
     axleVersion: string
 }
 
-export type GeneratedFile = string | { json: unknown } | { missing: string }
+export type GeneratedFile = string | { json: unknown } | { missing: string } | { update: string }
 
 export type GeneratedFiles = Record<string, GeneratedFile>

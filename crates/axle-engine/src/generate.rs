@@ -411,6 +411,17 @@ fn changes(
                 }
                 continue;
             }
+            Contents::Update(after) => {
+                let before = fs::read_to_string(workspace.root.join(&file)).ok();
+                if before.as_deref() != Some(after.as_str()) {
+                    changes.push(Change {
+                        file,
+                        before,
+                        after,
+                    });
+                }
+                continue;
+            }
         };
         if Path::new(&file).file_name() == Some(GITIGNORE.as_ref()) {
             if let Some(change) = ignored(workspace, &file, after)? {

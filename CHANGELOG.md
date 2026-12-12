@@ -8,6 +8,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 
 - **`axle add`:** takes several plugins at once, such as `axle add rsbuild rspack webpack`.
 - **Plugin settings:** a plugin lists its settings in `axle-plugin.toml` with `settings = [...]`, and Axle warns with [`unknown-plugin-setting`](https://axlers.dev/docs/messages/unknown-plugin-setting/) about any other key in its table, such as `lnit` for `lint`, instead of ignoring it without a word. Every official plugin lists its settings.
+- **Generators:** a script generator can return `{ update: "..." }` for a file that's already there, to change it; plain text still never overwrites a file, and `--dry-run` shows the change as a diff.
 
 ### Fixes
 

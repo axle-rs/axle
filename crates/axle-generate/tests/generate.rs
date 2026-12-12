@@ -287,12 +287,12 @@ fn reports_a_script_that_fails_or_answers_wrongly() {
     let (reason, _) = failed("export default () => ({ 'a.txt': 1 })\n");
     assert_eq!(
         reason,
-        "its script returned something other than text, { json: { ... } } or { missing: \"...\" }, for a.txt"
+        "its script returned something other than text, { json: { ... } }, { missing: \"...\" } or { update: \"...\" }, for a.txt"
     );
     let (reason, _) = failed("export default () => ({ 'a.json': { json: 1 } })\n");
     assert_eq!(
         reason,
-        "its script returned something other than text, { json: { ... } } or { missing: \"...\" }, for a.json"
+        "its script returned something other than text, { json: { ... } }, { missing: \"...\" } or { update: \"...\" }, for a.json"
     );
     let (reason, output) = failed("export const files = {}\n");
     assert_eq!(reason, "its script stopped with an error");
@@ -532,6 +532,30 @@ fn names_its_choices_and_returns_json_to_add() {
         Ok(vec![(
             "apps/web/package.json".to_owned(),
             Contents::Json(serde_json::json!({ "name": "web" }))
+        )])
+    );
+}
+
+#[test]
+fn returns_new_contents_for_a_file_that_is_already_there() {
+    let dir = folder(&[
+        ("generator.toml", "[variables.name]\n"),
+        (
+            "generator.mjs",
+            "export default () => ({ 'src/app.ts': { update: 'updated' } })\n",
+        ),
+    ]);
+    let generator = Generator::read("nestjs:resource", dir.path()).expect("the generator");
+    assert_eq!(
+        generator.files(
+            &values(&[("name", "users")]),
+            &[],
+            &repository(),
+            Some("apps/api")
+        ),
+        Ok(vec![(
+            "apps/api/src/app.ts".to_owned(),
+            Contents::Update("updated".to_owned())
         )])
     );
 }

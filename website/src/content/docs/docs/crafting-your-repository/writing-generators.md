@@ -203,7 +203,7 @@ Each key the file doesn't have yet is added, in objects nested as deep as the va
 
 A `.gitignore` works the same way without `json`: when the folder already has one, only the lines it doesn't have yet are added at its end, so `storybook:setup` can ignore `storybook-static/` in a package that ignores other things too.
 
-A file whose contents are `{ missing: "..." }` is written only when it isn't there yet, and left as it is otherwise, such as the layout `astro:page` wraps a page in.
+A file whose contents are `{ missing: "..." }` is written only when it isn't there yet, and left as it is otherwise, such as the layout `astro:page` wraps a page in. A file whose contents are `{ update: "..." }` replaces one that's already there, such as the module `nestjs:resource` adds its own module to; the script reads the file from `root`, and `--dry-run` shows the change as a diff. Plain text never overwrites a file.
 
 ## Generators in a plugin
 

@@ -27,6 +27,7 @@ pub enum Contents {
     Text(String),
     Json(Value),
     Missing(String),
+    Update(String),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]

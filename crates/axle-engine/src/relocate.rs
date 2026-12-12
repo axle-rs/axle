@@ -18,7 +18,14 @@ pub const MOVE_DESCRIPTION: &str =
     "Move a package to another folder, and update the paths that point into it";
 pub const REMOVE_DESCRIPTION: &str = "Remove a package that nothing depends on";
 const PREFIXES: [&str; 3] = ["file:", "link:", "portal:"];
-const MANIFESTS: [&str; 2] = ["package.json", edits::CONFIG];
+const MANIFESTS: [&str; 5] = [
+    "package.json",
+    edits::CONFIG,
+    "Cargo.toml",
+    "go.mod",
+    "go.work",
+];
+const GO: [&str; 2] = ["go.mod", "go.work"];
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Relocation {
@@ -180,6 +187,26 @@ fn strings(text: &str, mut change: impl FnMut(&str) -> Option<String>) -> String
     out
 }
 
+fn words(text: &str, mut change: impl FnMut(&str) -> Option<String>) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut word = String::new();
+    for character in text.chars().chain(std::iter::once('\n')) {
+        if character.is_whitespace() {
+            if word.starts_with("./") || word.starts_with("../") {
+                out.push_str(&change(&word).unwrap_or_else(|| word.clone()));
+            } else {
+                out.push_str(&word);
+            }
+            word.clear();
+            out.push(character);
+        } else {
+            word.push(character);
+        }
+    }
+    out.pop();
+    out
+}
+
 fn config_files(workspace: &Workspace) -> Vec<String> {
     let mut folders: Vec<String> = vec![String::new()];
     folders.extend(
@@ -296,7 +323,12 @@ pub fn plan_move(
     for file in config_files(workspace) {
         let before = read(workspace, &file, MOVE)?;
         let folder = parent(&file);
-        let after = strings(&before, |value| rewritten(folder, value, &from, &to));
+        let change = |value: &str| rewritten(folder, value, &from, &to);
+        let after = if GO.iter().any(|name| file.rsplit('/').next() == Some(name)) {
+            words(&before, change)
+        } else {
+            strings(&before, change)
+        };
         if after != before {
             edited.insert(file, (before, after));
         }

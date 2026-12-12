@@ -925,6 +925,34 @@ fn moves_a_package_and_the_paths_that_point_into_it() {
 }
 
 #[test]
+fn moves_the_paths_in_cargo_and_go_manifests() {
+    let dir = moving();
+    fs::write(
+        dir.path().join("apps/web/Cargo.toml"),
+        "[dependencies]\nui = { path = \"../../packages/ui\", version = \"1.0\" }\n",
+    )
+    .expect("written");
+    fs::write(
+        dir.path().join("apps/web/go.mod"),
+        "module web\n\nrequire ui v0.0.0\n\nreplace ui => ../../packages/ui\n",
+    )
+    .expect("written");
+    let output = axle!(
+        dir.path(),
+        &["generate", "move", "@acme/ui", "--folder", "libs/ui"]
+    );
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert_eq!(
+        read(dir.path(), "apps/web/Cargo.toml"),
+        "[dependencies]\nui = { path = \"../../libs/ui\", version = \"1.0\" }\n"
+    );
+    assert_eq!(
+        read(dir.path(), "apps/web/go.mod"),
+        "module web\n\nrequire ui v0.0.0\n\nreplace ui => ../../libs/ui\n"
+    );
+}
+
+#[test]
 fn removes_a_package_only_when_nothing_depends_on_it() {
     let dir = moving();
     let output = axle!(dir.path(), &["generate", "remove", "@acme/ui"]);

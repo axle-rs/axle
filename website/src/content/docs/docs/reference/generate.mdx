@@ -174,6 +174,7 @@ The `move` generator moves a package's folder, and rewrites every path that poin
 - the paths in each `tsconfig*.json` and `jsconfig*.json`, such as `references`, `paths` and `extends`, at the root and in every package;
 - `file:` and `link:` dependencies and other paths in each `package.json`;
 - the paths in the root's and each package's `axle.toml`;
+- the `path` dependencies and other paths in each `Cargo.toml`, and the local paths in `go.mod` and `go.work`, such as `replace example.com/util => ../../packages/util`;
 - relative imports, in the package's own source files and in other packages' that reach into it.
 
 Imports by the package's name don't change, since its name stays the same. The new folder must be one the workspace lists, such as `libs/ui` with `libs/*` among its folders, and empty or not there yet. In a terminal, it asks for the package and the folder; anywhere else, give both. `--dry-run` shows every edit as a diff and moves nothing. Axle then installs, so the lockfile follows the move.

@@ -488,8 +488,17 @@ fn says_which_tool_would_create_an_app() {
     assert!(dir.path().join("apps/plain/package.json").is_file());
 }
 
+fn on_branch(dir: &TempDir, branch: &str) {
+    let status = std::process::Command::new("git")
+        .args(["init", "--quiet", &format!("--initial-branch={branch}")])
+        .current_dir(dir.path())
+        .status()
+        .expect("git");
+    assert!(status.success());
+}
+
 fn ci_repository() -> TempDir {
-    repo(&[
+    let dir = repo(&[
         (
             "package.json",
             r#"{ "name": "root", "private": true, "packageManager": "pnpm@10.0.0", "devDependencies": { "@axle-rs/axle": "^0.1.0" } }"#,
@@ -503,7 +512,49 @@ fn ci_repository() -> TempDir {
             "axle.toml",
             "[cache.remote]\nurl = \"https://cache.example.com\"\nsignature = true\n",
         ),
-    ])
+    ]);
+    on_branch(&dir, "main");
+    dir
+}
+
+#[test]
+fn sets_up_the_languages_the_plugins_build_in_ci() {
+    let dir = repo(&[
+        (
+            "package.json",
+            r#"{ "name": "root", "private": true, "packageManager": "pnpm@10.0.0" }"#,
+        ),
+        ("pnpm-workspace.yaml", "packages:\n  - packages/*\n"),
+        (
+            "axle.toml",
+            "[plugins.go]\nsource = \"tools/go\"\n\n[plugins.gradle]\nsource = \"tools/gradle\"\n",
+        ),
+        (
+            "tools/go/axle-plugin.toml",
+            "name = \"go\"\nprotocol = 1\ngenerators = \"generators\"\n",
+        ),
+        (
+            "tools/gradle/axle-plugin.toml",
+            "name = \"gradle\"\nprotocol = 1\ngenerators = \"generators\"\n",
+        ),
+    ]);
+    on_branch(&dir, "main");
+    let github = axle!(dir.path(), &["generate", "ci", "--set", "provider=github"]);
+    assert!(github.status.success(), "{}", stderr(&github));
+    let workflow = read(dir.path(), ".github/workflows/axle.yml");
+    assert!(workflow.contains("uses: actions/setup-go@v7"), "{workflow}");
+    assert!(
+        workflow.contains("uses: gradle/actions/setup-gradle@v6"),
+        "{workflow}"
+    );
+    let gitlab = axle!(dir.path(), &["generate", "ci", "--set", "provider=gitlab"]);
+    assert!(gitlab.status.success(), "{}", stderr(&gitlab));
+    assert!(read(dir.path(), ".gitlab-ci.yml").contains("https://go.dev/dl/"));
+    assert!(
+        stdout(&gitlab).contains("Commit each Gradle project's wrapper"),
+        "{}",
+        stdout(&gitlab)
+    );
 }
 
 #[test]
@@ -543,6 +594,32 @@ fn writes_a_ci_workflow_for_each_provider() {
         assert_eq!(written, stored, "{provider} with {jobs} jobs");
         serde_saphyr::from_str::<serde_json::Value>(&written)
             .unwrap_or_else(|error| panic!("{provider} isn't YAML: {error}"));
+    }
+}
+
+#[test]
+fn runs_ci_on_pushes_to_the_repositorys_branch() {
+    for (provider, file, line) in [
+        (
+            "github",
+            ".github/workflows/axle.yml",
+            "    branches: [trunk]\n",
+        ),
+        (
+            "bitbucket",
+            "bitbucket-pipelines.yml",
+            "  branches:\n    trunk:\n",
+        ),
+    ] {
+        let dir = ci_repository();
+        fs::remove_dir_all(dir.path().join(".git")).expect("removed");
+        on_branch(&dir, "trunk");
+        let output = axle!(
+            dir.path(),
+            &["generate", "ci", "--set", &format!("provider={provider}")]
+        );
+        assert!(output.status.success(), "{}", stderr(&output));
+        assert!(read(dir.path(), file).contains(line), "{provider}");
     }
 }
 

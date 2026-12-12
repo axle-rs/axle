@@ -75,10 +75,11 @@ pub(crate) fn files(
     values: &BTreeMap<String, String>,
 ) -> (Vec<(String, String)>, Vec<String>) {
     let value = |name: &str| values.get(name).map_or("", String::as_str);
-    let tools = Tools::of(workspace);
+    let tools = Tools::of(workspace, config);
     let run = format!("{} run {}{AFFECTED}", tools.axle, value(TASKS));
     let jobs = value(JOBS).parse().unwrap_or(1);
     let secrets = secrets(config);
+    let branch = branch(&workspace.root);
     let (file, text, place) = match value(PROVIDER) {
         "gitlab" => (
             ".gitlab-ci.yml",
@@ -87,12 +88,12 @@ pub(crate) fn files(
         ),
         "bitbucket" => (
             "bitbucket-pipelines.yml",
-            bitbucket(&tools, &run, jobs),
+            bitbucket(&tools, &run, jobs, &branch),
             "the repository's variables in Bitbucket",
         ),
         _ => (
             ".github/workflows/axle.yml",
-            github(&tools, &run, &secrets, jobs),
+            github(&tools, &run, &secrets, jobs, &branch),
             "the repository's secrets in GitHub",
         ),
     };
@@ -102,6 +103,12 @@ pub(crate) fn files(
             "Add {} to {place}, so CI can use the remote cache.",
             listed(&secrets)
         ));
+    }
+    if value(PROVIDER) != "github" && tools.languages.contains(&Language::Gradle) {
+        next.push(
+            "Commit each Gradle project's wrapper, which gradle wrapper writes, so CI builds them with the Gradle they name."
+                .to_owned(),
+        );
     }
     next.push(format!("Commit {file} to start using it."));
     (vec![(file.to_owned(), text)], next)
@@ -124,10 +131,87 @@ struct Tools {
     install: &'static str,
     axle: &'static str,
     global: bool,
+    languages: Vec<Language>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Language {
+    Rust,
+    Go,
+    Dotnet,
+    Python,
+    Jdk,
+    Maven,
+    Gradle,
+}
+
+impl Language {
+    fn of(plugin: &str) -> &'static [Self] {
+        match plugin {
+            "cargo" => &[Self::Rust],
+            "go" => &[Self::Go],
+            "dotnet" => &[Self::Dotnet],
+            "python" => &[Self::Python],
+            "maven" => &[Self::Jdk, Self::Maven],
+            "gradle" => &[Self::Jdk, Self::Gradle],
+            _ => &[],
+        }
+    }
+
+    const fn github(self) -> Option<&'static str> {
+        match self {
+            Self::Rust => Some("      - run: rustup toolchain install stable --profile minimal\n"),
+            Self::Go => Some(
+                "      - uses: actions/setup-go@v7\n        with:\n          go-version: stable\n",
+            ),
+            Self::Dotnet => Some(
+                "      - uses: actions/setup-dotnet@v6\n        with:\n          dotnet-version: 10.0.x\n",
+            ),
+            Self::Python => Some("      - uses: astral-sh/setup-uv@v10\n"),
+            Self::Jdk => Some(
+                "      - uses: actions/setup-java@v6\n        with:\n          distribution: temurin\n          java-version: 25\n",
+            ),
+            Self::Maven => None,
+            Self::Gradle => Some("      - uses: gradle/actions/setup-gradle@v6\n"),
+        }
+    }
+
+    const fn shell(self) -> Option<&'static str> {
+        match self {
+            Self::Rust => Some(
+                "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal && . \"$HOME/.cargo/env\"",
+            ),
+            Self::Go => Some(
+                "curl -sSfL \"https://go.dev/dl/$(curl -sSfL 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz\" | tar -C /usr/local -xz && export PATH=\"/usr/local/go/bin:$PATH\"",
+            ),
+            Self::Dotnet => Some(
+                "curl -sSfL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel LTS && export PATH=\"$HOME/.dotnet:$PATH\" DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1",
+            ),
+            Self::Python => Some(
+                "curl -LsSf https://astral.sh/uv/install.sh | sh && . \"$HOME/.local/bin/env\"",
+            ),
+            Self::Jdk => Some(
+                "apt-get update && apt-get install -y --no-install-recommends default-jdk-headless",
+            ),
+            Self::Maven => Some("apt-get install -y --no-install-recommends maven"),
+            Self::Gradle => None,
+        }
+    }
+}
+
+fn languages(config: &Config) -> Vec<Language> {
+    let mut found: Vec<Language> = config
+        .plugins
+        .iter()
+        .flat_map(|plugin| Language::of(&plugin.name).iter().copied())
+        .collect();
+    found.sort_unstable();
+    found.dedup();
+    found
 }
 
 impl Tools {
-    fn of(workspace: &Workspace) -> Self {
+    fn of(workspace: &Workspace, config: &Config) -> Self {
         let manager = workspace.package_manager;
         let yarn_one = manager == PackageManager::Yarn
             && fs::read_to_string(workspace.root.join("yarn.lock"))
@@ -147,6 +231,7 @@ impl Tools {
             install,
             axle: command(workspace),
             global: !installs_axle(workspace),
+            languages: languages(config),
         }
     }
 
@@ -165,6 +250,11 @@ impl Tools {
 
     fn commands(&self) -> Vec<&'static str> {
         let mut commands: Vec<&'static str> = self.setup().into_iter().collect();
+        commands.extend(
+            self.languages
+                .iter()
+                .filter_map(|language| language.shell()),
+        );
         commands.push(self.install);
         if self.global {
             commands.push("npm install --global @axle-rs/axle");
@@ -200,9 +290,22 @@ fn listed(names: &[&str]) -> String {
     }
 }
 
-fn github(tools: &Tools, run: &str, secrets: &[&str], jobs: usize) -> String {
-    let mut text = String::from(
-        "name: CI\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  axle:\n    runs-on: ubuntu-latest\n",
+fn branch(root: &std::path::Path) -> String {
+    let read = |arguments: &[&str]| {
+        axle_scm::run(root, arguments)
+            .ok()
+            .filter(|output| output.status.success())
+            .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+            .filter(|name| !name.is_empty())
+    };
+    read(&["symbolic-ref", "--short", "HEAD"])
+        .or_else(|| read(&["config", "--get", "init.defaultBranch"]))
+        .unwrap_or_else(|| "main".to_owned())
+}
+
+fn github(tools: &Tools, run: &str, secrets: &[&str], jobs: usize, branch: &str) -> String {
+    let mut text = format!(
+        "name: CI\n\non:\n  push:\n    branches: [{branch}]\n  pull_request:\n\njobs:\n  axle:\n    runs-on: ubuntu-latest\n",
     );
     let shard = if jobs > 1 {
         let shards: Vec<String> = (1..=jobs).map(|shard| shard.to_string()).collect();
@@ -235,6 +338,9 @@ fn github(tools: &Tools, run: &str, secrets: &[&str], jobs: usize) -> String {
         PackageManager::Nub | PackageManager::Aube => {
             let _ = writeln!(text, "      - run: {}", tools.setup().unwrap_or_default());
         }
+    }
+    for language in &tools.languages {
+        text.push_str(language.github().unwrap_or_default());
     }
     let _ = write!(
         text,
@@ -293,7 +399,7 @@ fn gitlab(tools: &Tools, run: &str, jobs: usize) -> String {
     text
 }
 
-fn bitbucket(tools: &Tools, run: &str, jobs: usize) -> String {
+fn bitbucket(tools: &Tools, run: &str, jobs: usize, branch: &str) -> String {
     let mut text = String::from(
         "image: node:lts\n\ndefinitions:\n  caches:\n    axle: .axle/cache\n  steps:\n    - step: &axle\n        name: Axle\n        clone:\n          depth: full\n        caches:\n          - axle\n        script:\n",
     );
@@ -321,7 +427,7 @@ fn bitbucket(tools: &Tools, run: &str, jobs: usize) -> String {
     };
     let _ = write!(
         text,
-        "  pull-requests:\n    \"**\":\n{steps}  branches:\n    main:\n{steps}"
+        "  pull-requests:\n    \"**\":\n{steps}  branches:\n    {branch}:\n{steps}"
     );
     text
 }

@@ -194,7 +194,7 @@ axle generate ci --set provider=gitlab --set tasks="build test"
 axle generate ci --set provider=github --set jobs=4
 ```
 
-The `ci` generator writes a workflow that runs the tasks a change affects, on every pull request and every push to `main`, or on GitLab to the default branch. `provider` is `github` unless you give another:
+The `ci` generator writes a workflow that runs the tasks a change affects, on every pull request and every push to the repository's branch, or on GitLab to the default branch. `provider` is `github` unless you give another:
 
 | `provider`  | File                         |
 | ----------- | ---------------------------- |
@@ -202,16 +202,18 @@ The `ci` generator writes a workflow that runs the tasks a change affects, on ev
 | `gitlab`    | `.gitlab-ci.yml`             |
 | `bitbucket` | `bitbucket-pipelines.yml`    |
 
+Besides Node.js and the package manager, the workflow sets up the toolchains the repository's plugins build with: Rust for `cargo`, Go for `go`, .NET for `dotnet`, uv for `python`, and a JDK for `maven` and `gradle`, with Maven or Gradle. On GitLab and Bitbucket, which run in the `node:lts` image, it installs them in the script; a Gradle project there builds with the wrapper it commits.
+
 `tasks` is the tasks to run, separated by spaces. Left out, it's whichever of `build`, `test` and `lint` the repository's packages have, or `build` when they have none.
 
 `jobs` is how many parallel jobs share the tasks, `1` by default. With more, each job runs its [shard](/docs/reference/run/#splitting-a-run-across-ci-jobs) through `AXLE_SHARD`: a matrix on GitHub, `parallel` on GitLab and parallel steps on Bitbucket, each job keeping its own cache.
 
 The workflow:
 
-- fetches the whole history, so [`--affected`](/docs/reference/affected/) can compare with the branch a pull request goes into, or with the commit before a push. When there is no such commit, as on the first push of a branch, after a force push or in a scheduled pipeline, it runs every task instead, from the cache where it can. Bitbucket doesn't say which commit came before a push, so a push to `main` always runs every task;
+- fetches the whole history, so [`--affected`](/docs/reference/affected/) can compare with the branch a pull request goes into, or with the commit before a push. When there is no such commit, as on the first push of a branch, after a force push or in a scheduled pipeline, it runs every task instead, from the cache where it can. Bitbucket doesn't say which commit came before a push, so a push to the branch always runs every task;
 - sets up Node.js and the repository's package manager, and installs with its lockfile, such as `pnpm install --frozen-lockfile`, `npm ci` or `aube ci`;
 - keeps Axle's [local cache](/docs/reference/cache/) between runs with the service's own cache, in `.axle/cache` through `AXLE_CACHE_DIR`;
 - runs Axle from the repository when the root `package.json` lists `@axle-rs/axle`, and otherwise installs it first;
 - with a [remote cache](/docs/reference/remote-cache/) in `axle.toml`, gives Axle its token and keys, the `AWS_*` keys of a bucket or the `AZURE_STORAGE_KEY` of a container, from the service's secrets. Axle says which secrets to add.
 
-It's a starting point to commit and change: the branch is `main` on GitHub and Bitbucket, and the Node.js version is the latest LTS.
+It's a starting point to commit and change: the branch on GitHub and Bitbucket is the one the repository is on, or Git's `init.defaultBranch` before it has one, or else `main`, and the Node.js version is the latest LTS.

@@ -14,7 +14,7 @@ hint: Give another value with --set name=<value>.
 
 A value given to [`axle generate`](/docs/reference/generate/) was refused before anything was written, because:
 
-- it doesn't match the variable's `pattern`, or isn't one of its `choices`;
+- it doesn't match the variable's `pattern`, or isn't one of its `choices`; for a `pattern`, the message adds the variable's `help`, which should say what fits;
 - it's empty;
 - `--set` names a variable the generator doesn't have (the message then says `generator component has no variable named colour` and lists the ones it has), or wasn't written as `<variable>=<value>`;
 - `name` was given both as the argument and with `--set`;

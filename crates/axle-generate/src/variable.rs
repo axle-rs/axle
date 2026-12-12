@@ -311,9 +311,10 @@ impl Variable {
             Kind::Text | Kind::Choice => {}
         }
         match &self.pattern {
-            Some(pattern) if !pattern.whole.is_match(value) => {
-                Err(format!("it must match {}", pattern.shown))
-            }
+            Some(pattern) if !pattern.whole.is_match(value) => Err(match &self.help {
+                Some(help) => format!("it must match {}. {help}", pattern.shown),
+                None => format!("it must match {}", pattern.shown),
+            }),
             _ => Ok(()),
         }
     }

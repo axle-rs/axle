@@ -80,9 +80,9 @@ Each `[variables.<name>]` table is one value the generator needs, asked for in t
 | Key        | Meaning                                                                                                                                                                 |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `prompt`   | the question asked; the variable's name when it's left out                                                                                                              |
-| `help`     | a sentence shown under the question, such as an example of a good value                                                                                                 |
+| `help`     | a sentence shown under the question, and after a value that doesn't match `pattern`                                                                                     |
 | `kind`     | `text`, `choice`, `choices` or `yes-no`; see below                                                                                                                      |
-| `pattern`  | a [regular expression](https://docs.rs/regex/latest/regex/#syntax) the whole value must match                                                                           |
+| `pattern`  | a [regular expression](https://docs.rs/regex/latest/regex/#syntax) the whole value must match; say in `help` what fits                                                  |
 | `choices`  | a list of the values allowed, such as `["css", "none"]`, or `"packages"` for the name of a workspace package other than a config package, such as `@repo/eslint-config` |
 | `uses`     | with `choices = "packages"`, the packages that a project must depend on to be offered, such as `["next"]`; when none does, every package is offered                     |
 | `titles`   | the names to show for some of `choices`, such as `{ next = "Next.js" }`; the value is still the choice itself                                                           |

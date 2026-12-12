@@ -12,6 +12,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 
 ### Fixes
 
+- **Generator values:** a value that doesn't match a variable's `pattern` gets the variable's help with the error, so `go:library` says that a Go package name has no `-` or `_`.
 - **Run header:** `axle run` and `axle exec` name the package manager only when a task runs through it, not for Rust, Go, Python or other commands that run directly.
 - **Stopping with Ctrl+C:** a task that exits cleanly when stopped, as most dev servers do, counts as stopped in the summary instead of passed.
 - **Failed tasks in strict mode:** the hint names the left-out environment variables only when the task's output mentions them, instead of counting every left-out variable after any failure.

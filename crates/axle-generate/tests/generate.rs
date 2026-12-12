@@ -96,7 +96,7 @@ fn reads_variables_in_their_order_and_checks_values() {
     let dir = folder(&[
         (
             "generator.toml",
-            "description = \"A component\"\ndestination = \"packages/{{ package }}/src\"\n\n[variables.name]\nprompt = \"The component's name\"\npattern = \"[A-Z][A-Za-z0-9]*\"\n\n[variables.package]\nchoices = \"packages\"\n\n[variables.style]\nchoices = [\"css\", \"none\"]\ndefault = \"css\"\n",
+            "description = \"A component\"\ndestination = \"packages/{{ package }}/src\"\n\n[variables.name]\nprompt = \"The component's name\"\nhelp = \"In PascalCase, such as Button.\"\npattern = \"[A-Z][A-Za-z0-9]*\"\n\n[variables.package]\nchoices = \"packages\"\n\n[variables.style]\nchoices = [\"css\", \"none\"]\ndefault = \"css\"\n",
         ),
         ("files/x.txt", ""),
     ]);
@@ -119,7 +119,7 @@ fn reads_variables_in_their_order_and_checks_values() {
     assert_eq!(name.check("Button", &packages), Ok(()));
     assert_eq!(
         name.check("Button!", &packages),
-        Err("it must match [A-Z][A-Za-z0-9]*".to_owned())
+        Err("it must match [A-Z][A-Za-z0-9]*. In PascalCase, such as Button.".to_owned())
     );
     assert_eq!(
         name.check("", &packages),

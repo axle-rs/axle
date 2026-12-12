@@ -83,6 +83,13 @@ fn sets_the_template_up_for_each_package_manager() {
         );
         assert_eq!(root.get("workspaces").is_none(), manager == "pnpm");
         assert_eq!(shop.join(".yarnrc.yml").is_file(), manager == "yarn");
+        assert_eq!(
+            std::fs::read_to_string(shop.join(".gitignore"))
+                .unwrap_or_default()
+                .contains(".yarn/*\n!.yarn/patches\n"),
+            manager == "yarn",
+            "{manager}"
+        );
         assert!(stdout(&output).contains("cd shop"), "{manager}");
         let readme = read(&shop, "README.md");
         assert!(
@@ -283,9 +290,13 @@ fn keeps_both_linters_and_adds_the_formatter() {
     assert_eq!(names, sorted);
     assert_eq!(
         read(&shop, ".gitignore"),
-        "node_modules/\n.axle/\n\n/apps/web/dist\n.env*\n"
+        "node_modules/\n.axle/\n\n/apps/web/dist\n.env*\nexpo-env.d.ts\n"
     );
-    assert!(!web.join(".gitignore").exists());
+    assert_eq!(read(&web, ".gitignore"), "expo-env.d.ts\n");
+    assert!(
+        read(&shop.join("packages/prettier-config"), "README.md")
+            .starts_with("# @repo/prettier-config\n")
+    );
 }
 
 #[test]

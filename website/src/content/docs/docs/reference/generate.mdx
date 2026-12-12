@@ -148,7 +148,7 @@ Then the app is linked to the workspace's [config packages](/docs/getting-starte
 - Every `tsconfig.json` with `compilerOptions` extends `typescript-config`'s `base.json`, ahead of what it already extends.
 - It depends on the config packages and gets their files, `lint` and `format` scripts and tools, as a [new package](#new-packages) does.
 - When it uses Next.js, Nuxt, SvelteKit, Angular, Expo, Astro or React Router, its config files extend that framework's export of the config package, such as `@repo/eslint-config/svelte-kit`, which Axle adds the first time an app needs it. The export ignores the framework's build output, and holds the rules its starter needs, such as allowing `require()` for Expo's images.
-- The `.gitignore` the tool wrote is merged into the repository's own and removed, so there's one `.gitignore`, at the root. Its paths are rewritten to point into the app, and a Prettier `format` script reads it with `--ignore-path`.
+- The `.gitignore` the tool wrote is merged into the repository's own and removed, so there's one `.gitignore`, at the root, except for a line a tool looks for in the app's own, such as Expo's `expo-env.d.ts`, which stays there too. Its paths are rewritten to point into the app, and a Prettier `format` script reads it with `--ignore-path`.
 - A config file the framework wrote itself, such as `create-next-app`'s `eslint.config.mjs`, is kept, since it holds the framework's rules. Axle says which, so you can extend the shared package there.
 
 Axle then [finishes the job](#after-writing): it installs, so the package manager links the new app into the workspace, and adds the plugins for the frameworks it uses.

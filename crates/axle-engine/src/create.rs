@@ -25,6 +25,8 @@ const UNREACHABLE_HINT: &str = "Check your connection. If you have access to the
 const INDEX: &str = "templates.json";
 const PACKAGE_JSON: &str = "package.json";
 const PNPM_WORKSPACE: &str = "pnpm-workspace.yaml";
+const YARN_IGNORED: &str =
+    ".yarn/*\n!.yarn/patches\n!.yarn/plugins\n!.yarn/releases\n!.yarn/sdks\n!.yarn/versions\n";
 const README: &str = "README.md";
 const LIMIT: u64 = 64 * 1024 * 1024;
 const WAIT: Duration = Duration::from_secs(60);
@@ -628,6 +630,15 @@ pub fn write(
             "nodeLinker: node-modules\nnpmPreapprovedPackages:\n  - '@axle-rs/*'\n",
         )
         .map_err(|error| not_written(&file, &error))?;
+        let ignore = target.join(".gitignore");
+        let mut text = fs::read_to_string(&ignore).unwrap_or_default();
+        if !text.contains(".yarn/") {
+            if !text.is_empty() && !text.ends_with('\n') {
+                text.push('\n');
+            }
+            text.push_str(YARN_IGNORED);
+            fs::write(&ignore, text).map_err(|error| not_written(&ignore, &error))?;
+        }
     }
     tooling::apply(target, choices.linter, choices.formatter, manager)?;
     let readme = target.join(README);

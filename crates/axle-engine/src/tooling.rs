@@ -318,12 +318,30 @@ fn ignored_at_the_root(root: &Path, folder: &Path) -> Result<(), Failed> {
         shared.push_str(newline);
         write(&shared_file, &shared)?;
     }
-    remove(&own)
+    let kept: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|line| KEPT_IN_FOLDER.contains(line))
+        .collect();
+    if kept.is_empty() {
+        remove(&own)
+    } else {
+        write(&own, &format!("{}\n", kept.join("\n")))
+    }
 }
 
-pub(crate) const VERSIONS: [(&str, &str); 4] = [
+const KEPT_IN_FOLDER: [&str; 1] = ["expo-env.d.ts"];
+
+const PRETTIER_PLUGINS: [(&str, &str, &str); 2] = [
+    ("svelte-kit", "prettier-plugin-svelte", "svelte"),
+    ("astro", "prettier-plugin-astro", "astro"),
+];
+
+pub(crate) const VERSIONS: [(&str, &str); 6] = [
     ("@biomejs/biome", "^2.6.10"),
     ("prettier", "^3.10.2"),
+    ("prettier-plugin-astro", "^1.1.2"),
+    ("prettier-plugin-svelte", "^4.2.0"),
     ("oxfmt", "^0.81.0"),
     ("typescript", "~6.0.3"),
 ];
@@ -434,6 +452,17 @@ impl Tool {
             Self::Biome => "biome-config",
             Self::Prettier => "prettier-config",
             Self::Oxfmt => "oxfmt-config",
+        }
+    }
+
+    const fn title(self) -> &'static str {
+        match self {
+            Self::Typescript => "TypeScript",
+            Self::Eslint => "ESLint",
+            Self::Oxlint => "Oxlint",
+            Self::Biome => "Biome",
+            Self::Prettier => "Prettier",
+            Self::Oxfmt => "Oxfmt",
         }
     }
 
@@ -575,7 +604,7 @@ impl Linked {
         project: Option<&Path>,
         file: &'static str,
         text: impl FnOnce(&str) -> String,
-    ) -> Result<(), Failed> {
+    ) -> Result<bool, Failed> {
         if let Some(folder) = project
             && let Some(own) = own_configs(file)
                 .iter()
@@ -587,13 +616,13 @@ impl Linked {
             if !extended {
                 self.kept.push((*own).to_owned());
             }
-            return Ok(());
+            return Ok(extended);
         }
         let stack = project.and_then(Stack::of);
         if let Some(config) = shared.config(tool, stack)? {
             self.files.push((file, text(&config)));
         }
-        Ok(())
+        Ok(true)
     }
 }
 
@@ -606,32 +635,36 @@ pub fn linked(
     let mut linked = Linked::default();
     let mut lint = Vec::new();
     if let Some(name) = shared.name(Tool::Oxlint) {
-        linked.file(shared, Tool::Oxlint, project, "oxlint.config.mts", |config| {
+        let used = linked.file(shared, Tool::Oxlint, project, "oxlint.config.mts", |config| {
             format!(
                 "import shared from '{config}'\nimport {{ defineConfig }} from 'oxlint'\n\nexport default defineConfig({{\n    extends: [shared],\n}})\n"
             )
         })?;
-        linked.links.push(name.to_owned());
+        if used {
+            linked.links.push(name.to_owned());
+        }
         linked.tools.push(Tool::Oxlint.program());
         lint.push("oxlint");
     }
     if let Some(name) = shared.name(Tool::Eslint) {
-        linked.file(
+        if linked.file(
             shared,
             Tool::Eslint,
             project,
             "eslint.config.mjs",
             |config| format!("export {{ default }} from '{config}'\n"),
-        )?;
-        linked.links.push(name.to_owned());
+        )? {
+            linked.links.push(name.to_owned());
+        }
         linked.tools.push(Tool::Eslint.program());
         lint.push("eslint .");
     }
     if let Some(name) = shared.name(Tool::Biome) {
-        linked.file(shared, Tool::Biome, project, "biome.json", |config| {
+        if linked.file(shared, Tool::Biome, project, "biome.json", |config| {
             pretty(&json!({ "extends": [config] }))
-        })?;
-        linked.links.push(name.to_owned());
+        })? {
+            linked.links.push(name.to_owned());
+        }
         linked.tools.push(Tool::Biome.program());
         lint.push("biome lint");
         linked
@@ -642,15 +675,30 @@ pub fn linked(
         linked.scripts.insert(0, ("lint", lint.join(" && ")));
     }
     if let Some(name) = shared.name(Tool::Prettier) {
-        linked.file(
+        let plugin = project.and_then(Stack::of).and_then(|stack| {
+            PRETTIER_PLUGINS
+                .iter()
+                .find(|(found, _, _)| *found == stack.name)
+        });
+        let used = linked.file(
             shared,
             Tool::Prettier,
             project,
             "prettier.config.mjs",
-            |config| format!("export {{ default }} from '{config}'\n"),
+            |config| match plugin {
+                Some((_, plugin, parser)) => format!(
+                    "import shared from '{config}'\n\n/** @type {{import('prettier').Config}} */\nexport default {{\n    ...shared,\n    plugins: ['{plugin}'],\n    overrides: [{{ files: '*.{parser}', options: {{ parser: '{parser}' }} }}],\n}}\n"
+                ),
+                None => format!("export {{ default }} from '{config}'\n"),
+            },
         )?;
-        linked.links.push(name.to_owned());
         linked.tools.push(Tool::Prettier.program());
+        if used {
+            linked.links.push(name.to_owned());
+            if let Some((_, plugin, _)) = plugin {
+                linked.tools.push(plugin);
+            }
+        }
         linked.scripts.push((
             "format",
             format!(
@@ -660,12 +708,14 @@ pub fn linked(
         ));
     }
     if let Some(name) = shared.name(Tool::Oxfmt) {
-        linked.file(shared, Tool::Oxfmt, project, "oxfmt.config.mts", |config| {
+        let used = linked.file(shared, Tool::Oxfmt, project, "oxfmt.config.mts", |config| {
             format!(
                 "import shared from '{config}'\nimport {{ defineConfig }} from 'oxfmt'\n\nexport default defineConfig({{\n    ...shared,\n}})\n"
             )
         })?;
-        linked.links.push(name.to_owned());
+        if used {
+            linked.links.push(name.to_owned());
+        }
         linked.tools.push(Tool::Oxfmt.program());
         linked.scripts.push(("format", "oxfmt".to_owned()));
     }
@@ -896,7 +946,14 @@ fn config_package(root: &Path, tool: Tool, files: &[(&str, String)]) -> Result<(
     for (file, text) in files {
         write(&folder.join(file), text)?;
     }
-    Ok(())
+    write(
+        &folder.join("README.md"),
+        &format!(
+            "# {SCOPE}/{}\n\nThe {} config the repository's packages extend.\n",
+            tool.folder(),
+            tool.title()
+        ),
+    )
 }
 
 fn package_json(tool: Tool, exports: &Value, development: &Value) -> String {
@@ -1227,6 +1284,7 @@ fn without_linter_configs(packages: &Path, linter: Linter) -> Result<(), Failed>
     edit(&eslint.join(PACKAGE_JSON), |manifest| {
         if let Some(development) = manifest.object_value("devDependencies") {
             take(&development, OXLINT_IN_ESLINT);
+            take(&development, OXLINT_TOOLS[0]);
             take(&development, &oxlint_config);
         }
     })

@@ -14,6 +14,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 
 - **CI workflows:** `axle generate ci` sets up Rust, Go, .NET, uv and a JDK with Maven or Gradle when the repository uses the `cargo`, `go`, `dotnet`, `python`, `maven` or `gradle` plugin, so their tasks also run on GitLab and Bitbucket, whose `node:lts` image has none of them.
 - **Plugins added after `axle generate`:** a tool a package only has for a bundler adapter, such as `esbuild` beside `rollup-plugin-esbuild` or `esbuild-loader`, doesn't bring in that tool's plugin, which would give the package no tasks.
+- **Expo apps:** `axle create` and `axle generate` keep `expo-env.d.ts` in the app's own `.gitignore`, where Expo looks for it, so the first `expo start` doesn't write a new one.
 - **Dependency versions from generators:** a package a generator adds to a `package.json` that the repository already uses, such as TypeScript, gets the range the repository uses, instead of the generator's own.
 - **`axle generate --no-install` with pnpm:** the next steps say to run `pnpm approve-builds` if `pnpm install` stops at build scripts it hasn't been told about.
 - **Generator values:** a value that doesn't match a variable's `pattern` gets the variable's help with the error, so `go:library` says that a Go package name has no `-` or `_`.
@@ -21,8 +22,11 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **Stopping with Ctrl+C:** a task that exits cleanly when stopped, as most dev servers do, counts as stopped in the summary instead of passed.
 - **Failed tasks in strict mode:** the hint names the left-out environment variables only when the task's output mentions them, instead of counting every left-out variable after any failure.
 - **`install-failed`:** when the package manager isn't installed, the warning says the install didn't run and the hint says to install it, instead of pointing at output that was never printed.
+- **Shared config packages:** an app that keeps its own config, such as the Angular and NestJS templates' `.prettierrc`, no longer gets the shared config package it doesn't use in its `devDependencies`.
 - **`task-from-two-plugins`:** the hint names the table to rename the task in, such as `[plugins.oxlint]`.
 - **Stopping on Windows:** after Ctrl+C, a task run through a batch file, such as `pnpm.cmd` or `vite.cmd`, ends as soon as cmd asks `Terminate batch job (Y/N)?`, instead of after about 13 seconds, and the question isn't printed.
+- **Prettier in SvelteKit and Astro apps:** `axle create` and `axle generate` give their `prettier.config.mjs` `prettier-plugin-svelte` or `prettier-plugin-astro`, so `format` formats `.svelte` and `.astro` files instead of skipping them.
+- **`axle create` with Yarn:** the `.gitignore` leaves out `.yarn/`, keeping only the folders Yarn says to commit, so `.yarn/install-state.gz` isn't committed.
 - **CI workflows:** the GitHub and Bitbucket workflows run on pushes to the branch the repository is on, or Git's `init.defaultBranch`, instead of always `main`, so a repository on `master`, as Git for Windows makes them, runs CI on push.
 - **`axle generate package`:** a TypeScript package builds with a `tsconfig.build.json` that leaves `*.test.*` and `*.spec.*` files out, so the tests that `vitest:test` and `jest:test` write in `src` aren't compiled into `dist`; `typecheck` still checks them. The TypeScript plugin takes over `tsc -p tsconfig.build.json` as a `build` script, and finds `references` in a `tsconfig.json` written with a space before the colon.
 - **Installing after `axle generate`:** with pnpm, the build scripts of Cypress and Detox are allowed and run, since `cypress:setup`'s tests can't start without the Cypress app its script downloads; the others are still left off. The JSON report lists them under `built`.

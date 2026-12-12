@@ -382,7 +382,7 @@ fn copies_an_app_and_links_it_to_the_config_packages() {
     assert_eq!(manifest["name"], "admin");
     assert_eq!(manifest["scripts"]["build"], "node build.js");
     assert_eq!(manifest["scripts"]["lint"], "oxlint");
-    assert_eq!(manifest["devDependencies"]["@repo/oxlint-config"], "*");
+    assert!(manifest["devDependencies"]["@repo/oxlint-config"].is_null());
     assert_eq!(manifest["devDependencies"]["@repo/typescript-config"], "*");
     assert!(admin.join("build.js").is_file());
     assert!(!admin.join("node_modules").exists());

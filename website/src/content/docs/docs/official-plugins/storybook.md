@@ -34,7 +34,7 @@ Each command runs through the repository's package manager, such as `pnpm exec s
 
 ## Scripts the repository already has
 
-A package's own script wins. When its `package.json` has a script with a task's name that runs something else, such as `"storybook": "storybook dev -p 6006"`, the plugin leaves that task alone and Axle runs the script. A script that only runs the same command is replaced by the plugin's task, which runs the same command and adds its settings. The repository's `axle.toml` changes a task as it would any other, and wins over the plugin.
+A package's own script wins. When its `package.json` has a script with a task's name that runs something else, such as `"storybook": "storybook dev -p 7007"`, the plugin leaves that task alone and Axle runs the script. A script that only runs the same command, or `storybook dev -p 6006` on Storybook's own port as `storybook init` and `storybook:setup` write it, is replaced by the plugin's task, which runs the same command and adds its settings. The repository's `axle.toml` changes a task as it would any other, and wins over the plugin.
 
 ## Generators
 
@@ -44,7 +44,7 @@ A package's own script wins. When its `package.json` has a script with a task's 
 axle generate storybook:story DatePicker --set package=ui
 ```
 
-That writes `src/components/DatePicker.stories.tsx` in the `ui` package, importing `DatePicker` from `./DatePicker`. `framework` is the Storybook framework its types come from: `react-vite`, the default, `nextjs-vite`, `nextjs` or `react-webpack5`. `directory` is the component's folder, `src/components` unless you give another.
+That writes `src/components/DatePicker.stories.tsx` in the `ui` package, importing `DatePicker` from `./DatePicker`, and a starter `DatePicker.tsx` when there is no such component yet, so the stories build from the start. `framework` is the Storybook framework its types come from: `react-vite`, the default, `nextjs-vite`, `nextjs` or `react-webpack5`. `directory` is the component's folder, `src/components` unless you give another.
 
 `storybook:setup` sets Storybook up in a package:
 

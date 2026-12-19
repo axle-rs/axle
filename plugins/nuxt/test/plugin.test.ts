@@ -30,7 +30,7 @@ describe('the Nuxt plugin', () => {
                 project: 'web',
                 name: 'dev',
                 command: 'pnpm exec nuxt dev',
-                settings: { persistent: true, ready: { log: 'Local:' } },
+                settings: { persistent: true, ready: { log: 'Ready in' } },
             },
             {
                 project: 'web',

@@ -23,7 +23,7 @@ export default definePlugin({
                           name: dev,
                           command: 'nuxt dev',
                           scripts: ['nuxi dev'],
-                          settings: { ...PERSISTENT, ready: { log: 'Local:' } },
+                          settings: { ...PERSISTENT, ready: { log: 'Ready in' } },
                       }),
                       ...toolTask(root, project, {
                           name: preview,

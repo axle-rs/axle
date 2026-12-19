@@ -1,5 +1,5 @@
 description = "A page in a Nuxt app"
-destination = "{{ folder(app) }}/{{ directory }}"
+destination = "{{ folder(app) }}"
 
 [variables.app]
 prompt = "Which app"

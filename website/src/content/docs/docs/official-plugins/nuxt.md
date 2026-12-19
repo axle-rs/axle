@@ -23,11 +23,11 @@ hash = "sha256-…"
 
 A package or project with a `nuxt.config` file, `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs`, in its folder gets:
 
-| Task      | Command        | Settings                                                  |
-| --------- | -------------- | --------------------------------------------------------- |
-| `build`   | `nuxt build`   | `outputs` `.output` and `.nuxt`                           |
-| `dev`     | `nuxt dev`     | `persistent`, ready when Nuxt prints its `Local:` address |
-| `preview` | `nuxt preview` | `persistent`, after the `build`                           |
+| Task      | Command        | Settings                                        |
+| --------- | -------------- | ----------------------------------------------- |
+| `build`   | `nuxt build`   | `outputs` `.output` and `.nuxt`                 |
+| `dev`     | `nuxt dev`     | `persistent`, ready when Nuxt prints `Ready in` |
+| `preview` | `nuxt preview` | `persistent`, after the `build`                 |
 
 Each command runs through the repository's package manager, such as `pnpm exec nuxt build`, so it uses the version the package installs.
 
@@ -45,12 +45,12 @@ A package's own script wins. When its `package.json` has a script with a task's 
 axle generate nuxt:page --set app=web --set "route=blog/[slug]" --set fetch=true --set url=/api/posts
 ```
 
-That writes `app/pages/blog/[slug].vue` in the `web` app. With `fetch`, the page reads `url` with `useFetch`; `url` is asked only then. `directory` is `app/pages`, where Nuxt 4 looks, or `pages` for an app that keeps the older layout.
+That writes `app/pages/blog/[slug].vue` in the `web` app. With `fetch`, the page reads `url` with `useFetch`; `url` is asked only then. `directory` is `app/pages`, where Nuxt 4 looks, or `pages` for an app that keeps the older layout. When the app's `app.vue` still shows `<NuxtWelcome />`, as a new Nuxt app does, the generator replaces it with `<NuxtPage />`, so the page is shown.
 
-`nuxt:server-route` writes a server route in `server/api`, or `server/routes` for one without the `/api` prefix, which answers one method, or any when `method` is `any`, the default:
+`nuxt:server-route` writes a server route in `server/api`, or in `server/routes` for a route that starts with `routes/`, outside the `/api` prefix, which answers one method, or any when `method` is `any`, the default:
 
 ```sh
-axle generate nuxt:server-route --set app=web --set "route=api/users/[id]" --set method=get
+axle generate nuxt:server-route --set app=web --set "route=users/[id]" --set method=get
 ```
 
 That writes `server/api/users/[id].get.ts`, which reads `id` with `getRouterParam`. A `post`, `put` or `patch` route reads its body with `readBody`.

@@ -1,4 +1,4 @@
-import { readFileSync, rmSync } from 'node:fs'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -62,4 +62,20 @@ it('writes stories beside a component through storybook:story', () => {
     )
     expect(story).toContain("from '@storybook/react-vite'")
     expect(story).toContain("import { DatePicker } from './DatePicker'")
+    expect(readFileSync(join(root, 'packages/ui/src/components/DatePicker.tsx'), 'utf8')).toContain(
+        'export function DatePicker(',
+    )
+    writeFileSync(join(root, 'packages/ui/src/components/Card.tsx'), 'export const Card = 1\n')
+    const kept = axle(root, [
+        'generate',
+        'storybook:story',
+        'Card',
+        '--set',
+        'package=@acme/ui',
+        '--no-install',
+    ])
+    expect(kept.stderr).toBe('')
+    expect(readFileSync(join(root, 'packages/ui/src/components/Card.tsx'), 'utf8')).toBe(
+        'export const Card = 1\n',
+    )
 }, 120_000)

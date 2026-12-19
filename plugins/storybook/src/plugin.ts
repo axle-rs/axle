@@ -23,6 +23,7 @@ export default definePlugin({
                       ...toolTask(root, project, {
                           name: dev,
                           command: 'storybook dev',
+                          scripts: ['storybook dev -p 6006'],
                           settings: { persistent: true, ready: { log: 'started' } },
                       }),
                   ],

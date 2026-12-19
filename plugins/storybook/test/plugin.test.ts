@@ -43,10 +43,23 @@ describe('the Storybook plugin', () => {
         const found = await tasks({
             'apps/web/.storybook/main.js': '',
             'apps/web/package.json': JSON.stringify({
-                scripts: { storybook: 'storybook dev -p 6006' },
+                scripts: { storybook: 'storybook dev -p 7007' },
             }),
         })
         expect(found.map((task) => task.name)).toEqual(['build-storybook'])
+    })
+
+    it('takes over the script storybook init writes, on the default port', async () => {
+        const found = await tasks({
+            'apps/web/.storybook/main.js': '',
+            'apps/web/package.json': JSON.stringify({
+                scripts: { storybook: 'storybook dev -p 6006' },
+            }),
+        })
+        expect(found.find((task) => task.name === 'storybook')?.settings).toEqual({
+            persistent: true,
+            ready: { log: 'started' },
+        })
     })
 
     it('renames tasks and leaves them out as its settings say', async () => {

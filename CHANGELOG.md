@@ -20,6 +20,8 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **Oxlint plugin and `oxlint:setup`:** in a package whose `lint` runs another linter, such as ESLint, Oxlint runs as `lint:oxlint`, and `oxlint:setup` adds that script, instead of Oxlint never running there.
 - **Dependency versions from generators:** a package a generator adds to a `package.json` that the repository already uses, such as TypeScript, gets the range the repository uses, instead of the generator's own.
 - **`axle generate --no-install` with pnpm:** the next steps say to run `pnpm approve-builds` if `pnpm install` stops at build scripts it hasn't been told about.
+- **`storybook:story`:** when the component isn't there yet, it also writes a starter one, so `build-storybook` doesn't fail on the import.
+- **`nuxt:server-route`:** a route such as `users` goes in `server/api`; one that starts with `routes/` goes in `server/routes`.
 - **Conformance plugin:** the `readme` rule names the package's folder, such as `packages/ui: has no README`, like the other rules name their file.
 - **Generator values:** a value that doesn't match a variable's `pattern` gets the variable's help with the error, so `go:library` says that a Go package name has no `-` or `_`.
 - **Run header:** `axle run` and `axle exec` name the package manager only when a task runs through it, not for Rust, Go, Python or other commands that run directly.
@@ -35,10 +37,13 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **`axle generate package`:** a TypeScript package builds with a `tsconfig.build.json` that leaves `*.test.*` and `*.spec.*` files out, so the tests that `vitest:test` and `jest:test` write in `src` aren't compiled into `dist`; `typecheck` still checks them. The TypeScript plugin takes over `tsc -p tsconfig.build.json` as a `build` script, and finds `references` in a `tsconfig.json` written with a space before the colon.
 - **Installing after `axle generate`:** with pnpm, the build scripts of Cypress and Detox are allowed and run, since `cypress:setup`'s tests can't start without the Cypress app its script downloads; the others are still left off. The JSON report lists them under `built`.
 - **Stylelint plugin and `stylelint:setup`:** `lint:css` runs with `--allow-empty-input`, so it passes in a package with no CSS yet instead of failing with `NoFilesFoundError`. The script without it is still taken over.
+- **Storybook plugin:** the script `storybook dev -p 6006`, which `storybook init` and `storybook:setup` write, is taken over, so `storybook` runs as a persistent task with its ready check instead of an ordinary cached one.
 - **`axle generate move`:** the `path` dependencies in `Cargo.toml` and the local paths in `go.mod` and `go.work` follow the package, so Rust and Go projects that depend on it still build.
 - **Cache:** a `node_modules` folder inside a task's declared outputs, such as the server dependencies Nuxt bundles into `.output/server` or the assets Expo exports, is stored and restored with the rest, so a cached build runs like a fresh one. Files Git doesn't track that match a task's own `outputs` are no longer among its inputs, so an output folder missing from `.gitignore` doesn't keep the task from being cached.
+- **Nuxt plugin:** `dev` is ready when Nuxt prints "Ready in", once it answers requests, instead of at its "Local:" address, which comes several seconds earlier.
 - **TypeScript plugin:** in a package whose `tsconfig.json` lists `references`, such as a Vite app, `typecheck` runs `tsc -b --noEmit`, which checks the referenced projects. `tsc --noEmit` checked nothing there, so type errors passed.
 - **`typescript:library`:** with tsdown, the library builds `dist/index.js`, the file its `exports` name, instead of `dist/index.mjs`, so an app that runs the built library finds it.
+- **`nuxt:page`:** in an app whose `app.vue` still shows `<NuxtWelcome />`, the welcome screen is replaced with `<NuxtPage />`, so the new page is shown instead of the welcome screen.
 
 ## 1.0.0
 

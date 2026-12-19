@@ -7,7 +7,10 @@ export default function generate({
     method: 'any' | 'get' | 'post' | 'put' | 'patch' | 'delete'
     directory: string
 }>) {
-    const { route, method } = variables
+    const { method } = variables
+    const route = /^(api|routes)\//u.test(variables.route)
+        ? variables.route
+        : `api/${variables.route}`
     const suffix = method === 'any' ? '' : `.${method}`
     const params = [...route.matchAll(/\[([A-Za-z0-9_]+)\]/gu)].map(([, name]) => name)
     const reads = method === 'post' || method === 'put' || method === 'patch'

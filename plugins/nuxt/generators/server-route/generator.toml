@@ -9,8 +9,8 @@ uses = ["nuxt"]
 
 [variables.route]
 prompt = "The route"
-help = "Its path in the server folder, in api/ or routes/, such as api/users or api/users/[id]."
-pattern = '(api|routes)(/[a-z0-9_.()\[\]-]+)+'
+help = "Its path in the server folder, such as users or users/[id], which go in api/, or routes/feed for one outside /api."
+pattern = '[a-z0-9_.()\[\]-]+(/[a-z0-9_.()\[\]-]+)*'
 
 [variables.method]
 prompt = "Method"

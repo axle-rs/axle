@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```text
-error: packages/ui/package.json: has no README (conformance/readme)
+error: packages/ui: has no README (conformance/readme)
 hint: Add a README.md to packages/ui that says what ui is for.
 ```
 

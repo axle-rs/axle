@@ -75,6 +75,7 @@ const CHECKS: Record<string, Check> = {
                 : [
                       {
                           message: 'has no README',
+                          ...(project.folder ? { file: project.folder } : {}),
                           hint: `Add a README.md to ${project.folder || 'the root'} that says what ${project.name} is for.`,
                       },
                   ],

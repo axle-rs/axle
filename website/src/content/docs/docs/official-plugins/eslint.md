@@ -37,7 +37,7 @@ inputs = ["...", "{root}/tools/eslint/**"]
 
 ## Scripts the repository already has
 
-A package's own script wins. When its `package.json` has a `lint` script that runs something else, such as `eslint . --fix`, the plugin leaves the task alone and Axle runs the script. A `lint` script of `eslint` or `eslint .` is replaced by the plugin's task, which runs the same command and adds its settings.
+A package's own script wins. When its `package.json` has a `lint` script that runs something else, such as `eslint . --fix`, the plugin leaves the task alone and Axle runs the script. A `lint` script of `eslint` or `eslint .` is replaced by the plugin's task, which runs the same command and adds its settings. Repositories made with `axle create` lint with `oxlint && eslint .`, so there the script runs and adding the plugin changes nothing.
 
 ## Generators
 

@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 
 import { axle, build, repository, statuses, tool } from '../../testing.mts'
 
-const TOOL = `if (process.argv.slice(2).join(' ') === "**/*.css") {
+const TOOL = `if (process.argv.slice(2).join(' ') === "**/*.css --allow-empty-input") {
     console.log('stylelint ran')
 } else {
     console.error('unexpected arguments: ' + process.argv.slice(2).join(' '))

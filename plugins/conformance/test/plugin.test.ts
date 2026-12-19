@@ -70,6 +70,7 @@ describe('the conformance plugin', () => {
                 project: 'web',
                 severity: 'error',
                 message: 'has no README',
+                file: 'apps/web',
                 hint: 'Add a README.md to apps/web that says what web is for.',
             },
             {
@@ -77,6 +78,7 @@ describe('the conformance plugin', () => {
                 project: 'scripts',
                 severity: 'error',
                 message: 'has no README',
+                file: 'tools/scripts',
                 hint: 'Add a README.md to tools/scripts that says what scripts is for.',
             },
         ])

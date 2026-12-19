@@ -31,8 +31,14 @@ export default definePlugin({
             .flatMap((project) =>
                 toolTask(root, project, {
                     name: lint,
-                    command: 'stylelint "**/*.css"',
-                    scripts: ["stylelint '**/*.css'", 'stylelint **/*.css'],
+                    command: 'stylelint "**/*.css" --allow-empty-input',
+                    scripts: [
+                        'stylelint "**/*.css"',
+                        "stylelint '**/*.css'",
+                        'stylelint **/*.css',
+                        "stylelint '**/*.css' --allow-empty-input",
+                        'stylelint **/*.css --allow-empty-input',
+                    ],
                     settings: {
                         inputs: ['default', ...CONFIGS.map((file) => `{root}/${file}`)],
                         outputs: [],

@@ -24,7 +24,7 @@ describe('the Stylelint plugin', () => {
             'apps/docs/package.json': JSON.stringify({ stylelint: { extends: 'x' } }),
         })
         expect(names(found)).toEqual(['web#lint:css', 'docs#lint:css'])
-        expect(found[0]?.command).toBe('pnpm exec stylelint "**/*.css"')
+        expect(found[0]?.command).toBe('pnpm exec stylelint "**/*.css" --allow-empty-input')
         expect(found[0]?.settings?.outputs).toEqual([])
     })
 

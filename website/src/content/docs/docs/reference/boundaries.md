@@ -66,7 +66,7 @@ An import `ignoreImports` matches is left out of everything: the import checks, 
 A [plugin](/docs/reference/plugins/#check) that can `check` adds rules of its own, such as those of the [conformance plugin](/docs/official-plugins/conformance/): every package has a README, every `package.json` has a `license`. `axle boundaries` asks each such plugin about the projects it checks and prints what they report as [`plugin-rule-broken`](/docs/messages/plugin-rule-broken/), naming the plugin and the rule:
 
 ```text
-error: packages/ui/README.md: has no README.md (conformance/readme)
+error: packages/ui: has no README (conformance/readme)
 hint: Add a README.md that says what the project is for, or change the rule readme under [plugins.conformance] in axle.toml.
 ```
 

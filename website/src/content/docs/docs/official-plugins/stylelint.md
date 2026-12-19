@@ -23,11 +23,11 @@ hash = "sha256-…"
 
 A package or project with `.stylelintrc` with or without an extension, `stylelint.config.*` or a `"stylelint"` key in its `package.json` gets:
 
-| Task       | Command                | Settings                                                              |
-| ---------- | ---------------------- | --------------------------------------------------------------------- |
-| `lint:css` | `stylelint "**/*.css"` | `inputs` the package's files and the root's config, `outputs` nothing |
+| Task       | Command                                    | Settings                                                              |
+| ---------- | ------------------------------------------ | --------------------------------------------------------------------- |
+| `lint:css` | `stylelint "**/*.css" --allow-empty-input` | `inputs` the package's files and the root's config, `outputs` nothing |
 
-Each command runs through the repository's package manager, such as `pnpm exec stylelint "**/*.css"`, so it uses the version the package installs.
+Each command runs through the repository's package manager, such as `pnpm exec stylelint "**/*.css" --allow-empty-input`, so it uses the version the package installs.
 
 A package that lints SCSS or the styles inside components keeps its own `lint:css` script, or sets the task's command in its `axle.toml`.
 

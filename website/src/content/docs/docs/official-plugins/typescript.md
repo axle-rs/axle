@@ -28,7 +28,9 @@ A package or project with a `tsconfig.json` in its folder gets:
 | `typecheck` | `tsc --noEmit` | `inputs` the package's files and every `tsconfig*.json` at the root, `outputs` nothing |
 | `build`     | `tsc`          | the same `inputs`, `outputs` the `outDir` and `*.tsbuildinfo`                          |
 
-A library built with the TypeScript compiler alone gets `build` only when its `build` script is `tsc`, `tsc -p .`, `tsc --project .` or `tsc -p tsconfig.json`, and its `tsconfig.json` sets `outDir` to a plain string. The plugin then takes the script over, so the build is cached and its output restored. A build script that runs anything else, or a `tsconfig.json` that gets `outDir` from the config it extends, keeps the script as it is.
+A library built with the TypeScript compiler alone gets `build` only when its `build` script is `tsc`, `tsc -p .`, `tsc --project .`, `tsc -p tsconfig.json` or `tsc -p tsconfig.build.json`, as `axle generate package` writes it, and its `tsconfig.json` sets `outDir` to a plain string. The plugin then takes the script over, so the build is cached and its output restored. A build script that runs anything else, or a `tsconfig.json` that gets `outDir` from the config it extends, keeps the script as it is.
+
+When the package's `tsconfig.json` lists `references`, as Vite's apps do with only `"files": []` of their own, `typecheck` is `tsc -b --noEmit`, which checks each referenced project; plain `tsc --noEmit` would check nothing there.
 
 Each command runs through the repository's package manager, such as `pnpm exec tsc --noEmit`, so it uses the version the package installs.
 
@@ -36,7 +38,7 @@ The root's `tsconfig*.json` files are inputs since packages usually extend a sha
 
 ## Scripts the repository already has
 
-A package's own script wins. When its `package.json` has a script with a task's name that runs something else, such as `"typecheck": "vue-tsc --noEmit"`, the plugin leaves that task alone and Axle runs the script. A package with any script that checks its types with its framework's own tool, `svelte-check`, `vue-tsc`, `astro check` or `nuxt typecheck`, gets no `typecheck` task, since `tsc` can't read its `.svelte`, `.vue` or `.astro` files. A script that only runs the same command, `tsc --noEmit`, `tsc --noEmit -p .` or `tsc -p . --noEmit`, is replaced by the plugin's task, which runs the same command and adds its settings. The repository's `axle.toml` changes a task as it would any other, and wins over the plugin.
+A package's own script wins. When its `package.json` has a script with a task's name that runs something else, such as `"typecheck": "vue-tsc --noEmit"`, the plugin leaves that task alone and Axle runs the script. A package with any script that checks its types with its framework's own tool, `svelte-check`, `vue-tsc`, `astro check` or `nuxt typecheck`, gets no `typecheck` task, since `tsc` can't read its `.svelte`, `.vue` or `.astro` files. A script that only runs the same command, `tsc --noEmit`, `tsc --noEmit -p .`, `tsc -p . --noEmit` or `tsc -b --noEmit`, is replaced by the plugin's task, which runs the same command and adds its settings. The repository's `axle.toml` changes a task as it would any other, and wins over the plugin.
 
 ## Generators
 

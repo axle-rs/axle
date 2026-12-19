@@ -25,7 +25,7 @@ const BUILDS: Record<Bundler, { tools: string[]; build: string; config: [string,
             build: 'tsdown',
             config: [
                 'tsdown.config.ts',
-                "import { defineConfig } from 'tsdown'\n\nexport default defineConfig({\n    entry: ['src/index.ts'],\n    dts: true,\n})\n",
+                "import { defineConfig } from 'tsdown'\n\nexport default defineConfig({\n    entry: ['src/index.ts'],\n    dts: true,\n    fixedExtension: false,\n})\n",
             ],
         },
         tsc: { tools: [], build: 'tsc -p tsconfig.build.json', config: null },

@@ -30,6 +30,17 @@ describe('the TypeScript plugin', () => {
         await axle.stop()
     })
 
+    it('checks every referenced project of a tsconfig that only lists references', async () => {
+        const found = await tasks({
+            'pnpm-lock.yaml': '',
+            'apps/web/tsconfig.json': JSON.stringify({
+                files: [],
+                references: [{ path: './tsconfig.app.json' }],
+            }),
+        })
+        expect(found.map((task) => task.command)).toEqual(['pnpm exec tsc -b --noEmit'])
+    })
+
     it('keeps a typecheck script that runs something else', async () => {
         const found = await tasks({
             'apps/web/tsconfig.json': '{}',
@@ -83,6 +94,25 @@ describe('the TypeScript plugin', () => {
                 },
             },
         ])
+    })
+
+    it('builds with tsconfig.build.json when the script does', async () => {
+        const found = await tasks({
+            'apps/web/tsconfig.json': '{ "compilerOptions": { "outDir": "dist" } }',
+            'apps/web/tsconfig.build.json': '{ "extends": "./tsconfig.json" }',
+            'apps/web/package.json': JSON.stringify({
+                scripts: { build: 'tsc -p tsconfig.build.json' },
+            }),
+        })
+        expect(found.find((task) => task.name === 'build')).toEqual({
+            project: 'web',
+            name: 'build',
+            command: 'npx --no -- tsc -p tsconfig.build.json',
+            settings: {
+                inputs: ['default', '{root}/tsconfig*.json'],
+                outputs: ['dist/**', '*.tsbuildinfo'],
+            },
+        })
     })
 
     it('adds no build to a package whose build script runs something else', async () => {

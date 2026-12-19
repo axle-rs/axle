@@ -10,7 +10,11 @@ import {
     toolTask,
 } from '@axle-rs/plugin/javascript'
 
-const BUILDS = ['tsc', 'tsc -p .', 'tsc --project .', 'tsc -p tsconfig.json']
+const SEPARATE_BUILD = 'tsc -p tsconfig.build.json'
+
+const SEPARATE = [SEPARATE_BUILD, 'tsc --project tsconfig.build.json']
+
+const BUILDS = ['tsc', 'tsc -p .', 'tsc --project .', 'tsc -p tsconfig.json', ...SEPARATE]
 
 const CHECKERS = ['svelte-check', 'vue-tsc', 'astro check', 'nuxt typecheck']
 
@@ -23,14 +27,21 @@ const checksItself = (root: string, project: Project) =>
             CHECKERS.some((checker) => words(script).includes(checker)),
     )
 
-const builds = (root: string, project: Project, name: string) => {
-    const script = packageJson(root, project.folder)?.scripts?.[name]
-    return typeof script === 'string' && BUILDS.includes(words(script))
+const script = (root: string, project: Project, name: string) => {
+    const found = packageJson(root, project.folder)?.scripts?.[name]
+    return typeof found === 'string' ? words(found) : undefined
 }
 
+const config = (root: string, folder: string) =>
+    readFileSync(join(root, folder, 'tsconfig.json'), 'utf8')
+
+const referencesOthers = (root: string, folder: string) =>
+    /"references"\s*:/.test(config(root, folder))
+
 const outputs = (root: string, folder: string): string[] | undefined => {
-    const config = readFileSync(join(root, folder, 'tsconfig.json'), 'utf8')
-    const found = [...config.matchAll(/"outDir"\s*:\s*"([^"]+)"/g)].map((match) => match[1] ?? '')
+    const found = [...config(root, folder).matchAll(/"outDir"\s*:\s*"([^"]+)"/g)].map(
+        (match) => match[1] ?? '',
+    )
     if (found.length !== 1 || !found[0]) return undefined
     const output = outputGlob(folder, found[0])
     return output ? [output, '*.tsbuildinfo'] : undefined
@@ -45,21 +56,27 @@ export default definePlugin({
             .filter((project) => existsSync(join(root, project.folder, 'tsconfig.json')))
             .filter((project) => !checksItself(root, project))
             .flatMap((project) => {
+                const built = build ? script(root, project, build) : undefined
                 const found =
-                    build && builds(root, project, build)
-                        ? outputs(root, project.folder)
-                        : undefined
+                    built && BUILDS.includes(built) ? outputs(root, project.folder) : undefined
                 return [
                     ...toolTask(root, project, {
                         name: typecheck,
-                        command: 'tsc --noEmit',
-                        scripts: ['tsc --noEmit -p .', 'tsc -p . --noEmit'],
+                        command: referencesOthers(root, project.folder)
+                            ? 'tsc -b --noEmit'
+                            : 'tsc --noEmit',
+                        scripts: [
+                            'tsc --noEmit -p .',
+                            'tsc -p . --noEmit',
+                            'tsc -b --noEmit',
+                            'tsc --noEmit -b',
+                        ],
                         settings: { inputs: ['default', '{root}/tsconfig*.json'], outputs: [] },
                     }),
                     ...(build && found
                         ? toolTask(root, project, {
                               name: build,
-                              command: 'tsc',
+                              command: built && SEPARATE.includes(built) ? SEPARATE_BUILD : 'tsc',
                               scripts: BUILDS,
                               settings: {
                                   inputs: ['default', '{root}/tsconfig*.json'],

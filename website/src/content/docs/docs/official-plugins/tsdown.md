@@ -1,9 +1,9 @@
 ---
 title: tsdown
-description: Build every library with a tsdown or tsup config, with the bundle cached.
+description: Build every library with a tsdown or tsup config, with the bundle cached, and rebuild it as it changes.
 ---
 
-The tsdown plugin gives every library with a tsdown or tsup config a `build` task, so a repository of libraries builds each one, in dependency order, from the cache when nothing changed.
+The tsdown plugin gives every library with a tsdown or tsup config a `build` task, so a repository of libraries builds each one, in dependency order, from the cache when nothing changed, and a `dev` task that rebuilds it as it changes.
 
 ## Add it
 
@@ -23,11 +23,12 @@ hash = "sha256-…"
 
 A package or project with a `tsdown.config` or `tsup.config` file, `.ts` or another config extension, in its folder gets:
 
-| Task    | Command             | Settings                                  |
-| ------- | ------------------- | ----------------------------------------- |
-| `build` | `tsdown`, or `tsup` | `outputs` the `outDir`, `dist` by default |
+| Task    | Command                             | Settings                                                                                                                |
+| ------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `build` | `tsdown`, or `tsup`                 | `outputs` the `outDir`, `dist` by default                                                                               |
+| `dev`   | `tsdown --watch`, or `tsup --watch` | persistent, and ready once the first build finishes: `ready = { log = "Rebuilt in" }`, or `"Build success in"` for tsup |
 
-A package with both configs is built with tsdown.
+A package with both configs is built with tsdown. Since `dev` is ready after its first build, an app's `dev` can wait for its libraries' with `dependsOn`, and starts once they're built.
 
 Each command runs through the repository's package manager, such as `pnpm exec tsdown`, so it uses the version the package installs.
 
@@ -42,5 +43,6 @@ A package's own script wins. When its `package.json` has a script with a task's 
 | Setting | Default   | Meaning                                                |
 | ------- | --------- | ------------------------------------------------------ |
 | `build` | `"build"` | the name of the build task, or `false` to leave it out |
+| `dev`   | `"dev"`   | the name of the watch task, or `false` to leave it out |
 
 The plugin's answers are kept until a `tsdown.config.*` or `tsup.config.*`, a `package.json`, `pnpm-workspace.yaml` or a lockfile changes.

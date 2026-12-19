@@ -12,6 +12,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 
 ### Fixes
 
+- **tsdown plugin:** a library's `dev` script of `tsdown --watch` or `tsup --watch` becomes the plugin's `dev` task, which is ready once the first build finishes, so `axle run dev` and the tasks that wait for it know when the library is built.
 - **CI workflows:** `axle generate ci` sets up Rust, Go, .NET, uv and a JDK with Maven or Gradle when the repository uses the `cargo`, `go`, `dotnet`, `python`, `maven` or `gradle` plugin, so their tasks also run on GitLab and Bitbucket, whose `node:lts` image has none of them.
 - **Plugins added after `axle generate`:** a tool a package only has for a bundler adapter, such as `esbuild` beside `rollup-plugin-esbuild` or `esbuild-loader`, doesn't bring in that tool's plugin, which would give the package no tasks.
 - **Rspack and webpack plugins:** an `output.path` set with `path.resolve(__dirname, 'out')` or `resolve(import.meta.dirname, 'out')` is read, so the build's outputs are declared instead of found after the run.

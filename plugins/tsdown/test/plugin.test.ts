@@ -20,7 +20,7 @@ describe('the tsdown plugin', () => {
             'apps/web/tsdown.config.ts': "export default { outDir: 'lib' }",
             'apps/docs/tsup.config.ts': 'export default {}',
         })
-        expect(found).toEqual([
+        expect(found.filter((task) => task.name === 'build')).toEqual([
             {
                 project: 'web',
                 name: 'build',
@@ -41,6 +41,30 @@ describe('the tsdown plugin', () => {
             'apps/web/tsdown.config.ts': '',
             'apps/web/tsup.config.ts': '',
         })
-        expect(found.map((task) => task.command)).toEqual(['pnpm exec tsdown'])
+        expect(found.map((task) => task.command)).toEqual([
+            'pnpm exec tsdown',
+            'pnpm exec tsdown --watch',
+        ])
+    })
+
+    it('watches with a dev task that is ready after each build', async () => {
+        const found = await tasks({
+            'apps/web/tsdown.config.ts': '',
+            'apps/docs/tsup.config.ts': '',
+        })
+        expect(found.filter((task) => task.name === 'dev')).toEqual([
+            {
+                project: 'web',
+                name: 'dev',
+                command: 'pnpm exec tsdown --watch',
+                settings: { persistent: true, ready: { log: 'Rebuilt in' } },
+            },
+            {
+                project: 'docs',
+                name: 'dev',
+                command: 'pnpm exec tsup --watch',
+                settings: { persistent: true, ready: { log: 'Build success in' } },
+            },
+        ])
     })
 })

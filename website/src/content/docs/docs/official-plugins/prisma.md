@@ -43,7 +43,7 @@ A package's own script wins. When its `package.json` has a script with a task's 
 axle generate prisma:setup --set package=web --set database=postgresql
 ```
 
-It writes `prisma/schema.prisma` with a first model, a `prisma.config.ts` and an `.env.example` with the database address, and adds `db:generate`, `db:migrate` and `db:studio` scripts. `database` is `postgresql`, the default, `mysql` or `sqlite`. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
+It writes `prisma/schema.prisma` with a first model, a `prisma.config.ts` and an `.env.example` with the database address, and adds `generate`, which the plugin takes over as its cached `generate` task, `db:migrate` and `db:studio` scripts. `database` is `postgresql`, the default, `mysql` or `sqlite`. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
 
 ## Settings
 

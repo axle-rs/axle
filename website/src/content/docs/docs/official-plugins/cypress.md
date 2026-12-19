@@ -23,10 +23,11 @@ hash = "sha256-…"
 
 A package or project with a `cypress.config` file, `.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs`, gets a task for each section the config has:
 
-| Task        | Command                   | Settings                                                                |
-| ----------- | ------------------------- | ----------------------------------------------------------------------- |
-| `e2e`       | `cypress run`             | with an `e2e` section; not cached, `outputs` the screenshots and videos |
-| `component` | `cypress run --component` | with a `component` section; the same settings                           |
+| Task        | Command                   | Settings                                                                          |
+| ----------- | ------------------------- | --------------------------------------------------------------------------------- |
+| `e2e`       | `cypress run`             | with an `e2e` section; not cached, `outputs` the screenshots and videos           |
+| `e2e:open`  | `cypress open`            | with an `e2e` section; `interactive`, so it gets the terminal and is never cached |
+| `component` | `cypress run --component` | with a `component` section; the same settings                                     |
 
 Each command runs through the repository's package manager, such as `pnpm exec cypress run`, so it uses the version the package installs.
 
@@ -59,6 +60,7 @@ axle generate cypress:test checkout --set package=web --set path=/cart
 | Setting     | Default       | Meaning                                                     |
 | ----------- | ------------- | ----------------------------------------------------------- |
 | `e2e`       | `"e2e"`       | the name of the end-to-end task, or `false` to leave it out |
+| `open`      | `"e2e:open"`  | the name of the task that opens Cypress, or `false`         |
 | `component` | `"component"` | the name of the component test task, or `false`             |
 | `cache`     | `false`       | whether the tests are cached                                |
 

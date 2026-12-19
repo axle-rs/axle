@@ -19,8 +19,9 @@ const served = (dependencies: string[]) => {
 export default function generate({
     variables,
     projects,
+    packageManager,
 }: GeneratorInput<{ package: string; url: string; server: string }>) {
-    const { server } = variables
+    const server = variables.server || `${packageManager} run dev`
     const project = projects.find((each) => each.name === variables.package)
     const url = variables.url || served(project?.dependencies ?? [])
     return {

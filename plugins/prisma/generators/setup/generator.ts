@@ -39,7 +39,7 @@ export default defineConfig({
         'package.json': {
             json: {
                 scripts: {
-                    'db:generate': 'prisma generate',
+                    generate: 'prisma generate',
                     'db:migrate': 'prisma migrate dev',
                     'db:studio': 'prisma studio',
                 },

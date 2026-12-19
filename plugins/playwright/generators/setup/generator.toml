@@ -21,5 +21,5 @@ advanced = true
 
 [variables.server]
 prompt = "The command that starts the app"
-help = "Playwright runs it before the tests, unless the app is already running."
-default = "npm run dev"
+help = "Playwright runs it before the tests, unless the app is already running. Left empty, it runs the package's dev script with the repository's package manager, such as pnpm run dev."
+default = ""

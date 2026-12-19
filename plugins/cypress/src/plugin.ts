@@ -12,6 +12,7 @@ export default definePlugin({
     tasks: (projects, { root, settings }) => {
         const e2e = taskName(settings, 'e2e', 'e2e')
         const component = taskName(settings, 'component', 'component')
+        const open = taskName(settings, 'open', 'e2e:open')
         const cache = settings['cache'] ?? false
         if (typeof cache !== 'boolean') {
             throw new TypeError(
@@ -29,7 +30,18 @@ export default definePlugin({
             const config = readFileSync(join(root, project.folder, file), 'utf8')
             return [
                 ...(section(config, 'e2e')
-                    ? toolTask(root, project, { name: e2e, command: 'cypress run', settings: task })
+                    ? [
+                          ...toolTask(root, project, {
+                              name: e2e,
+                              command: 'cypress run',
+                              settings: task,
+                          }),
+                          ...toolTask(root, project, {
+                              name: open,
+                              command: 'cypress open',
+                              settings: { interactive: true, cache: false },
+                          }),
+                      ]
                     : []),
                 ...(section(config, 'component')
                     ? toolTask(root, project, {

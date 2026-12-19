@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import type { GeneratorInput } from '@axle-rs/plugin/generators'
 
 const MANAGERS = {
@@ -54,12 +57,24 @@ const MANAGERS = {
 export default function generate({
     variables,
     projects,
+    root,
     packageManager,
     axleVersion,
 }: GeneratorInput<{ package: string; serve: 'node' | 'static'; output: string }>) {
     const { package: name, output } = variables
     const manager = MANAGERS[packageManager]
     const folder = projects.find((project) => project.name === name)?.path ?? '.'
+    const scripts = (() => {
+        try {
+            const manifest: unknown = JSON.parse(
+                readFileSync(join(root, folder, 'package.json'), 'utf8'),
+            )
+            return (manifest as { scripts?: Record<string, string> }).scripts ?? {}
+        } catch {
+            return {}
+        }
+    })()
+    const serve = variables.serve === 'node' && !scripts['start'] ? 'static' : variables.serve
     const built = [
         `FROM ${manager.image} AS base`,
         ...manager.setup,
@@ -78,7 +93,7 @@ export default function generate({
         '',
     ]
     const served =
-        variables.serve === 'static'
+        serve === 'static'
             ? [
                   'FROM nginx:alpine',
                   `COPY --from=build /repo/${folder}/${output} /usr/share/nginx/html`,
@@ -87,7 +102,7 @@ export default function generate({
             : [
                   'FROM build',
                   `WORKDIR /repo/${folder}`,
-                  'ENV NODE_ENV=production',
+                  'ENV NODE_ENV=production PORT=3000',
                   'EXPOSE 3000',
                   `CMD ${JSON.stringify(manager.start).replaceAll(',', ', ')}`,
               ]

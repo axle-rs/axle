@@ -57,3 +57,28 @@ it('writes an end-to-end test through playwright:test', () => {
     expect(test).toContain("test('signing in'")
     expect(test).toContain("await page.goto('/login')")
 }, 120_000)
+
+it("starts the app with the repository's package manager through playwright:setup", () => {
+    const plugin = fileURLToPath(new URL('..', import.meta.url)).replaceAll('\\', '/')
+    const root = folder({
+        'package.json': JSON.stringify({ name: 'root', private: true }),
+        'pnpm-workspace.yaml': 'packages:\n  - packages/*\n',
+        'axle.toml': `[plugins.playwright]\nsource = "${plugin}"\n`,
+        'packages/web/package.json': JSON.stringify({
+            name: '@acme/web',
+            devDependencies: { vite: '^8.0.0' },
+        }),
+    })
+    const generated = axle(root, [
+        'generate',
+        'playwright:setup',
+        '--set',
+        'package=@acme/web',
+        '--no-install',
+    ])
+    expect(generated.stderr).toBe('')
+    const config = readFileSync(join(root, 'packages/web/playwright.config.ts'), 'utf8')
+    expect(config).toContain(
+        "webServer: { command: 'pnpm run dev', url: 'http://localhost:5173', reuseExistingServer: true }",
+    )
+}, 120_000)

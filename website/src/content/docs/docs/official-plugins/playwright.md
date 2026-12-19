@@ -56,7 +56,7 @@ That writes `e2e/signing-in.spec.ts` in the `web` package. `page` is a path from
 axle generate playwright:setup --set package=web
 ```
 
-It writes a `playwright.config.ts` that starts the app with `server` and tests it at `url`, or, left empty, where the package's framework serves it, such as port 5173 for Vite or 3000 for Next.js, and a first test in `e2e`, and adds an `e2e` script. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
+It writes a `playwright.config.ts` that starts the app with `server`, or, left empty, the package's `dev` script with the repository's package manager, such as `pnpm run dev`, and tests it at `url`, or, left empty, where the package's framework serves it, such as port 5173 for Vite or 3000 for Next.js, and a first test in `e2e`, and adds an `e2e` script. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
 
 ## Settings
 

@@ -68,7 +68,10 @@ it('writes a Dockerfile that prunes the repository and builds with its package m
         'pnpm-workspace.yaml': 'packages:\n  - apps/*\n',
         'pnpm-lock.yaml': "lockfileVersion: '9.0'\n",
         'axle.toml': `[plugins.docker]\nsource = "${plugin}"\n`,
-        'apps/web/package.json': JSON.stringify({ name: 'web' }),
+        'apps/web/package.json': JSON.stringify({
+            name: 'web',
+            scripts: { start: 'node server.js' },
+        }),
     })
     const generate = (serve: string) => {
         rmSync(join(root, 'apps/web/Dockerfile'), { force: true })
@@ -105,7 +108,7 @@ RUN pnpm exec axle run build --filter web
 
 `
     expect(generate('node')).toBe(
-        `${built}FROM build\nWORKDIR /repo/apps/web\nENV NODE_ENV=production\nEXPOSE 3000\nCMD ["pnpm", "start"]\n`,
+        `${built}FROM build\nWORKDIR /repo/apps/web\nENV NODE_ENV=production PORT=3000\nEXPOSE 3000\nCMD ["pnpm", "start"]\n`,
     )
     expect(readFileSync(join(root, 'apps/web/Dockerfile.dockerignore'), 'utf8')).toBe(
         '**/node_modules\n.axle\n.git\nout\n',

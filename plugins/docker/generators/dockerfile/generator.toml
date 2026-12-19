@@ -8,6 +8,7 @@ choices = "packages"
 [variables.serve]
 prompt = "What the image runs"
 choices = ["node", "static"]
+help = "A package without a start script, such as a Vite app, serves its built files with nginx."
 titles = { node = "Its start script, on Node.js", static = "Its built files, with nginx" }
 default = "node"
 

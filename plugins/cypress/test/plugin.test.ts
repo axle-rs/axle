@@ -20,7 +20,9 @@ const tasks = async (files: Record<string, string>, chosen = {}) => {
 }
 
 describe('the Cypress plugin', () => {
-    it('adds e2e and component for the sections the config has', async () => {
+    const open = { interactive: true, cache: false }
+
+    it('adds e2e, e2e:open and component for the sections the config has', async () => {
         const root = folder({
             'pnpm-lock.yaml': '',
             'apps/web/cypress.config.ts': 'export default defineConfig({ e2e: {}, component: {} })',
@@ -30,6 +32,7 @@ describe('the Cypress plugin', () => {
         expect(axle.initialized.watch).toContain('**/cypress.config.*')
         expect(await axle.tasks([web, docs])).toEqual([
             { project: 'web', name: 'e2e', command: 'pnpm exec cypress run', settings },
+            { project: 'web', name: 'e2e:open', command: 'pnpm exec cypress open', settings: open },
             {
                 project: 'web',
                 name: 'component',
@@ -37,6 +40,12 @@ describe('the Cypress plugin', () => {
                 settings,
             },
             { project: 'docs', name: 'e2e', command: 'pnpm exec cypress run', settings },
+            {
+                project: 'docs',
+                name: 'e2e:open',
+                command: 'pnpm exec cypress open',
+                settings: open,
+            },
         ])
         await axle.stop()
     })

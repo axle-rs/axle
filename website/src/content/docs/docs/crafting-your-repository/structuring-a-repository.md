@@ -3,7 +3,7 @@ title: Structuring a repository
 description: How to lay out a monorepo so Axle finds the root, the package manager and every package.
 ---
 
-Axle uses the same files as your package manager, so a monorepo that works with pnpm, npm, Yarn, Bun, nub or aube already works with Axle.
+Axle uses the same files as your package manager, so a monorepo that works with pnpm, npm, Yarn or Bun already works with Axle.
 
 ## A common layout
 

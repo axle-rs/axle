@@ -15,7 +15,7 @@
     <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License"></a>
 </p>
 
-Axle reads the workspace you already have, whether you use pnpm, npm, Yarn, Bun, nub or aube, and runs its scripts in dependency order, in parallel. With `--affected`, it runs them only in the packages a change touches, and a task whose inputs haven't changed comes back from the cache instead of running again. There is nothing to configure.
+Axle reads the workspace you already have, whether you use pnpm, npm, Yarn or Bun, and runs its scripts in dependency order, in parallel. With `--affected`, it runs them only in the packages a change touches, and a task whose inputs haven't changed comes back from the cache instead of running again. There is nothing to configure.
 
 ## Install
 
@@ -31,7 +31,7 @@ Or start a new monorepo with it set up:
 pnpm create axle
 ```
 
-npm, Yarn, Bun, nub and aube work the same way; the [installation page](https://axlers.dev/docs/getting-started/installation/) shows each, and how to download a binary instead. Then run every package's `build` in dependency order, with the cache:
+npm, Yarn and Bun work the same way; the [installation page](https://axlers.dev/docs/getting-started/installation/) shows each, and how to download a binary instead. Then run every package's `build` in dependency order, with the cache:
 
 ```sh
 pnpm axle run build

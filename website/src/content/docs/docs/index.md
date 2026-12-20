@@ -13,14 +13,14 @@ Axle is built around a few promises:
 - It is one small binary that reads the files you already have.
 - A cached result will never differ from running the task.
 - Errors tell you how to fix them, and each has [its own page](/docs/messages/).
-- pnpm, npm, Yarn, Bun, nub and aube all work the same, on Windows, macOS and Linux.
+- pnpm, npm, Yarn and Bun all work the same, on Windows, macOS and Linux.
 - Plugins can be written in any language.
 - The remote cache server is free to host yourself.
 - Axle collects no data.
 
 ## What works today
 
-Axle discovers JavaScript and TypeScript repositories managed with pnpm, npm, Yarn, Bun, nub or aube, and [`axle.toml`](/docs/reference/configuration/) adds projects in any other language. With it you can:
+Axle discovers JavaScript and TypeScript repositories managed with pnpm, npm, Yarn or Bun, and [`axle.toml`](/docs/reference/configuration/) adds projects in any other language. With it you can:
 
 - list packages and tasks with [`axle list`](/docs/reference/list/), and run them in order and in parallel with [`axle run`](/docs/reference/run/), in an [interactive view](/docs/reference/run/#terminal-ui), or only in the packages a change [affects](/docs/reference/affected/);
 - skip every task whose inputs haven't changed with the [local cache](/docs/reference/cache/), and share results with your team and CI through a [remote cache](/docs/reference/remote-cache/) you host yourself;

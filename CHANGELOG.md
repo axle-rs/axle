@@ -41,13 +41,16 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **Installing after `axle generate`:** with pnpm, the build scripts of Cypress and Detox are allowed and run, since `cypress:setup`'s tests can't start without the Cypress app its script downloads; the others are still left off. The JSON report lists them under `built`.
 - **Stylelint plugin and `stylelint:setup`:** `lint:css` runs with `--allow-empty-input`, so it passes in a package with no CSS yet instead of failing with `NoFilesFoundError`. The script without it is still taken over.
 - **`docker:dockerfile`:** a package without a `start` script, such as a Vite app, gets an image that serves its built files with nginx instead of one that fails to start, and a Node.js image sets `PORT` to the 3000 it exposes.
+- **`angular:app` and `nestjs:app`:** a new app gets the first port from 4200, or 3000 for Nest, that no other such app in the repository uses, so `axle run dev` doesn't stop with "Port 4200 is already in use".
 - **Storybook plugin:** the script `storybook dev -p 6006`, which `storybook init` and `storybook:setup` write, is taken over, so `storybook` runs as a persistent task with its ready check instead of an ordinary cached one.
 - **`axle generate move`:** the `path` dependencies in `Cargo.toml` and the local paths in `go.mod` and `go.work` follow the package, so Rust and Go projects that depend on it still build.
 - **Cache:** a `node_modules` folder inside a task's declared outputs, such as the server dependencies Nuxt bundles into `.output/server` or the assets Expo exports, is stored and restored with the rest, so a cached build runs like a fresh one. Files Git doesn't track that match a task's own `outputs` are no longer among its inputs, so an output folder missing from `.gitignore` doesn't keep the task from being cached.
 - **Nuxt plugin:** `dev` is ready when Nuxt prints "Ready in", once it answers requests, instead of at its "Local:" address, which comes several seconds earlier.
 - **TypeScript plugin:** in a package whose `tsconfig.json` lists `references`, such as a Vite app, `typecheck` runs `tsc -b --noEmit`, which checks the referenced projects. `tsc --noEmit` checked nothing there, so type errors passed.
 - **`typescript:library`:** with tsdown, the library builds `dist/index.js`, the file its `exports` name, instead of `dist/index.mjs`, so an app that runs the built library finds it.
+- **`nestjs:resource`:** the new module is added to the `imports` of the app's `app.module.ts`, so its routes answer instead of returning 404.
 - **`nuxt:page`:** in an app whose `app.vue` still shows `<NuxtWelcome />`, the welcome screen is replaced with `<NuxtPage />`, so the new page is shown instead of the welcome screen.
+- **`angular:library`:** the library's `package.json` points `module` and `typings` at what ng-packagr builds, so an app that depends on it can import it instead of failing with "Could not resolve".
 
 ## 1.0.0
 

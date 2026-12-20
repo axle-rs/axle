@@ -4,6 +4,7 @@ import { ANGULAR, COMPILER, json, versions } from '../versions.ts'
 
 export default function generate({ variables }: GeneratorInput<{ name: string }>) {
     const name = variables.name.split('/').at(-1) ?? variables.name
+    const built = variables.name.replace(/^@/u, '').replace('/', '-')
     const peers = versions(['@angular/common', '@angular/core'])
     return {
         'ng-package.json': json({
@@ -42,6 +43,9 @@ export class Card {
         'package.json': json({
             name: variables.name,
             version: '0.0.0',
+            type: 'module',
+            module: `./dist/fesm2022/${built}.mjs`,
+            typings: `./dist/types/${built}.d.ts`,
             scripts: { build: 'ng-packagr -p ng-package.json -c tsconfig.json' },
             peerDependencies: peers,
             dependencies: versions(['tslib']),
@@ -55,6 +59,6 @@ export class Card {
             ]),
         }),
         '.gitignore': `node_modules/\ndist/\n`,
-        'README.md': `# ${name}\n\nAn Angular library, built with \`ng-packagr\` into \`dist\`.\n`,
+        'README.md': `# ${name}\n\nAn Angular library, built with \`ng-packagr\` into \`dist\`, which the repository's apps import.\n`,
     }
 }

@@ -49,13 +49,15 @@ Each runs in the [Generate form](/docs/getting-started/editor-integration/) or w
 axle generate angular:app web --set styling=scss
 ```
 
-`styling` is `css`, the default, or `scss` for Sass. The app builds with `@angular/build`, and uses TypeScript 6.0, which Angular 22 needs.
+`styling` is `css`, the default, or `scss` for Sass. The app builds with `@angular/build`, and uses TypeScript 6.0, which Angular 22 needs. Its `ng serve` port is the first from 4200 that no other Angular app in the repository uses, so `axle run dev` can start them all.
 
 `angular:library` makes a library in `packages`, built with `ng-packagr` into `dist`:
 
 ```sh
 axle generate angular:library @acme/ui
 ```
+
+Its `package.json` points `module` and `typings` at what `ng-packagr` builds, such as `dist/fesm2022/acme-ui.mjs`, so an app that depends on it imports it once it's built; `build` waits for its dependencies' `build`.
 
 `angular:component` writes a standalone component in its own folder, with its template, styles and test:
 

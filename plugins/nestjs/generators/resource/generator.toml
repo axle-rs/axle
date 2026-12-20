@@ -1,8 +1,5 @@
 description = "A NestJS resource: its module, a controller with the CRUD routes, and a service"
-destination = "{{ folder(app) }}/{{ directory }}/{{ name }}"
-next = [
-    "Add {{ pascal(name) }}Module to the imports of {{ directory }}/app.module.ts, from ./{{ name }}/{{ name }}.module.js.",
-]
+destination = "{{ folder(app) }}"
 
 [variables.name]
 prompt = "The resource's name"

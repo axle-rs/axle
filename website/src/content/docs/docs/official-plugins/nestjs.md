@@ -47,13 +47,15 @@ Each runs in the [Generate form](/docs/getting-started/editor-integration/) or w
 axle generate nestjs:app api
 ```
 
+It listens on `PORT`, or else on the first port from 3000 that no other Nest app in the repository listens on, so `axle run dev` can start them all.
+
 `nestjs:resource` writes a resource in its own folder: its module, a controller with the create, read, update and delete routes, a service that keeps the items in memory, and the service's test:
 
 ```sh
 axle generate nestjs:resource blog-posts --set app=api
 ```
 
-Its name is in kebab-case and plural, and makes the `BlogPostsModule`, `BlogPostsController` and `BlogPostsService` classes. Add the module to the app's `imports` to serve its routes.
+Its name is in kebab-case and plural, and makes the `BlogPostsModule`, `BlogPostsController` and `BlogPostsService` classes. It adds the module to the `imports` of the app's `app.module.ts`, so its routes are served right away.
 
 ## Settings
 

@@ -1,10 +1,25 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
 import { ANGULAR, COMPILER, json, versions } from '../versions.ts'
 
 export default function generate({
     variables,
+    projects,
+    root,
 }: GeneratorInput<{ name: string; styling: 'css' | 'scss'; test: 'true' | 'false' }>) {
+    const used = new Set(
+        projects.flatMap((project) => {
+            const config = join(root, project.path, 'angular.json')
+            if (!existsSync(config)) return []
+            const port = /"port"\s*:\s*(\d+)/u.exec(readFileSync(config, 'utf8'))?.[1]
+            return [port ? Number(port) : 4200]
+        }),
+    )
+    let port = 4200
+    while (used.has(port)) port += 1
     const name = variables.name.split('/').at(-1) ?? variables.name
     const style = variables.styling
     const tested = variables.test === 'true'
@@ -26,6 +41,7 @@ export default function generate({
         build,
         serve: {
             builder: '@angular/build:dev-server',
+            options: { port },
             configurations: {
                 production: { buildTarget: `${name}:build:production` },
                 development: { buildTarget: `${name}:build:development` },

@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 const VERSIONS = {
     '@nestjs/cli': '12.0.15',
@@ -23,13 +26,13 @@ const versions = (names: string[]) =>
 
 const json = (value: unknown) => ({ json: value })
 
-const MAIN = `import { NestFactory } from '@nestjs/core'
+const main = (port: number) => `import { NestFactory } from '@nestjs/core'
 
 import { AppModule } from './app.module'
 
 async function start() {
     const app = await NestFactory.create(AppModule)
-    await app.listen(process.env.PORT ?? 3000)
+    await app.listen(process.env.PORT ?? ${port})
 }
 
 void start()
@@ -90,7 +93,19 @@ describe('AppController', () => {
 
 export default function generate({
     variables,
+    projects,
+    root,
 }: GeneratorInput<{ name: string; test: 'true' | 'false' }>) {
+    const used = new Set(
+        projects.flatMap((project) => {
+            const entry = join(root, project.path, 'src/main.ts')
+            if (!project.dependencies.includes('@nestjs/core') || !existsSync(entry)) return []
+            const port = /listen\([^)]*?(\d+)\s*\)/u.exec(readFileSync(entry, 'utf8'))?.[1]
+            return port ? [Number(port)] : []
+        }),
+    )
+    let port = 3000
+    while (used.has(port)) port += 1
     const name = variables.name.split('/').at(-1) ?? variables.name
     const tested = variables.test === 'true'
     const tools = [
@@ -107,7 +122,7 @@ export default function generate({
         typecheck: 'tsc --noEmit',
     }
     const files: GeneratedFiles = {
-        'src/main.ts': MAIN,
+        'src/main.ts': main(port),
         'src/app.module.ts': MODULE,
         'src/app.controller.ts': CONTROLLER,
         'src/app.service.ts': service(name),

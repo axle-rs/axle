@@ -1,4 +1,8 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
+
 const pascal = (name: string) =>
     name
         .split('-')
@@ -14,13 +18,36 @@ const update = (type: string) => {
     ): ${type}Item | undefined {`
 }
 
+const registered = (source: string, type: string, name: string) => {
+    const semicolon = /^import .*;\s*$/m.test(source) ? ';' : ''
+    const line = `import { ${type}Module } from './${name}/${name}.module.js'${semicolon}`
+    const imports = [...source.matchAll(/^import [^;]*?from '[^']+';?[ \t]*$/gms)]
+    const last = imports.at(-1)
+    const at = last ? last.index + last[0].length : 0
+    const withImport = last
+        ? `${source.slice(0, at)}\n${line}${source.slice(at)}`
+        : `${line}\n${source}`
+    if (/imports:\s*\[\s*\]/.test(withImport)) {
+        return withImport.replace(/imports:\s*\[\s*\]/, `imports: [${type}Module]`)
+    }
+    if (/imports:\s*\[/.test(withImport)) {
+        return withImport.replace(/imports:\s*\[/, `imports: [${type}Module, `)
+    }
+    return withImport.replace(
+        /@Module\(\{(\r?\n)(\s*)/,
+        (_, newline: string, indent: string) =>
+            `@Module({${newline}${indent}imports: [${type}Module],${newline}${indent}`,
+    )
+}
+
 export default function generate({
     variables,
     projects,
+    root,
 }: GeneratorInput<{ name: string; app: string; test: 'true' | 'false'; directory: string }>) {
-    const { name } = variables
+    const { name, directory } = variables
     const type = pascal(name)
-    const files: GeneratedFiles = {
+    const inside: GeneratedFiles = {
         [`${name}.module.ts`]: `import { Module } from '@nestjs/common'
 
 import { ${type}Controller } from './${name}.controller.js'
@@ -106,11 +133,18 @@ export class ${type}Service {
 }
 `,
     }
+    const files: GeneratedFiles = {}
+    const app = projects.find((project) => project.name === variables.app)
+    const module = app && join(root, app.path, directory, 'app.module.ts')
+    if (module && existsSync(module)) {
+        const source = readFileSync(module, 'utf8')
+        if (!source.includes(`${type}Module`)) {
+            files[`${directory}/app.module.ts`] = { update: registered(source, type, name) }
+        }
+    }
     if (variables.test === 'true') {
-        const vitest = projects
-            .find((project) => project.name === variables.app)
-            ?.dependencies.includes('vitest')
-        files[`${name}.service.${vitest ? 'spec' : 'test'}.ts`] =
+        const vitest = app?.dependencies.includes('vitest')
+        inside[`${name}.service.${vitest ? 'spec' : 'test'}.ts`] =
             `import { ${type}Service } from './${name}.service.js'
 
 describe('${type}Service', () => {
@@ -121,6 +155,9 @@ describe('${type}Service', () => {
     })
 })
 `
+    }
+    for (const [file, contents] of Object.entries(inside)) {
+        files[`${directory}/${name}/${file}`] = contents
     }
     return files
 }

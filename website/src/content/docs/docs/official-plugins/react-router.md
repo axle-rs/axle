@@ -23,12 +23,12 @@ hash = "sha256-…"
 
 A package or project with a `react-router.config` file, `.ts` or another config extension, in its folder gets:
 
-| Task        | Command                                      | Settings                                                       |
-| ----------- | -------------------------------------------- | -------------------------------------------------------------- |
-| `build`     | `react-router build`                         | `outputs` `build`                                              |
-| `dev`       | `react-router dev`                           | `persistent`, ready when the server prints its `Local` address |
-| `start`     | `react-router-serve ./build/server/index.js` | `persistent`, after the `build`                                |
-| `typecheck` | `react-router typegen && tsc`                | `outputs` the types it generates in `.react-router`            |
+| Task        | Command                                      | Settings                                                                     |
+| ----------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| `build`     | `react-router build`                         | `outputs` `build`                                                            |
+| `dev`       | `react-router dev`                           | `persistent`, ready when the server prints its `Local` address               |
+| `start`     | `react-router-serve ./build/server/index.js` | `persistent`, after the `build`, ready when it prints `[react-router-serve]` |
+| `typecheck` | `react-router typegen && tsc`                | `outputs` the types it generates in `.react-router`                          |
 
 Each command runs through the repository's package manager, such as `pnpm exec react-router build`, so it uses the version the package installs.
 
@@ -46,7 +46,7 @@ A package's own script wins. When its `package.json` has a script with a task's 
 axle generate react-router:route blog.\$slug --set app=web --set data=loader
 ```
 
-That writes `app/routes/blog.$slug.tsx` in the `web` app, with `meta`, a component and, when `data` lists them, a `loader` and an `action`, each typed from `./+types/blog.$slug`. An app that uses `flatRoutes`, as `react:app` makes them, finds it by its name; otherwise list it in `app/routes.ts`. `directory` is the routes' folder, `app/routes` unless you give another.
+That writes `app/routes/blog.$slug.tsx` in the `web` app, with `meta`, a component and, when `data` lists them, a `loader` and an `action`, each typed from `./+types/blog.$slug`. An app that uses `flatRoutes`, as `react:app` makes them, finds it by its name; otherwise the generator adds it to `app/routes.ts`, such as `route('blog/:slug', 'routes/blog.$slug.tsx')`, so it's served and React Router makes its types. `directory` is the routes' folder, `app/routes` unless you give another.
 
 ## Settings
 

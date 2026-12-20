@@ -1,5 +1,5 @@
 description = "A screen in an Expo Router app"
-destination = "{{ folder(app) }}/{{ directory }}"
+destination = "{{ folder(app) }}"
 
 [variables.app]
 prompt = "Which app"
@@ -14,7 +14,7 @@ pattern = '[a-z0-9_.()\[\]-]+(/[a-z0-9_.()\[\]-]+)*'
 
 [variables.directory]
 prompt = "The app folder"
-help = "Where Expo Router's routes are, in the app's folder."
+help = "Where Expo Router's routes are, in the app's folder. With app, an app that keeps them in src/app gets the screen there."
 choices = ["app", "src/app"]
 default = "app"
 advanced = true

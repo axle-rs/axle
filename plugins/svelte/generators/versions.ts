@@ -21,3 +21,13 @@ export const versions = (names: string[]): Record<string, string> =>
     )
 
 export const json = (value: unknown) => ({ json: value })
+
+export const vitestConfig = (plugin: string, from: string) => `import { ${plugin} } from '${from}'
+import { configDefaults, defineConfig } from 'vitest/config'
+
+export default defineConfig({
+    plugins: [${plugin}()],
+    resolve: { conditions: ['browser'] },
+    test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
+})
+`

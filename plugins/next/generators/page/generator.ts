@@ -25,18 +25,30 @@ function page(route: string, client: boolean) {
     }
     const typed = `PageProps<'${path(route)}'>`
     const listed = names.join(', ')
+    const shell = `export default function Page({ params }: ${typed}) {
+    return (
+        <Suspense fallback={<h1>${path(route)}</h1>}>
+            <Heading params={params} />
+        </Suspense>
+    )
+}
+`
     if (client) {
         return `'use client'
 
-import { use } from 'react'
+import { Suspense, use } from 'react'
 
-export default function Page({ params }: ${typed}) {
+${shell}
+function Heading({ params }: { params: ${typed}['params'] }) {
     const { ${listed} } = use(params)
     return <h1>${heading}</h1>
 }
 `
     }
-    return `export default async function Page({ params }: ${typed}) {
+    return `import { Suspense } from 'react'
+
+${shell}
+async function Heading({ params }: { params: ${typed}['params'] }) {
     const { ${listed} } = await params
     return <h1>${heading}</h1>
 }

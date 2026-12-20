@@ -1,5 +1,5 @@
 description = "A React Native component, with its test if you like"
-destination = "{{ folder(package) }}/{{ directory }}"
+destination = "{{ folder(package) }}"
 
 [variables.name]
 prompt = "The component's name"
@@ -13,12 +13,12 @@ uses = ["react-native"]
 
 [variables.test]
 prompt = "Write a test"
-help = "With Jest and React Native Testing Library, which the package installs."
+help = "With Jest and React Native Testing Library, which are set up in the package when it doesn't have them."
 kind = "yes-no"
 default = true
 
 [variables.directory]
 prompt = "The components' folder"
-help = "Where components are, in the package's folder."
+help = "Where components are, in the package's folder. With components, a package that keeps them in src/components gets the component there."
 default = "components"
 advanced = true

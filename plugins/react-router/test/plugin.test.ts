@@ -26,7 +26,11 @@ describe('the React Router plugin', () => {
             ['start', 'pnpm exec react-router-serve ./build/server/index.js'],
             ['typecheck', 'pnpm exec react-router typegen && pnpm exec tsc'],
         ])
-        expect(found[2]?.settings).toEqual({ persistent: true, dependsOn: ['build'] })
+        expect(found[2]?.settings).toEqual({
+            persistent: true,
+            ready: { log: '[react-router-serve]' },
+            dependsOn: ['build'],
+        })
     })
 
     it('keeps an app server of its own', async () => {

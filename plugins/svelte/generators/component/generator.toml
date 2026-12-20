@@ -1,5 +1,5 @@
 description = "A Svelte component, with its test if you like"
-destination = "{{ folder(package) }}/{{ directory }}"
+destination = "{{ folder(package) }}"
 
 [variables.name]
 prompt = "The component's name"
@@ -13,7 +13,7 @@ uses = ["svelte"]
 
 [variables.test]
 prompt = "Write a test"
-help = "With Vitest and Testing Library, which the package installs."
+help = "With Vitest and Testing Library, which are set up in the package when it doesn't have them."
 kind = "yes-no"
 default = true
 

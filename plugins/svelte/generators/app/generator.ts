@@ -1,6 +1,6 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-import { json, versions } from '../versions.ts'
+import { json, versions, vitestConfig } from '../versions.ts'
 
 const GREETING = `<script lang="ts">
     let { name }: { name: string } = $props()
@@ -33,16 +33,6 @@ const viteConfig = (kit: boolean, tailwind: boolean) => `${
 
 export default defineConfig({
     plugins: [${tailwind ? 'tailwind(), ' : ''}${kit ? 'sveltekit({ adapter: adapter() })' : 'svelte()'}],
-})
-`
-
-const vitestConfig = (plugin: string, from: string) => `import { ${plugin} } from '${from}'
-import { configDefaults, defineConfig } from 'vitest/config'
-
-export default defineConfig({
-    plugins: [${plugin}()],
-    resolve: { conditions: ['browser'] },
-    test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
 })
 `
 

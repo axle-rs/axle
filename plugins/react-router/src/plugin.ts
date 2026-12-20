@@ -25,7 +25,11 @@ export default definePlugin({
             ...toolTask(root, project, {
                 name: start,
                 command: 'react-router-serve ./build/server/index.js',
-                settings: build ? { persistent: true, dependsOn: [build] } : { persistent: true },
+                settings: {
+                    persistent: true,
+                    ready: { log: '[react-router-serve]' },
+                    ...(build ? { dependsOn: [build] } : {}),
+                },
             }),
             ...toolTask(root, project, {
                 name: typecheck,

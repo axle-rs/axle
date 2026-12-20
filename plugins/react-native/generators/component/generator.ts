@@ -1,10 +1,16 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
+
+import { inside, JEST } from '../folders.ts'
+
 export default function generate({
     variables,
+    projects,
+    root,
 }: GeneratorInput<{ name: string; package: string; test: 'true' | 'false'; directory: string }>) {
     const { name } = variables
+    const folder = inside(root, projects, variables.package, variables.directory, 'components')
     const files: GeneratedFiles = {
-        [`${name}.tsx`]: `import { StyleSheet, Text, View } from 'react-native'
+        [`${folder}/${name}.tsx`]: `import { StyleSheet, Text, View } from 'react-native'
 
 export interface ${name}Props {
     title: string
@@ -25,7 +31,8 @@ const styles = StyleSheet.create({
 `,
     }
     if (variables.test === 'true') {
-        files[`${name}.test.tsx`] = `import { render, screen } from '@testing-library/react-native'
+        files[`${folder}/${name}.test.tsx`] = `import { expect, it } from '@jest/globals'
+import { render, screen } from '@testing-library/react-native'
 
 import { ${name} } from './${name}'
 
@@ -34,6 +41,26 @@ it('shows its title', async () => {
     expect(screen.getByText('Hello')).toBeTruthy()
 })
 `
+        const used = new Set(
+            projects.find((project) => project.name === variables.package)?.dependencies ?? [],
+        )
+        const missing = Object.entries(JEST).filter(([tool]) => !used.has(tool))
+        if (missing.length > 0) {
+            files['package.json'] = {
+                json: {
+                    ...(used.has('jest')
+                        ? {}
+                        : {
+                              scripts: { test: 'jest' },
+                              jest: {
+                                  preset: 'jest-expo',
+                                  testPathIgnorePatterns: ['/node_modules/', '/e2e/'],
+                              },
+                          }),
+                    devDependencies: Object.fromEntries(missing),
+                },
+            }
+        }
     }
     return files
 }

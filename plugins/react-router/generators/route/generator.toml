@@ -1,8 +1,5 @@
 description = "A route module in a React Router app"
-destination = "{{ folder(app) }}/{{ directory }}"
-next = [
-    "Unless the app uses flatRoutes, add route() for routes/{{ name }}.tsx to app/routes.ts, so React Router makes its types.",
-]
+destination = "{{ folder(app) }}"
 
 [variables.app]
 prompt = "Which app"
@@ -12,7 +9,7 @@ uses = ["@react-router/dev", "react-router"]
 
 [variables.name]
 prompt = "The route's file"
-help = "Without .tsx, such as about or blog.$slug. In an app that uses flatRoutes, as react:app makes them, the file is the route; otherwise list it in app/routes.ts."
+help = "Without .tsx, such as about or blog.$slug. In an app that uses flatRoutes, as react:app makes them, the file is the route; otherwise it's added to app/routes.ts."
 pattern = '[A-Za-z0-9_.$()\[\]-]+(/[A-Za-z0-9_.$()\[\]-]+)*'
 
 [variables.data]

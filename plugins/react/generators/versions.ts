@@ -77,6 +77,13 @@ export const expo = (names: string[]): Record<string, string> =>
 
 export const json = (value: unknown) => ({ json: value })
 
+const VITEST_CONFIG = `import { configDefaults, defineConfig } from 'vitest/config'
+
+export default defineConfig({
+    test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
+})
+`
+
 const TESTING = ['vitest', '@testing-library/react', '@testing-library/dom', 'jsdom']
 
 export const testing = (projects: { name: string; dependencies: string[] }[], name: string) => {
@@ -91,6 +98,7 @@ export const testing = (projects: { name: string; dependencies: string[] }[], na
                 scripts: { test: 'vitest run' },
                 devDependencies: versions(missing),
             }),
+            ...(used.has('vitest') ? {} : { 'vitest.config.ts': { missing: VITEST_CONFIG } }),
         },
     }
 }

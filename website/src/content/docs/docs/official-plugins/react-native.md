@@ -47,13 +47,15 @@ Each runs in the [Generate form](/docs/getting-started/editor-integration/) or w
 axle generate react-native:screen --set app=mobile --set "route=posts/[id]"
 ```
 
-`directory` is `app`, the default, or `src/app`.
+`directory` is `app`, the default, or `src/app`. With `app`, an app that keeps its routes in `src/app`, as create-expo-app makes it, gets the screen there.
 
 `react-native:component` writes a component styled with `StyleSheet`, with a test with React Native Testing Library unless `test` is `false`:
 
 ```sh
 axle generate react-native:component Avatar --set package=mobile
 ```
+
+It goes in `components`, or in `src/components` when the package keeps its code in `src`. When the package doesn't test with Jest yet, the generator adds Jest with the `jest-expo` preset, which leaves `e2e` out, React Native Testing Library and a `test` script. The test imports `it` and `expect` from `@jest/globals`.
 
 ## Settings
 

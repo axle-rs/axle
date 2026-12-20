@@ -71,7 +71,7 @@ axle generate next:page --set app=web --set "route=blog/[slug]" --set files=load
 | `client`    | `true` for a Client Component; `false`, the default, keeps it on the server    |
 | `directory` | `app`, the default, or `src/app` when the app keeps its routes there           |
 
-A route with dynamic segments gets a page that reads them from `params`, typed with `PageProps`, which Next.js 15.5 and later generate.
+A route with dynamic segments gets a page that reads them from `params`, typed with `PageProps`, which Next.js 15.5 and later generate. It reads them inside `<Suspense>`, so the page also builds with `cacheComponents` on.
 
 `next:layout` writes a `layout.tsx` that wraps the pages under its route:
 

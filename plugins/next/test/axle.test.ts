@@ -95,7 +95,7 @@ it('writes a page with the files beside it through next:page', () => {
     expect(generated.stderr).toBe('')
     const page = join(root, 'apps/web/app/(shop)/blog/[slug]')
     expect(readFileSync(join(page, 'page.tsx'), 'utf8')).toBe(
-        "export default async function Page({ params }: PageProps<'/blog/[slug]'>) {\n    const { slug } = await params\n    return <h1>/blog/[slug]: {slug}</h1>\n}\n",
+        "import { Suspense } from 'react'\n\nexport default function Page({ params }: PageProps<'/blog/[slug]'>) {\n    return (\n        <Suspense fallback={<h1>/blog/[slug]</h1>}>\n            <Heading params={params} />\n        </Suspense>\n    )\n}\n\nasync function Heading({ params }: { params: PageProps<'/blog/[slug]'>['params'] }) {\n    const { slug } = await params\n    return <h1>/blog/[slug]: {slug}</h1>\n}\n",
     )
     expect(readFileSync(join(page, 'loading.tsx'), 'utf8')).toContain('Loading')
     expect(readFileSync(join(page, 'error.tsx'), 'utf8')).toMatch(/^'use client'/u)

@@ -4,6 +4,7 @@ export default function generate({
 }: GeneratorInput<{ name: string; test: 'true' | 'false' }>) {
     const { name } = variables
     const files: GeneratedFiles = {
+        'README.md': `# ${name}\n\nBuild it with \`dotnet build src/${name}\`.\n`,
         [`src/${name}/${name}.csproj`]: `<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>

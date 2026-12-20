@@ -6,6 +6,7 @@ export default function generate({
     const http = variables.http === 'true'
     return {
         '.gitignore': `/${name}\n/${name}.exe\n`,
+        'README.md': `# ${name}\n\nRun it with \`go run .\`, and test it with \`go test ./...\`.\n`,
         'go.mod': `module ${name}\n\ngo 1.27\n`,
         'main.go': http
             ? `package main

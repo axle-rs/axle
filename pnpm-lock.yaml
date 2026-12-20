@@ -418,6 +418,9 @@ importers:
       '@axle-rs/plugin':
         specifier: workspace:*
         version: link:../../npm/plugin
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

@@ -1,4 +1,4 @@
-description = "A Rust library crate, which the Cargo workspace lists"
+description = "A Rust library crate, with a test"
 destination = "packages/{{ name }}"
 
 [variables.name]

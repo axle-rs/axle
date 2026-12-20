@@ -63,5 +63,6 @@ export const pom = (name: string, group: string, app: boolean) => ({
     </build>
 </project>
 `,
+    'README.md': `# ${name}\n\nBuild it with \`mvn package\`, which runs its tests too.\n`,
     '.gitignore': 'target/\n',
 })

@@ -13,6 +13,8 @@ This file lists what changed in each version of Axle, newest first, in the secti
 ### Fixes
 
 - **tsdown plugin:** a library's `dev` script of `tsdown --watch` or `tsup --watch` becomes the plugin's `dev` task, which is ready once the first build finishes, so `axle run dev` and the tasks that wait for it know when the library is built.
+- **Cargo generators:** `cargo:app` and `cargo:library` write the crate's `Cargo.lock` outside a Cargo workspace, so its first build doesn't leave a new file for Git.
+- **READMEs:** `axle generate package`, the `cargo`, `go`, `dotnet` and `maven` generators and the config packages of `axle create` and the templates write a `README.md`, as the Python and Gradle generators already did, so the conformance `readme` rule passes in a repository made with them.
 - **CI workflows:** `axle generate ci` sets up Rust, Go, .NET, uv and a JDK with Maven or Gradle when the repository uses the `cargo`, `go`, `dotnet`, `python`, `maven` or `gradle` plugin, so their tasks also run on GitLab and Bitbucket, whose `node:lts` image has none of them.
 - **Cypress plugin:** `e2e:open`, which runs `cypress open`, is an interactive task that gets the terminal and is never cached, named by the new `open` setting.
 - **Plugins added after `axle generate`:** a tool a package only has for a bundler adapter, such as `esbuild` beside `rollup-plugin-esbuild` or `esbuild-loader`, doesn't bring in that tool's plugin, which would give the package no tasks.

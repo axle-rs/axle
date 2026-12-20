@@ -74,4 +74,4 @@ axle generate cargo:app server
 axle generate cargo:library parser
 ```
 
-Both use the 2024 edition. Add them to the `members` of the repository's Cargo workspace to build them together.
+Both use the 2024 edition. Outside a Cargo workspace, each gets its own `Cargo.lock`, so its builds are reproducible and leave nothing new for Git. To build them together, add them to the `members` of the repository's Cargo workspace; generated inside one, a crate gets no `Cargo.lock` of its own, since the workspace's covers it.

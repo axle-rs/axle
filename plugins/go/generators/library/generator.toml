@@ -3,5 +3,5 @@ destination = "packages/{{ name }}"
 
 [variables.name]
 prompt = "The package's name"
-help = "Its folder in packages, its module path and its package name, such as mathx."
+help = "Its folder in packages, its module path and its package name, such as mathx: lowercase letters and digits, since a Go package name has no - or _."
 pattern = "[a-z][a-z0-9]*"

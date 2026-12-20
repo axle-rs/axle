@@ -5,6 +5,7 @@ export default function generate({
     const { name } = variables
     const web = variables.kind === 'webapi'
     return {
+        'README.md': `# ${name}\n\nRun it with \`dotnet run\`.\n`,
         [`${name}.csproj`]: `<Project Sdk="${web ? 'Microsoft.NET.Sdk.Web' : 'Microsoft.NET.Sdk'}">
 
   <PropertyGroup>

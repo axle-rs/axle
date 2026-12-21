@@ -32,6 +32,28 @@ fn lists_the_generators_each_official_plugin_ships() {
 }
 
 #[test]
+fn describes_each_official_plugin_as_its_website_page_does() {
+    let pages = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../website/src/content/docs/docs/official-plugins");
+    for plugin in catalog::plugins()
+        .into_iter()
+        .filter(|plugin| plugin.official)
+    {
+        let page = fs::read_to_string(pages.join(format!("{}.md", plugin.name)))
+            .expect("every official plugin has a page");
+        let described = page
+            .lines()
+            .find_map(|line| line.strip_prefix("description: "))
+            .expect("the page has a description");
+        assert_eq!(
+            plugin.description, described,
+            "plugins/official.json describes {} unlike its website page",
+            plugin.name
+        );
+    }
+}
+
+#[test]
 fn detects_a_tool_only_when_a_package_uses_it_directly() {
     let dir = axle_test_utils::repo(&[
         (

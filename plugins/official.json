@@ -237,7 +237,7 @@
         },
         {
             "name": "tsdown",
-            "description": "Build every library with a tsdown or tsup config, with the bundle cached.",
+            "description": "Build every library with a tsdown or tsup config, with the bundle cached, and rebuild it as it changes.",
             "source": "npm:@axle-rs/plugin-tsdown",
             "repository": "https://github.com/axle-rs/axle/tree/main/plugins/tsdown",
             "detects": ["tsdown"]

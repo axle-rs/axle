@@ -1,6 +1,6 @@
 # @axle-rs/plugin-tsdown
 
-tsdown support for [Axle](https://axlers.dev), written in TypeScript with [`@axle-rs/plugin`](../../npm/plugin). It adds a `build` task to the libraries that use tsdown or tsup, each run through the repository's package manager. The [tsdown page](https://axlers.dev/docs/official-plugins/tsdown/) explains how to use it.
+tsdown support for [Axle](https://axlers.dev), written in TypeScript with [`@axle-rs/plugin`](../../npm/plugin). It adds `build` and `dev` tasks to the libraries that use tsdown or tsup, each run through the repository's package manager. The [tsdown page](https://axlers.dev/docs/official-plugins/tsdown/) explains how to use it.
 
 ```sh
 pnpm --filter @axle-rs/plugin-tsdown test

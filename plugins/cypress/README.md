@@ -1,6 +1,6 @@
 # @axle-rs/plugin-cypress
 
-Cypress support for [Axle](https://axlers.dev), written in TypeScript with [`@axle-rs/plugin`](../../npm/plugin). It adds `e2e` and `component` tasks to the packages that use Cypress, each run through the repository's package manager. It ships the `cypress:setup` and `cypress:test` generators, in [generators](generators). The [Cypress page](https://axlers.dev/docs/official-plugins/cypress/) explains how to use it.
+Cypress support for [Axle](https://axlers.dev), written in TypeScript with [`@axle-rs/plugin`](../../npm/plugin). It adds `e2e`, `e2e:open` and `component` tasks to the packages that use Cypress, each run through the repository's package manager. It ships the `cypress:setup` and `cypress:test` generators, in [generators](generators). The [Cypress page](https://axlers.dev/docs/official-plugins/cypress/) explains how to use it.
 
 ```sh
 pnpm --filter @axle-rs/plugin-cypress test

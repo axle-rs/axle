@@ -1,7 +1,7 @@
 {
     "name": "@axle-rs/plugin-cypress",
     "version": "1.0.0",
-    "description": "Axle plugin for Cypress: adds e2e and component tasks to packages with a Cypress config, and generators that set Cypress up and add tests",
+    "description": "Axle plugin for Cypress: adds e2e, e2e:open and component tasks to packages with a Cypress config, and generators that set Cypress up and add tests",
     "keywords": [
         "axle",
         "axle-plugin",

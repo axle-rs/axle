@@ -1,6 +1,6 @@
 # @axle-rs/plugin-typescript
 
-TypeScript support for [Axle](https://axlers.dev), written in TypeScript with [`@axle-rs/plugin`](../../npm/plugin). It adds a `typecheck` task to the packages that use TypeScript, each run through the repository's package manager. It ships the `typescript:app`, `typescript:library` and `typescript:setup` generators, in [generators](generators). The [TypeScript page](https://axlers.dev/docs/official-plugins/typescript/) explains how to use it.
+TypeScript support for [Axle](https://axlers.dev), written in TypeScript with [`@axle-rs/plugin`](../../npm/plugin). It adds a `typecheck` task to the packages that use TypeScript, and a `build` task where the build script runs `tsc`, each run through the repository's package manager. It ships the `typescript:app`, `typescript:library` and `typescript:setup` generators, in [generators](generators). The [TypeScript page](https://axlers.dev/docs/official-plugins/typescript/) explains how to use it.
 
 ```sh
 pnpm --filter @axle-rs/plugin-typescript test

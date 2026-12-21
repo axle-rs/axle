@@ -1,7 +1,7 @@
 {
     "name": "@axle-rs/plugin-tsdown",
     "version": "1.0.0",
-    "description": "Axle plugin for tsdown: adds a build task to packages with a tsdown or tsup config",
+    "description": "Axle plugin for tsdown: adds build and dev tasks to packages with a tsdown or tsup config",
     "keywords": [
         "axle",
         "axle-plugin",

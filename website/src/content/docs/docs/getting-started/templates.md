@@ -5,23 +5,23 @@ description: The templates pnpm create axle starts a new monorepo from.
 
 [`axle create`](/docs/reference/create/), behind `pnpm create axle`, starts a new monorepo from one of these templates. Each app in them is exactly what its framework's own tool creates with its default answers, so its docs apply unchanged.
 
-| Template        | What's inside                                                                         | Plugins             |
-| --------------- | ------------------------------------------------------------------------------------- | ------------------- |
-| `next-express`  | A Next.js app in `apps/web` and an Express API in `apps/api`                          | Next.js, React      |
-| `react-express` | A React app on Vite in `apps/web` and an Express API in `apps/api`                    | React, Vite         |
-| `next`          | A Next.js app with Tailwind CSS, from `create-next-app`                               | Next.js, React      |
-| `react`         | A React app on Vite, in TypeScript, from `create-vite`                                | React, Vite         |
-| `vue`           | A Vue app on Vite with Vue Router, Pinia and Vitest, from `create-vue`                | Vite, Vitest, Vue   |
-| `nuxt`          | A Nuxt app, from `create-nuxt`                                                        | Nuxt, Vue           |
-| `angular`       | An Angular app with Vitest, from the Angular CLI                                      | Angular             |
-| `sveltekit`     | A SvelteKit app in TypeScript, from `sv create`                                       | Svelte              |
-| `astro`         | An Astro site, from `create-astro`                                                    | Astro               |
-| `react-router`  | A React Router app with server rendering and Tailwind CSS, from `create-react-router` | React, React Router |
-| `express`       | An Express API, from `express-generator`                                              |                     |
-| `nestjs`        | A NestJS API with Vitest, from the Nest CLI                                           | NestJS, Vitest      |
-| `expo`          | A React Native app with Expo Router, from `create-expo-app`                           | React Native        |
-| `library`       | A TypeScript package built with tsdown and tested with Vitest, from `create-tsdown`   | tsdown, Vitest      |
-| `empty`         | Just the workspace, ready for your own packages                                       |                     |
+| Template        | What's inside                                                                                                                                        | Plugins             |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `next-express`  | A Next.js app in `apps/web` and an Express API in `apps/api`                                                                                         | Next.js, React      |
+| `react-express` | A React app on Vite in `apps/web` and an Express API in `apps/api`, on one address through the [dev proxy](/docs/reference/configuration/#dev-proxy) | React, Vite, Vitest |
+| `next`          | A Next.js app with Tailwind CSS, from `create-next-app`                                                                                              | Next.js, React      |
+| `react`         | A React app on Vite, in TypeScript, with Vitest, from `create-vite`                                                                                  | React, Vite, Vitest |
+| `vue`           | A Vue app on Vite with Vue Router, Pinia and Vitest, from `create-vue`                                                                               | Vite, Vitest, Vue   |
+| `nuxt`          | A Nuxt app, from `create-nuxt`                                                                                                                       | Nuxt, Vue           |
+| `angular`       | An Angular app with Vitest, from the Angular CLI                                                                                                     | Angular             |
+| `sveltekit`     | A SvelteKit app in TypeScript, from `sv create`                                                                                                      | Svelte              |
+| `astro`         | An Astro site, from `create-astro`                                                                                                                   | Astro               |
+| `react-router`  | A React Router app with server rendering and Tailwind CSS, from `create-react-router`                                                                | React, React Router |
+| `express`       | An Express API, from `express-generator`                                                                                                             |                     |
+| `nestjs`        | A NestJS API with Vitest, from the Nest CLI                                                                                                          | NestJS, Vitest      |
+| `expo`          | A React Native app with Expo Router, from `create-expo-app`                                                                                          | React Native        |
+| `library`       | A TypeScript package built with tsdown and tested with Vitest, from `create-tsdown`                                                                  | tsdown, Vitest      |
+| `empty`         | Just the workspace, ready for your own packages                                                                                                      |                     |
 
 `express-generator` still writes Express 4.16, so the Express API's dependencies are raised to their current versions, and it gets a `dev` script that restarts it when a file changes.
 

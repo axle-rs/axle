@@ -54,6 +54,17 @@ const MANAGERS = {
     },
 }
 
+const startScript = (root: string, folder: string) => {
+    try {
+        const manifest: unknown = JSON.parse(
+            readFileSync(join(root, folder, 'package.json'), 'utf8'),
+        )
+        return (manifest as { scripts?: Record<string, string> }).scripts?.['start']
+    } catch {
+        return undefined
+    }
+}
+
 export default function generate({
     variables,
     projects,
@@ -64,17 +75,10 @@ export default function generate({
     const { package: name, output } = variables
     const manager = MANAGERS[packageManager]
     const folder = projects.find((project) => project.name === name)?.path ?? '.'
-    const scripts = (() => {
-        try {
-            const manifest: unknown = JSON.parse(
-                readFileSync(join(root, folder, 'package.json'), 'utf8'),
-            )
-            return (manifest as { scripts?: Record<string, string> }).scripts ?? {}
-        } catch {
-            return {}
-        }
-    })()
-    const serve = variables.serve === 'node' && !scripts['start'] ? 'static' : variables.serve
+    const serve =
+        variables.serve === 'node' && startScript(root, folder) === undefined
+            ? 'static'
+            : variables.serve
     const built = [
         `FROM ${manager.image} AS base`,
         ...manager.setup,

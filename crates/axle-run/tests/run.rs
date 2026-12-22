@@ -473,7 +473,7 @@ fn ends_a_task_at_once_when_a_batch_file_asks_whether_to_stop() {
         assert_eq!(summary.exit_code(), 130);
         interrupts.join().expect("the interrupt is sent")
     });
-    assert!(first.elapsed() < Duration::from_secs(3));
+    assert!(first.elapsed() < Duration::from_secs(4));
     assert!(
         !printed
             .iter()

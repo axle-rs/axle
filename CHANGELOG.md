@@ -62,6 +62,10 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **`svelte:component`:** in a package without Vitest, such as the SvelteKit template's app, the component's test comes with Vitest, Testing Library, a `test` script and a `vitest.config.ts`, so it runs and `typecheck` passes.
 - **`react:component`, `react:hook` and `react:context`:** a package that gets Vitest from a test also gets a `vitest.config.ts` that leaves `e2e` out, so Playwright's tests aren't run by Vitest.
 
+### Other changes
+
+- **Logo:** Axle has a new black-and-white logo, a task graph of two cached tasks feeding a third, on the website, its favicon, the README and the editor extensions' icons.
+
 ## 1.0.0
 
 ### Breaking changes

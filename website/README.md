@@ -9,5 +9,6 @@ The axlers.dev website, built with Astro and Starlight: the landing page and the
 | `src/styles/tokens.css`      | the colors, fonts and radii, for light and dark, that the website, the Generate form, the graph and the run report all use           |
 | `src/styles/theme.css`       | the landing page and docs' own look, on top of `tokens.css`, for the light and dark themes                                           |
 | `src/assets/logo.svg`        | the logo, also served as the favicon; `node scripts/icons.ts` copies it into the editors after a change                              |
+| `src/assets/wordmark.svg`    | the logo beside the name, for the README                                                                                             |
 | `src/route-data.ts`          | adds the landing page's structured data and each doc's link to its Markdown copy                                                     |
 | `public/`                    | files served as they are: the favicon, the social card `og.png` and `robots.txt`, which points at the sitemap Starlight writes       |

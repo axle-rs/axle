@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 40 40">
-  <g transform="translate(3.7 0) skewX(-10)">
-    <g fill="none" stroke="#CED0D6" stroke-width="2.4" stroke-linecap="round">
-      <path d="M1.5 10.5H27A9.5 9.5 0 1 1 17.53 20.7"/>
-      <path d="M5.5 13.9H22.4"/>
-      <path d="M9.5 17.3H22.4"/>
-    </g>
-    <circle cx="27" cy="20" r="2.4" fill="#CED0D6"/>
+  <g fill="#CED0D6" stroke="#CED0D6" stroke-width="3.2">
+    <path d="M11 11C19 11 19 20 25 20M11 29C19 29 19 20 25 20" fill="none" stroke-linecap="round"/>
+    <circle cx="9" cy="11" r="5.8" stroke="none"/>
+    <circle cx="9" cy="29" r="5.8" stroke="none"/>
+    <circle cx="31" cy="20" r="5.6" fill="none"/>
+    <circle cx="31" cy="20" r="1.8" stroke="none"/>
   </g>
 </svg>

@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+    copyFileSync,
+    existsSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -21,11 +29,9 @@ export const MONOCHROME = [
 ]
 
 export function monochrome(logo: string, { size, color }: { size: number; color: string }) {
-    const shape = logo.match(/<g transform=[\s\S]*<\/g>/)?.[0]
+    const shape = logo.match(/<g [\s\S]*<\/g>/)?.[0]
     if (!shape) throw new Error('The logo has no shape group to draw the monochrome icon from.')
-    const drawn = shape
-        .replaceAll(' mask="url(#axle-trail)"', '')
-        .replaceAll('url(#axle-nebula)', color)
+    const drawn = shape.replaceAll('currentColor', color)
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 40 40">\n  ${drawn}\n</svg>\n`
 }
 
@@ -50,13 +56,23 @@ export function pngSize(bytes: Buffer) {
     return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
+export function waitForFile(path: string, timeout: number) {
+    const pause = new Int32Array(new SharedArrayBuffer(4))
+    const end = Date.now() + timeout
+    while (!existsSync(path) || statSync(path).size === 0) {
+        if (Date.now() > end) throw new Error(`The browser wrote no ${path}.`)
+        Atomics.wait(pause, 0, 0, 100)
+    }
+}
+
 function renderPng(browser: string, svg: string, output: string, size: number) {
     const folder = mkdtempSync(join(tmpdir(), 'axle-icon-'))
+    rmSync(output, { force: true })
     try {
         const page = join(folder, 'icon.html')
         writeFileSync(
             page,
-            `<!doctype html><body style="margin:0"><img src="${pathToFileURL(svg).href}" width="${size}" height="${size}" style="display:block"></body>`,
+            `<!doctype html><body style="margin:0"><div style="display:grid;place-items:center;width:${size}px;height:${size}px;border-radius:${size / 5}px;background:#fff;color:#09090b"><img src="${pathToFileURL(svg).href}" width="${size * 0.75}" height="${size * 0.75}" style="display:block"></div></body>`,
         )
         const result = spawnSync(
             browser,
@@ -73,8 +89,9 @@ function renderPng(browser: string, svg: string, output: string, size: number) {
             { encoding: 'utf8' },
         )
         if (result.status !== 0) throw new Error(`${browser} failed:\n${result.stderr}`)
+        waitForFile(output, 30_000)
     } finally {
-        rmSync(folder, { recursive: true, force: true })
+        rmSync(folder, { recursive: true, force: true, maxRetries: 40, retryDelay: 250 })
     }
 }
 

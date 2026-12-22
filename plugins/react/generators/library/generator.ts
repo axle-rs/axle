@@ -1,6 +1,6 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-import { json, versions } from '../versions.ts'
+import { json, versions, VITEST } from '../versions.ts'
 
 const BUTTON = `import type { ButtonHTMLAttributes, ReactElement } from 'react'
 
@@ -19,15 +19,6 @@ import { Button } from './Button'
 it('shows its label', () => {
     render(<Button>Save</Button>)
     expect(screen.getByRole('button', { name: 'Save' })).toBeDefined()
-})
-`
-
-const VITEST = `import react from '@vitejs/plugin-react'
-import { configDefaults, defineConfig } from 'vitest/config'
-
-export default defineConfig({
-    plugins: [react()],
-    test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
 })
 `
 

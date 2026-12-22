@@ -61,6 +61,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **`react-native:screen` and `react-native:component`:** in an app that keeps its code in `src`, as create-expo-app makes it, the screen goes in `src/app` and the component in `src/components`, where Expo Router and the app look. A component's test sets Jest, `jest-expo` and React Native Testing Library up when the package doesn't have them, and imports its globals from `@jest/globals`, so it runs and typechecks.
 - **`svelte:component`:** in a package without Vitest, such as the SvelteKit template's app, the component's test comes with Vitest, Testing Library, a `test` script and a `vitest.config.ts`, so it runs and `typecheck` passes.
 - **`react:component`, `react:hook` and `react:context`:** a package that gets Vitest from a test also gets a `vitest.config.ts` that leaves `e2e` out, so Playwright's tests aren't run by Vitest.
+- **`react:app` with Playwright:** `playwright.config.ts` starts the app with the repository's package manager, such as `pnpm run dev`, where it always used npm.
 
 ### Other changes
 

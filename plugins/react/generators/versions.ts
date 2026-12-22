@@ -1,11 +1,11 @@
 const VERSIONS = {
     '@babel/core': '7.29.17',
-    '@playwright/test': '1.65.2',
-    '@react-router/dev': '8.5.3',
-    '@react-router/fs-routes': '8.5.3',
-    '@react-router/node': '8.5.3',
-    '@react-router/serve': '8.5.3',
-    '@rsbuild/core': '2.3.9',
+    '@playwright/test': '1.66.0',
+    '@react-router/dev': '8.5.4',
+    '@react-router/fs-routes': '8.5.4',
+    '@react-router/node': '8.5.4',
+    '@react-router/serve': '8.5.4',
+    '@rsbuild/core': '2.3.10',
     '@rsbuild/plugin-react': '2.1.1',
     '@rspack/cli': '2.3.7',
     '@rspack/core': '2.3.7',
@@ -19,7 +19,7 @@ const VERSIONS = {
     '@testing-library/react': '16.3.3',
     '@testing-library/react-native': '14.1.1',
     '@types/jest': '30.0.0',
-    '@types/node': '26.6.11',
+    '@types/node': '26.6.12',
     '@types/react': '19.3.3',
     '@types/react-dom': '19.3.0',
     '@vitejs/plugin-react': '6.3.1',
@@ -42,7 +42,7 @@ const VERSIONS = {
     'react-native-safe-area-context': '5.11.1',
     'react-native-screens': '4.31.0',
     'react-native-web': '0.21.4',
-    'react-router': '8.5.3',
+    'react-router': '8.5.4',
     rollup: '4.70.1',
     'rollup-plugin-esbuild': '6.2.1',
     'style-loader': '4.0.0',
@@ -76,6 +76,15 @@ export const expo = (names: string[]): Record<string, string> =>
     )
 
 export const json = (value: unknown) => ({ json: value })
+
+export const VITEST = `import react from '@vitejs/plugin-react'
+import { configDefaults, defineConfig } from 'vitest/config'
+
+export default defineConfig({
+    plugins: [react()],
+    test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
+})
+`
 
 const VITEST_CONFIG = `import { configDefaults, defineConfig } from 'vitest/config'
 

@@ -61,10 +61,15 @@ it('writes a hook without a test through react:hook', () => {
     expect(existsSync(join(root, 'packages/ui/src/hooks/useToggle.test.ts'))).toBe(false)
 }, 120_000)
 
-it('creates a Vite app with React Router in apps through react:app', () => {
+it('creates a Vite app with React Router and Playwright in apps through react:app', () => {
     const plugin = fileURLToPath(new URL('..', import.meta.url)).replaceAll('\\', '/')
     const root = folder({
-        'package.json': JSON.stringify({ name: 'root', private: true, workspaces: ['apps/*'] }),
+        'package.json': JSON.stringify({
+            name: 'root',
+            private: true,
+            packageManager: 'pnpm@12.29.0',
+        }),
+        'pnpm-workspace.yaml': 'packages:\n    - apps/*\n',
         'axle.toml': `[plugins.react]\nsource = "${plugin}"\n`,
         'apps/site/package.json': JSON.stringify({ name: 'site' }),
     })
@@ -76,12 +81,17 @@ it('creates a Vite app with React Router in apps through react:app', () => {
         'framework=vite',
         '--set',
         'routing=react-router',
+        '--set',
+        'e2e=true',
         '--no-install',
     ])
     expect(generated.stderr).toBe('')
     const manifest = readFileSync(join(root, 'apps/web/package.json'), 'utf8')
     expect(manifest).toContain('"react-router"')
     expect(manifest).toContain('"build": "vite build"')
+    expect(readFileSync(join(root, 'apps/web/playwright.config.ts'), 'utf8')).toContain(
+        "command: 'pnpm run dev'",
+    )
 }, 120_000)
 
 it('creates a library in packages through react:library', () => {

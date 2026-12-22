@@ -1,6 +1,6 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-import { json, versions } from '../versions.ts'
+import { json, versions, VITEST } from '../versions.ts'
 
 const PORTS = {
     vite: 5173,
@@ -348,17 +348,9 @@ test('says hello', async ({ page }) => {
 })
 `
 
-const VITEST = `import react from '@vitejs/plugin-react'
-import { configDefaults, defineConfig } from 'vitest/config'
-
-export default defineConfig({
-    plugins: [react()],
-    test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
-})
-`
-
 export default function generate({
     variables,
+    packageManager,
 }: GeneratorInput<{
     name: string
     framework: 'vite' | 'next' | 'react-router' | 'rsbuild' | 'rspack' | 'webpack'
@@ -501,7 +493,10 @@ export default flatRoutes({
     }
     if (variables.e2e === 'true') {
         const port = PORTS[framework]
-        files['playwright.config.ts'] = playwright(`http://localhost:${port}`, 'npm run dev')
+        files['playwright.config.ts'] = playwright(
+            `http://localhost:${port}`,
+            `${packageManager} run dev`,
+        )
         files['e2e/home.spec.ts'] = e2e(name)
         tools.push('@playwright/test')
         scripts['e2e'] = 'playwright test'

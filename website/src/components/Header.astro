@@ -1,0 +1,289 @@
+---
+import { ArrowRight, ChevronDown, X } from 'lucide-static'
+import Search from '@astrojs/starlight/components/Search.astro'
+import { siGithub } from 'simple-icons'
+import axle from '../../../npm/axle/package.json'
+import { line, logo, mark } from '../icons.ts'
+
+const { id } = Astro.locals.starlightRoute
+const [major, minor] = axle.version.split('.')
+const plugins = id.startsWith('docs/plugins') || id.startsWith('docs/official-plugins/')
+const docs = id.startsWith('docs') && !plugins
+const kinds = [
+    { text: 'Official', href: '/docs/plugins/#official' },
+    { text: 'Community', href: '/docs/plugins/#community' },
+]
+---
+
+<div class:list={['axle-header', { home: id === '' }]}>
+    <div class="strip" data-version={axle.version} hidden>
+        <a href={`https://github.com/axle-rs/axle/releases/tag/v${axle.version}`}>
+            Axle {major}.{minor} is out
+            <span>
+                See what’s new
+                <Fragment set:html={line(ArrowRight, 14)} />
+            </span>
+        </a>
+        <button type="button" aria-label="Close" set:html={line(X, 16)} />
+    </div>
+    <div class="bar">
+        <a class="home-wordmark" href="/"><Fragment set:html={mark(22)} />axle</a>
+        <nav aria-label="Main">
+            <a class="home-link" href="/docs/" aria-current={docs ? 'page' : undefined}>
+                Docs
+            </a>
+            <div class="menu">
+                <button
+                    class="home-link"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="plugin-menu"
+                    aria-current={plugins ? 'page' : undefined}
+                >
+                    Plugins
+                    <Fragment set:html={line(ChevronDown, 14)} />
+                </button>
+                <ul id="plugin-menu" hidden>
+                    {
+                        kinds.map((kind) => (
+                            <li>
+                                <a href={kind.href}>{kind.text}</a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </nav>
+        <div class="end">
+            <Search />
+            <a
+                class="home-icon-button"
+                href="https://github.com/axle-rs/axle"
+                aria-label="GitHub"
+                set:html={logo(siGithub, 18)}
+            />
+        </div>
+    </div>
+</div>
+
+<script is:inline>
+    ;(() => {
+        const menu = document.querySelector('.menu')
+        const toggle = menu?.querySelector('button')
+        const list = menu?.querySelector('ul')
+        if (!toggle || !list) return
+        const set = (open) => {
+            toggle.setAttribute('aria-expanded', String(open))
+            list.hidden = !open
+        }
+        toggle.addEventListener('click', () => set(list.hidden))
+        document.addEventListener('click', (event) => {
+            if (!menu.contains(event.target)) set(false)
+        })
+        menu.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || list.hidden) return
+            set(false)
+            toggle.focus()
+        })
+        list.addEventListener('click', () => set(false))
+    })()
+    ;(() => {
+        const strip = document.querySelector('.strip')
+        const key = 'axle-strip-closed'
+        if (!strip || localStorage.getItem(key) === strip.dataset.version) return
+        strip.hidden = false
+        document.documentElement.dataset.strip = ''
+        strip.querySelector('button').addEventListener('click', () => {
+            localStorage.setItem(key, strip.dataset.version)
+            strip.hidden = true
+            delete document.documentElement.dataset.strip
+        })
+    })()
+</script>
+
+<style>
+    .axle-header {
+        display: flex;
+        flex-direction: column;
+        block-size: calc(100% + 2 * var(--sl-nav-pad-y));
+        margin: calc(-1 * var(--sl-nav-pad-y)) calc(-1 * var(--sl-nav-pad-x));
+    }
+
+    .strip {
+        position: relative;
+        display: flex;
+        flex: none;
+        justify-content: center;
+        align-items: center;
+        block-size: var(--home-strip);
+        background: var(--home-text);
+        color: var(--home-bg);
+        font-size: var(--home-size-small);
+    }
+
+    .strip[hidden] {
+        display: none;
+    }
+
+    .strip a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        color: inherit;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .strip span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        color: var(--home-faint);
+        transition: color var(--home-speed);
+    }
+
+    .strip a:hover span {
+        color: var(--home-bg);
+    }
+
+    .strip button {
+        position: absolute;
+        inset-inline-end: var(--sl-nav-pad-x);
+        display: grid;
+        place-items: center;
+        inline-size: 1.625rem;
+        block-size: 1.625rem;
+        border: 0;
+        border-radius: var(--home-radius-xs);
+        background: none;
+        color: var(--home-faint);
+        cursor: pointer;
+    }
+
+    .strip button:hover {
+        background: var(--home-strip-hover);
+        color: var(--home-bg);
+    }
+
+    .bar {
+        display: grid;
+        flex: 1;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        padding-inline: var(--sl-nav-pad-x);
+    }
+
+    .home .bar {
+        padding-inline: max(var(--sl-nav-pad-x), calc((100% - var(--home-width)) / 2));
+    }
+
+    nav [aria-current='page'] {
+        color: var(--home-text);
+    }
+
+    .menu {
+        position: relative;
+    }
+
+    .menu button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .menu button :global(.icon) {
+        transition: rotate var(--home-speed);
+    }
+
+    .menu button[aria-expanded='true'] {
+        color: var(--home-text);
+    }
+
+    .menu button[aria-expanded='true'] :global(.icon) {
+        rotate: 180deg;
+    }
+
+    .menu ul {
+        position: absolute;
+        inset-block-start: calc(100% + 0.75rem);
+        inset-inline-start: 50%;
+        z-index: 10;
+        inline-size: 10rem;
+        margin: 0;
+        padding: 0.375rem;
+        border: 1px solid var(--home-line);
+        border-radius: var(--home-radius-sm);
+        background: var(--home-bg);
+        box-shadow: 0 12px 32px -12px hsla(0, 0%, 0%, 0.16);
+        list-style: none;
+        translate: -50% 0;
+    }
+
+    .menu ul[hidden] {
+        display: none;
+    }
+
+    .menu li {
+        margin: 0;
+    }
+
+    .menu li a {
+        display: block;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--home-radius-xs);
+        color: var(--home-text);
+        font-size: var(--home-size-body);
+        font-weight: 500;
+        text-decoration: none;
+        transition: background var(--home-speed);
+    }
+
+    .menu li a:hover,
+    .menu li a:focus-visible {
+        background: var(--home-page);
+    }
+
+
+
+    nav {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        font-size: var(--home-size-body);
+        font-weight: 500;
+    }
+
+    .end {
+        justify-self: end;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .home .strip button {
+        inset-inline-end: max(var(--sl-nav-pad-x), calc((100% - var(--home-width)) / 2));
+    }
+
+    @media (max-width: 50rem) {
+        :global([data-has-sidebar]) .strip {
+            margin-inline-end: calc(-1 * (var(--sl-nav-gap) + var(--sl-menu-button-size)));
+        }
+
+        nav {
+            gap: 1.25rem;
+        }
+
+        :global([data-has-sidebar]) nav {
+            display: none;
+        }
+
+        :global([data-has-sidebar]) .bar {
+            grid-template-columns: 1fr auto;
+        }
+    }
+</style>

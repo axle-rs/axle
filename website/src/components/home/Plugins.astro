@@ -1,0 +1,134 @@
+---
+import { ArrowRight } from 'lucide-static'
+import {
+    siAngular,
+    siAstro,
+    siBiome,
+    siCypress,
+    siDocker,
+    siEslint,
+    siJest,
+    siNextdotjs,
+    siNuxt,
+    siPrettier,
+    siReact,
+    siStorybook,
+    siSvelte,
+    siTypescript,
+    siVite,
+    siVitest,
+    siVuedotjs,
+    siWebpack,
+} from 'simple-icons'
+import { line, logo } from '../../icons.ts'
+import { plugins } from '../../plugins.ts'
+import Section from './Section.astro'
+
+const shown = {
+    vite: siVite,
+    next: siNextdotjs,
+    vue: siVuedotjs,
+    nuxt: siNuxt,
+    svelte: siSvelte,
+    astro: siAstro,
+    angular: siAngular,
+    react: siReact,
+    vitest: siVitest,
+    jest: siJest,
+    cypress: siCypress,
+    storybook: siStorybook,
+    eslint: siEslint,
+    biome: siBiome,
+    prettier: siPrettier,
+    typescript: siTypescript,
+    webpack: siWebpack,
+    docker: siDocker,
+}
+const official = await plugins('official')
+const links = new Map(official.map((plugin) => [plugin.name, plugin.link]))
+---
+
+<Section title="Plugins for the tools you already use">
+    <ul class="tools">
+        {
+            Object.entries(shown).map(([name, icon]) => (
+                <li>
+                    <a href={links.get(name)} set:html={logo(icon, 30)} />
+                </li>
+            ))
+        }
+    </ul>
+    <p class="more">
+        <a class="home-link" href="/docs/plugins/">
+            See all {official.length} plugins
+            <Fragment set:html={line(ArrowRight, 16)} />
+        </a>
+    </p>
+</Section>
+
+<style>
+    .tools {
+        display: grid;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 1px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--home-line);
+        border-radius: var(--home-radius);
+        background: var(--home-line);
+        list-style: none;
+    }
+
+    li {
+        margin: 0;
+        background: var(--home-bg);
+    }
+
+    li a {
+        display: grid;
+        place-items: center;
+        padding-block: 1.625rem;
+        color: var(--home-text);
+    }
+
+    li :global(.logo) {
+        filter: grayscale(1);
+        opacity: 0.55;
+        transition:
+            filter var(--home-speed),
+            opacity var(--home-speed);
+    }
+
+    li a:hover :global(.logo),
+    li a:focus-visible :global(.logo) {
+        filter: none;
+        opacity: 1;
+    }
+
+    .more {
+        margin: 2rem 0 0;
+        text-align: center;
+    }
+
+    .more a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0;
+        font-size: var(--home-size-body);
+        font-weight: 500;
+    }
+
+    @media (max-width: 50rem) {
+        .tools {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 36rem) {
+        .tools {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+</style>

@@ -65,6 +65,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 ### Other changes
 
 - **Logo:** Axle has a new black-and-white logo, a task graph of two cached tasks feeding a third, on the website, its favicon, the README and the editor extensions' icons.
+- **Website:** axlers.dev has a new homepage and a light, black-and-white look across the docs, with a version banner, a Plugins menu for official and community plugins, and package manager commands that remember your choice.
 
 ## 1.0.0
 

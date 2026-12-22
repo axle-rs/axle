@@ -1,0 +1,32 @@
+---
+interface Props {
+    title: string
+}
+
+const { title } = Astro.props
+---
+
+<section class="not-content">
+    <h2>{title}</h2>
+    <slot />
+</section>
+
+<style>
+    section {
+        max-inline-size: var(--home-width);
+        margin-inline: auto;
+        padding-block-start: var(--home-space);
+    }
+
+    h2 {
+        margin: 0 0 3rem;
+        text-align: center;
+        color: var(--home-text);
+        font-size: var(--home-size-title);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+    }
+
+
+</style>

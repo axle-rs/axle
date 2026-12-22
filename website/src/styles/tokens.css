@@ -37,11 +37,8 @@
     --radius-small: 4px;
     --radius: 6px;
     --radius-large: 8px;
-    --font:
-        'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto,
-        'Helvetica Neue', Arial, sans-serif;
-    --mono:
-        'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 :root[data-theme='light'] {

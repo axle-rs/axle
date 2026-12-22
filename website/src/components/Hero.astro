@@ -1,124 +1,306 @@
 ---
-import { Icon, LinkButton } from '@astrojs/starlight/components'
+import { ArrowRight, Check } from 'lucide-static'
+import { line } from '../icons.ts'
 import PackageManagerCommand from './PackageManagerCommand.astro'
-import Terminal from './home/Terminal.astro'
 
-const { data } = Astro.locals.starlightRoute.entry
-const { title = data.title, tagline, actions = [] } = data.hero ?? {}
+const { title, actions } = Astro.locals.starlightRoute.entry.data.hero ?? {}
+const start = actions?.[0]
+
+const nodes = [
+    { x: 14, y: 23, w: 96, label: 'config', cached: true },
+    { x: 14, y: 103, w: 96, label: 'utils', cached: true },
+    { x: 14, y: 183, w: 96, label: 'types', cached: true },
+    { x: 186, y: 103, w: 68, label: 'ui', cached: false },
+    { x: 330, y: 33, w: 96, label: 'web', cached: false },
+    { x: 330, y: 173, w: 96, label: 'docs', cached: false },
+]
+const edges = [
+    'M110 40 C150 40 150 120 186 120',
+    'M110 120 L186 120',
+    'M110 200 C150 200 150 120 186 120',
+    'M254 120 C300 120 300 50 330 50',
+    'M254 120 C300 120 300 190 330 190',
+]
+const cached = nodes.filter((node) => node.cached).length
 ---
 
-<section class="hero not-content">
-    <div class="glow" aria-hidden="true"></div>
-    <a class="badge" href="https://github.com/axle-rs/axle">
-        <span class="dot" aria-hidden="true"></span>
-        Free and open source, written in Rust
-        <Icon name="right-arrow" size="0.875rem" />
-    </a>
-    <h1 id="_top" data-page-title set:html={title} />
-    {tagline && <p class="tagline" set:html={tagline} />}
-    <div class="actions">
+<header class="hero">
+    <h1>
+        <span class="wordmark">axle</span>
+        <span class="title">{title}</span>
+    </h1>
+    <PackageManagerCommand action="dlx" name="@axle-rs/axle" args="init" variant="inline" choose>
         {
-            actions.map(({ link, text, variant, icon }) => (
-                <LinkButton href={link} variant={variant} icon={icon?.name}>
-                    {text}
-                </LinkButton>
-            ))
+            start && (
+                <a class="home-button" href={start.link}>
+                    {start.text}
+                    <Fragment set:html={line(ArrowRight, 17)} />
+                </a>
+            )
         }
+    </PackageManagerCommand>
+    <div class="stage">
+        <div class="window">
+            <div class="bar">
+                <span class="prompt" aria-hidden="true">$</span>
+                <b>axle run build</b>
+                <span class="status">
+                    <Fragment set:html={line(Check, 14)} />
+                    {nodes.length} tasks · {cached} cached
+                </span>
+            </div>
+            <svg
+                class="graph"
+                viewBox="0 0 440 250"
+                role="img"
+                aria-label={`A task graph: config, utils and types are cached, and a change in ui rebuilds ui, web and docs`}
+            >
+                <g class="edges">{edges.map((d) => <path d={d} />)}</g>
+                {
+                    nodes.map((node, i) => (
+                        <g class:list={['node', node.cached ? 'cached' : 'ran']} style={`--i: ${i}`}>
+                            <rect x={node.x} y={node.y} width={node.w} height="34" rx="8" />
+                            <text x={node.x + node.w / 2} y={node.y + 22} text-anchor="middle">
+                                {node.label}
+                            </text>
+                        </g>
+                    ))
+                }
+                <g class="legend">
+                    <circle cx="166" cy="240" r="4" class="dot-cached" />
+                    <text x="176" y="244">cached</text>
+                    <circle cx="240" cy="240" r="4" class="dot-ran" />
+                    <text x="250" y="244">rebuilt</text>
+                </g>
+            </svg>
+        </div>
     </div>
-    <div class="install">
-        <PackageManagerCommand action="dlx" name="@axle-rs/axle" args="init" />
-    </div>
-    <div class="demo">
-        <Terminal />
-    </div>
-</section>
+</header>
+
+<script>
+    const stage = document.querySelector<HTMLElement>('.hero .stage')
+    if (stage) {
+        new IntersectionObserver(
+            (entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return
+                for (const element of stage.querySelectorAll<SVGElement | HTMLElement>(
+                    'rect, text, .status',
+                )) {
+                    element.style.animation = 'none'
+                    element.getBoundingClientRect()
+                    element.style.animation = ''
+                }
+            },
+            { threshold: 0.5 },
+        ).observe(stage)
+    }
+</script>
 
 <style>
     .hero {
         position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1.5rem;
-        padding-block: 3rem 2rem;
+        padding-block: 5rem 0;
         text-align: center;
     }
 
-    .glow {
+    .hero::before {
+        content: '';
         position: absolute;
-        inset: -6rem -20vw auto;
-        block-size: 44rem;
-        background:
-            radial-gradient(ellipse 30% 40% at 30% 30%, var(--axle-glow-pink), transparent 70%),
-            radial-gradient(ellipse 35% 45% at 50% 25%, var(--axle-glow), transparent 70%),
-            radial-gradient(ellipse 30% 40% at 70% 35%, var(--axle-glow-blue), transparent 70%);
-        pointer-events: none;
+        inset: 0 0 auto;
         z-index: -1;
-    }
-
-    .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.3125rem 0.875rem;
-        border: 1px solid var(--border-strong);
-        border-radius: 999rem;
-        background: color-mix(in srgb, var(--sl-color-black) 70%, transparent);
-        font-size: var(--sl-text-xs);
-        font-weight: 500;
-        color: var(--sl-color-gray-2);
-        text-decoration: none;
-        transition: border-color 0.15s;
-    }
-
-    .badge:hover {
-        border-color: var(--sl-color-gray-3);
-        color: var(--sl-color-white);
-    }
-
-    .dot {
-        inline-size: 0.5rem;
-        block-size: 0.5rem;
-        border-radius: 50%;
-        background: var(--axle-gradient);
+        block-size: 40rem;
+        background-image: radial-gradient(var(--home-line-strong) 1px, transparent 1px);
+        background-size: 22px 22px;
+        mask-image: radial-gradient(ellipse 60% 70% at 50% 30%, #000 20%, transparent 75%);
     }
 
     h1 {
-        margin: 0;
-        max-inline-size: 18ch;
-        font-size: clamp(2.5rem, 1.5rem + 4.5vw, 4.75rem);
-        line-height: 1.02;
-        letter-spacing: -0.045em;
-        font-weight: 700;
-        color: var(--sl-color-white);
-        text-wrap: balance;
-    }
-
-    .tagline {
-        margin: 0;
-        max-inline-size: 40rem;
-        font-size: clamp(var(--sl-text-base), 0.9rem + 0.45vw, var(--sl-text-xl));
-        line-height: 1.6;
-        color: var(--sl-color-gray-2);
-        text-wrap: pretty;
-    }
-
-    .actions {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.75rem;
-        margin-block-start: 0.5rem;
+        flex-direction: column;
+        align-items: center;
+        margin: 0 0 2.25rem;
+        color: var(--home-text);
     }
 
-    .install {
-        inline-size: min(100%, 30rem);
-        text-align: start;
+    .wordmark {
+        font-size: clamp(6rem, 14vw, 10.5rem);
+        font-weight: 800;
+        line-height: 0.85;
+        letter-spacing: -0.075em;
     }
 
-    .demo {
-        inline-size: min(100%, 60rem);
-        margin-block-start: 2.5rem;
-        text-align: start;
+    .title {
+        margin-block-start: 1.75rem;
+        font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+    }
+
+    .stage {
+        max-inline-size: 41.25rem;
+        margin: 4rem auto 0;
+        padding: 0.625rem;
+        border: 1px solid var(--home-line);
+        border-radius: var(--home-radius);
+        background: var(--home-bg);
+        box-shadow:
+            0 1px 2px hsla(0, 0%, 0%, 0.04),
+            0 24px 64px -32px hsla(0, 0%, 0%, 0.16);
+    }
+
+    .window {
+        overflow: hidden;
+        border: 1px solid var(--home-line);
+        border-radius: var(--home-radius-sm);
+        background: var(--home-bg);
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.6875rem 1rem;
+        border-block-end: 1px solid var(--home-line);
+        color: var(--home-muted);
+        font: var(--home-size-small) var(--mono);
+        white-space: nowrap;
+    }
+
+    .prompt {
+        color: var(--home-faint);
+    }
+
+    .bar b {
+        color: var(--home-text);
+        font-weight: 500;
+    }
+
+    .status :global(.icon) {
+        color: var(--home-success-bright);
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        margin-inline-start: auto;
+        padding: 0.1875rem 0.625rem;
+        border-radius: 999px;
+        background: var(--home-text);
+        color: var(--home-bg);
+        font-size: var(--home-size-small);
+        opacity: 0;
+        animation: show 0.4s 2.9s forwards;
+    }
+
+    .graph {
+        display: block;
+        inline-size: 100%;
+        padding: 1.375rem 1rem 0.75rem;
+    }
+
+    .edges path {
+        fill: none;
+        stroke: var(--home-line-strong);
+        stroke-width: 1.5;
+    }
+
+    .node rect {
+        fill: var(--home-bg);
+        stroke: var(--home-line-strong);
+        stroke-width: 1.5;
+        animation: cached 0.5s forwards;
+        animation-delay: calc(var(--i) * 0.4s + 0.4s);
+    }
+
+    .node text {
+        fill: var(--home-faint);
+        font: var(--home-size-small) var(--mono);
+        animation: cached-text 0.5s forwards;
+        animation-delay: calc(var(--i) * 0.4s + 0.4s);
+    }
+
+    .ran rect {
+        animation-name: ran;
+    }
+
+    .ran text {
+        animation-name: ran-text;
+    }
+
+    .legend text {
+        fill: var(--home-muted);
+        font: var(--home-size-small) var(--font);
+    }
+
+    .dot-cached {
+        fill: var(--home-text);
+    }
+
+    .dot-ran {
+        fill: var(--home-bg);
+        stroke: var(--home-text);
+        stroke-width: 1.5;
+    }
+
+    @keyframes show {
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes cached {
+        to {
+            fill: var(--home-text);
+            stroke: var(--home-text);
+        }
+    }
+
+    @keyframes cached-text {
+        to {
+            fill: var(--home-bg);
+        }
+    }
+
+    @keyframes ran {
+        to {
+            stroke: var(--home-text);
+        }
+    }
+
+    @keyframes ran-text {
+        to {
+            fill: var(--home-text);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .status,
+        .node rect,
+        .node text {
+            animation-duration: 0s;
+            animation-delay: 0s;
+        }
+    }
+
+    @media (max-width: 50rem) {
+        .hero {
+            padding-block-start: 3rem;
+        }
+
+        .prompt {
+            display: none;
+        }
+
+        .bar {
+            padding: 0.625rem 0.75rem;
+            font-size: var(--home-size-xs);
+        }
+
+        .status {
+            padding: 0.1875rem 0.5rem;
+            font-size: var(--home-size-xs);
+        }
     }
 </style>

@@ -1,0 +1,283 @@
+---
+import { Bot, Database, GitBranch, Layers, SearchCode, Workflow } from 'lucide-static'
+import { siDotnet, siGo, siOpenjdk, siPython, siRust, siTypescript } from 'simple-icons'
+import { line, logo } from '../../icons.ts'
+import Section from './Section.astro'
+
+const languages = [siTypescript, siRust, siGo, siDotnet, siPython, siOpenjdk]
+---
+
+<Section title="Fast builds, nothing to configure">
+    <ul class="cards">
+        <li>
+            <div class="picture">
+                <div class="terminal">
+                    <div><span class="dim" aria-hidden="true">$</span> axle run build</div>
+                    <div><span class="mark done">✓</span> web#build</div>
+                    <div><span class="dim" aria-hidden="true">└─</span> <span class="mark done">✓</span> ui#build</div>
+                    <div><span class="dim" aria-hidden="true">   └─</span> <span class="mark done">✓</span> utils#build</div>
+                </div>
+            </div>
+            <h3><Fragment set:html={line(Workflow, 18)} />Runs in order</h3>
+        </li>
+        <li>
+            <div class="picture">
+                <svg
+                    viewBox="0 0 300 140"
+                    role="img"
+                    aria-label="A change in ui rebuilds ui, web and docs, and skips config, utils and types"
+                >
+                    <g class="edges">
+                        <path d="M170 70 C200 70 200 30 230 30" />
+                        <path d="M170 70 C200 70 200 110 230 110" />
+                        <path d="M70 25 C100 25 100 70 130 70" />
+                        <path d="M70 70 L130 70" />
+                        <path d="M70 115 C100 115 100 70 130 70" />
+                    </g>
+                    <g class="node">
+                        <rect x="10" y="10" width="60" height="30" rx="8" />
+                        <text x="40" y="30" text-anchor="middle">config</text>
+                    </g>
+                    <g class="node">
+                        <rect x="10" y="55" width="60" height="30" rx="8" />
+                        <text x="40" y="75" text-anchor="middle">utils</text>
+                    </g>
+                    <g class="node">
+                        <rect x="10" y="100" width="60" height="30" rx="8" />
+                        <text x="40" y="120" text-anchor="middle">types</text>
+                    </g>
+                    <g class="node reached">
+                        <rect x="130" y="55" width="40" height="30" rx="8" />
+                        <text x="150" y="75" text-anchor="middle">ui</text>
+                    </g>
+                    <g class="node reached">
+                        <rect x="230" y="15" width="60" height="30" rx="8" />
+                        <text x="260" y="35" text-anchor="middle">web</text>
+                    </g>
+                    <g class="node reached">
+                        <rect x="230" y="95" width="60" height="30" rx="8" />
+                        <text x="260" y="115" text-anchor="middle">docs</text>
+                    </g>
+                </svg>
+            </div>
+            <h3><Fragment set:html={line(GitBranch, 18)} />Only what changed</h3>
+        </li>
+        <li>
+            <div class="picture">
+                <svg viewBox="0 0 300 140" role="img" aria-label="You, a teammate and CI share one remote cache">
+                    <g class="edges">
+                        <path d="M80 35 L126 70" class="flow" />
+                        <path d="M80 105 L126 70" class="flow" />
+                        <path d="M174 70 L220 70" class="flow" />
+                    </g>
+                    <g class="node">
+                        <rect x="10" y="19" width="70" height="32" rx="8" />
+                        <text x="45" y="40" text-anchor="middle">you</text>
+                    </g>
+                    <g class="node">
+                        <rect x="10" y="89" width="70" height="32" rx="8" />
+                        <text x="45" y="110" text-anchor="middle">teammate</text>
+                    </g>
+                    <g class="node hub">
+                        <circle cx="150" cy="70" r="24" />
+                        <text x="150" y="75" text-anchor="middle">cache</text>
+                    </g>
+                    <g class="node">
+                        <rect x="220" y="54" width="70" height="32" rx="8" />
+                        <text x="255" y="75" text-anchor="middle">CI</text>
+                    </g>
+                </svg>
+            </div>
+            <h3><Fragment set:html={line(Database, 18)} />Shared cache</h3>
+        </li>
+        <li>
+            <div class="picture">
+                <div class="terminal">
+                    <div><span class="dim" aria-hidden="true">$</span> axle why miss web#build</div>
+                    <div><span class="mark changed">~</span> ui/src/button.tsx</div>
+                    <div><span class="mark changed">~</span> ui/package.json</div>
+                    <div><span class="mark changed">~</span> NEXT_PUBLIC_API_URL</div>
+                </div>
+            </div>
+            <h3><Fragment set:html={line(SearchCode, 18)} />Explains misses</h3>
+        </li>
+        <li>
+            <div class="picture">
+                <div class="terminal">
+                    <div><span class="mark">mcp</span> list_projects</div>
+                    <div><span class="mark">mcp</span> affected</div>
+                    <div><span class="mark">mcp</span> explain_miss</div>
+                    <div><span class="mark">mcp</span> run_tasks</div>
+                </div>
+            </div>
+            <h3><Fragment set:html={line(Bot, 18)} />Agent ready</h3>
+        </li>
+        <li>
+            <div class="picture">
+                <div class="languages">
+                    {languages.map((icon) => <Fragment set:html={logo(icon, 26)} />)}
+                </div>
+            </div>
+            <h3><Fragment set:html={line(Layers, 18)} />Any language</h3>
+        </li>
+    </ul>
+</Section>
+
+<style>
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.875rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0.625rem 0.625rem 1.375rem;
+        border: 1px solid var(--home-line);
+        border-radius: var(--home-radius);
+        background: var(--home-bg);
+    }
+
+    .picture {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        block-size: 9.75rem;
+        margin-block-end: 1.125rem;
+        padding: 0.875rem;
+        overflow: hidden;
+        border: 1px solid var(--home-line);
+        border-radius: var(--home-radius-sm);
+        background: var(--home-bg) radial-gradient(var(--home-line-strong) 1px, transparent 1px) 0 0 /
+            16px 16px;
+    }
+
+    .picture svg {
+        display: block;
+        inline-size: 100%;
+        max-inline-size: 18rem;
+        block-size: 100%;
+    }
+
+    h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        padding-inline: 0.75rem;
+        color: var(--home-text);
+        font-size: var(--home-size-lead);
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+
+    h3 :global(.icon) {
+        color: var(--home-muted);
+    }
+
+    .terminal {
+        inline-size: 100%;
+        padding: 0.5rem 0.875rem;
+        border: 1px solid var(--home-line);
+        border-radius: var(--home-radius-xs);
+        background: var(--home-bg);
+        color: var(--home-text);
+        font: var(--home-size-small) / 2 var(--mono);
+        white-space: pre;
+    }
+
+    .dim,
+    .mark {
+        margin-inline-end: 0.5rem;
+    }
+
+    .dim {
+        color: var(--home-faint);
+    }
+
+    .mark {
+        font-weight: 600;
+    }
+
+    .done {
+        color: var(--home-success);
+    }
+
+    .changed {
+        color: var(--home-changed);
+    }
+
+    .languages {
+        display: flex;
+        gap: 1.125rem;
+        color: var(--home-text);
+    }
+
+    .edges path {
+        fill: none;
+        stroke: var(--home-line-strong);
+        stroke-width: 1.5;
+    }
+
+    .node rect,
+    .node circle {
+        fill: var(--home-bg);
+        stroke: var(--home-line-strong);
+        stroke-width: 1.5;
+    }
+
+    .node text {
+        fill: var(--home-faint);
+        font: var(--home-size-small) var(--mono);
+    }
+
+    .hub circle {
+        stroke: var(--home-text);
+    }
+
+    .hub text {
+        fill: var(--home-text);
+    }
+
+    .reached rect {
+        stroke: var(--home-text);
+    }
+
+    .reached text {
+        fill: var(--home-text);
+    }
+
+    .flow {
+        stroke-dasharray: 4 5;
+        animation: flow 1.2s linear infinite;
+    }
+
+    @keyframes flow {
+        to {
+            stroke-dashoffset: -18;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .flow {
+            animation: none;
+        }
+    }
+
+    @media (max-width: 50rem) {
+        .cards {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 36rem) {
+        .cards {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

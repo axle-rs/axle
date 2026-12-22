@@ -6,12 +6,36 @@ export default defineConfig({
     integrations: [
         starlight({
             title: 'Axle',
-            logo: { src: './src/assets/wordmark.svg', replacesTitle: true },
             favicon: '/favicon.svg',
-            customCss: ['./src/styles/tokens.css', './src/styles/theme.css'],
+            customCss: [
+                '@fontsource-variable/inter',
+                '@fontsource-variable/jetbrains-mono',
+                './src/styles/tokens.css',
+                './src/styles/theme.css',
+            ],
             components: {
+                Header: './src/components/Header.astro',
                 Hero: './src/components/Hero.astro',
-                ThemeSelect: './src/components/ThemeToggle.astro',
+                ThemeProvider: './src/components/ThemeProvider.astro',
+                SocialIcons: './src/components/SocialIcons.astro',
+                ThemeSelect: './src/components/ThemeSelect.astro',
+            },
+            expressiveCode: {
+                styleOverrides: {
+                    borderRadius: '0.625rem',
+                    borderColor: 'hsl(240, 6%, 93%)',
+                    codeBackground: 'hsl(0, 0%, 98%)',
+                    frames: {
+                        shadowColor: 'transparent',
+                        terminalBackground: 'hsl(0, 0%, 98%)',
+                        terminalTitlebarBackground: 'hsl(0, 0%, 100%)',
+                        terminalTitlebarBorderBottomColor: 'hsl(240, 6%, 93%)',
+                        terminalTitlebarDotsOpacity: '0',
+                        editorTabBarBackground: 'hsl(0, 0%, 100%)',
+                        editorActiveTabBackground: 'hsl(0, 0%, 98%)',
+                        editorActiveTabIndicatorTopColor: 'transparent',
+                    },
+                },
             },
             routeMiddleware: './src/route-data.ts',
             description:
@@ -38,7 +62,6 @@ export default defineConfig({
                 },
                 { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
             ],
-            social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/axle-rs/axle' }],
             editLink: { baseUrl: 'https://github.com/axle-rs/axle/edit/main/website/' },
             disable404Route: true,
             sidebar: [

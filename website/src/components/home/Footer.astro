@@ -1,0 +1,150 @@
+---
+import { siGithub, siNpm } from 'simple-icons'
+import { logo, mark } from '../../icons.ts'
+
+const columns = [
+    {
+        title: 'Docs',
+        links: [
+            ['Get started', '/docs/getting-started/installation/'],
+            ['Commands', '/docs/reference/'],
+            ['Plugins', '/docs/plugins/'],
+        ],
+    },
+    {
+        title: 'Editors',
+        links: [
+            ['VS Code', '/docs/getting-started/editor-integration/'],
+            ['Open VSX', '/docs/getting-started/editor-integration/'],
+            ['JetBrains', '/docs/getting-started/editor-integration/#jetbrains-ides'],
+        ],
+    },
+    {
+        title: 'Project',
+        links: [
+            ['Changelog', 'https://github.com/axle-rs/axle/blob/main/CHANGELOG.md'],
+            ['Contributing', 'https://github.com/axle-rs/axle/blob/main/CONTRIBUTING.md'],
+            ['Community', '/docs/community/'],
+        ],
+    },
+]
+---
+
+<footer class="not-content">
+    <div class="top">
+        <div class="brand">
+            <a class="home-wordmark" href="/"><Fragment set:html={mark(22)} />axle</a>
+            <p>The build tool for monorepos.</p>
+        </div>
+        {
+            columns.map((column) => (
+                <nav aria-label={column.title}>
+                    <h2>{column.title}</h2>
+                    <ul>
+                        {column.links.map(([text, href]) => (
+                            <li>
+                                <a class="home-link" href={href}>
+                                    {text}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            ))
+        }
+    </div>
+    <div class="bottom">
+        <p>© 2026 Axle. Released under MIT or Apache-2.0.</p>
+        <div class="social">
+            <a
+                class="home-icon-button"
+                href="https://github.com/axle-rs/axle"
+                aria-label="GitHub"
+                set:html={logo(siGithub, 16, true)}
+            />
+            <a
+                class="home-icon-button"
+                href="https://www.npmjs.com/package/@axle-rs/axle"
+                aria-label="npm"
+                set:html={logo(siNpm, 16, true)}
+            />
+        </div>
+    </div>
+</footer>
+
+<style>
+    footer {
+        max-inline-size: var(--home-width);
+        margin-inline: auto;
+        border-block-start: 1px solid var(--home-line);
+        color: var(--home-muted);
+        font-size: var(--home-size-body);
+    }
+
+    .top {
+        display: grid;
+        grid-template-columns: 2fr repeat(3, 1fr);
+        gap: 2rem;
+        padding-block: 3rem;
+    }
+
+    .brand p {
+        margin: 0.75rem 0 0;
+    }
+
+    h2 {
+        margin: 0 0 1rem;
+        color: var(--home-text);
+        font-size: var(--home-size-body);
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    ul {
+        display: grid;
+        gap: 0.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        margin: 0;
+        line-height: 1;
+    }
+
+    .bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding-block: 1.5rem 3rem;
+        border-block-start: 1px solid var(--home-line);
+        color: var(--home-muted);
+        font-size: var(--home-size-small);
+    }
+
+    .bottom p {
+        margin: 0;
+    }
+
+    .social {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    @media (max-width: 50rem) {
+        .top {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .brand {
+            grid-column: 1 / -1;
+        }
+
+        .bottom {
+            flex-direction: column-reverse;
+            align-items: flex-start;
+        }
+    }
+</style>

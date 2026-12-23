@@ -146,6 +146,7 @@ def test_speaks_the_protocol_on_standard_input_and_output(root: Path) -> None:
     assert answers[3] == {"jsonrpc": "2.0", "id": 4, "result": None}
     assert answers[4]["error"]["code"] == -32_600
     assert answers[5]["error"]["code"] == -32_601
+    assert answers[5]["error"]["message"] == "the plugin can't answer that"
 
 
 def test_reads_utf8_whatever_encoding_the_system_uses(repository: Repository) -> None:

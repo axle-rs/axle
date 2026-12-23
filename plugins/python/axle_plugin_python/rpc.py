@@ -32,7 +32,8 @@ def serve(handlers: dict[str, Handler], lines: TextIO, out: TextIO) -> None:
         method = message.get("method")
         if method == "exit":
             return
-        handler = handlers.get(method) if isinstance(method, str) else None
+        named = method if isinstance(method, str) else None
+        handler = handlers.get(named) if named else None
         if "id" not in message:
             continue
         if handler is None:
@@ -41,7 +42,7 @@ def serve(handlers: dict[str, Handler], lines: TextIO, out: TextIO) -> None:
                     "id": message["id"],
                     "error": {
                         "code": METHOD_NOT_FOUND,
-                        "message": f"the plugin can't answer {method}",
+                        "message": f"the plugin can't answer {named or 'that'}",
                     },
                 }
             )

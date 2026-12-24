@@ -13,10 +13,9 @@ use serde_json::{Value, json};
 
 use crate::arguments::{GraphFormat, GraphOptions};
 use crate::output;
-use crate::page::Page;
+use crate::page::{FOLDER, Page};
 use crate::repository;
 
-const FOLDER: &str = ".axle";
 const NAME_LENGTH: usize = 80;
 const PAGE: Page = Page {
     html: include_str!("../../../graph/src/page.html"),

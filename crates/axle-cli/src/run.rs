@@ -318,6 +318,7 @@ fn prepare(options: &RunOptions) -> Result<ExitCode, Failed> {
         ui,
         stop,
         proxy: crate::proxy::start(&config.proxy, &plan, options.json),
+        names: &names,
     };
     execute(
         &workspace,
@@ -538,6 +539,7 @@ struct Finish<'a> {
     ui: Option<(Vec<Shown>, Size)>,
     stop: Sender<Control>,
     proxy: Option<axle_proxy::Proxy>,
+    names: &'a [String],
 }
 
 pub(crate) fn warn(json: bool, notice: &Notice) {
@@ -633,8 +635,8 @@ fn execute(
             header(workspace, plan, run_options.concurrency)
         ));
     }
-    let names: Vec<String> = plan.tasks.iter().map(|task| task.id.to_string()).collect();
-    let report = report(options, finish, &names);
+    let names = finish.names;
+    let report = report(options, finish, names);
     let run_options = Options {
         terminal: finish
             .ui
@@ -647,22 +649,20 @@ fn execute(
         report,
         plugins,
         profile: profile.as_ref().map(|_| Profile::default()),
-        log: log
-            .as_ref()
-            .map(|log| log.run(&names, run_options.terminal)),
+        log: log.as_ref().map(|log| log.run(names, run_options.terminal)),
         ran: Ran::new(plan.tasks.len()),
         mentioned: Mentioned::new(finish.left_out),
     };
     let summary = axle_run::run(plan, &run_options, controls, &mut reporter);
     reporter.idle();
-    let printer = RunPrinter::new(&names, LogOrder::Grouped, OutputLogs::Full);
+    let printer = RunPrinter::new(names, LogOrder::Grouped, OutputLogs::Full);
     if let Report::Tui(tui) = std::mem::replace(&mut reporter.report, Report::Text(printer)) {
         closed(tui, &mut reporter.report);
     }
     for notice in cache_notices(finish) {
         warn(options.json, &notice);
     }
-    let hint = hint(options, &reporter.mentioned.found, &names);
+    let hint = hint(options, &reporter.mentioned.found, names);
     if !options.json {
         axle_ui::run_summary(&summary, &hint);
     }
@@ -678,9 +678,9 @@ fn execute(
         summary.exit_code() != 0,
     );
     let status = ended(&summary);
-    let outcomes = outcomes(&names, &reporter.ran.finished);
+    let outcomes = outcomes(names, &reporter.ran.finished);
     let notices = std::mem::take(&mut reporter.plugins)
-        .finish(&names, status, &outcomes)
+        .finish(names, status, &outcomes)
         .into_iter()
         .chain(hooks::after(
             &workspace.root,

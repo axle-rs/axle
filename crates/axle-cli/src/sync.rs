@@ -1,8 +1,9 @@
 use std::process::ExitCode;
 
+use axle_engine::{Failed, edits, sync};
+
 use crate::output::{self, NOT_WRITTEN};
 use crate::repository::{self, Plugins};
-use axle_engine::{Failed, edits, sync};
 
 pub(crate) fn run(check: bool, dry_run: bool) -> ExitCode {
     output::finish(synced(check, dry_run), false)

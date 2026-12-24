@@ -26,9 +26,7 @@ pub(crate) fn run(json: bool) -> ExitCode {
     };
     let report = report(found.as_ref());
     if json {
-        axle_ui::line(
-            &serde_json::to_string_pretty(&report).expect("a report always serializes to JSON"),
-        );
+        axle_ui::line(&format!("{report:#}"));
         return ExitCode::SUCCESS;
     }
     output::finish(Ok(text(&report)), false)
@@ -57,7 +55,7 @@ fn report(found: Option<&Found>) -> Value {
             .ok()
             .flatten()
             .map(|folder| folder.folder.value);
-        let remote = settings::variable("AXLE_REMOTE_CACHE_URL").or_else(|| {
+        let remote = settings::variable(settings::REMOTE_URL).or_else(|| {
             found
                 .config
                 .cache
@@ -66,7 +64,7 @@ fn report(found: Option<&Found>) -> Value {
                 .as_ref()
                 .map(|url| url.value.clone())
         });
-        json!({ "folder": folder, "remote": remote.as_deref().map(without_credentials) })
+        json!({ "folder": folder, "remote": remote.as_deref().map(axle_engine::import::shown) })
     });
     json!({
         "formatVersion": crate::FORMAT_VERSION,
@@ -83,19 +81,6 @@ fn report(found: Option<&Found>) -> Value {
             "git": version("git"),
         },
     })
-}
-
-fn without_credentials(url: &str) -> String {
-    match url.split_once("://") {
-        Some((scheme, rest)) => {
-            let host = rest.split_once('/').map_or(rest, |(host, _)| host);
-            match host.rsplit_once('@') {
-                Some((_, bare)) => format!("{scheme}://{bare}{}", &rest[host.len()..]),
-                None => url.to_owned(),
-            }
-        }
-        None => url.to_owned(),
-    }
 }
 
 fn version(tool: &str) -> Option<String> {

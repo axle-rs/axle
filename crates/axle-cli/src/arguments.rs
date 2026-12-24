@@ -16,6 +16,11 @@ use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
 
 use crate::{output, run};
 
+pub(crate) const CONCURRENCY_VALUES: &str = "a number such as 4, or a share such as 50%";
+pub(crate) const CACHE_VALUES: &str =
+    "local: and remote: with rw, r, w or off, such as local:rw,remote:r, or none";
+pub(crate) const AGE_VALUES: &str = "a number of days or hours, such as 7d or 12h";
+
 #[derive(Parser)]
 #[command(
     name = "axle",
@@ -873,14 +878,11 @@ pub(crate) fn cores() -> NonZeroUsize {
 }
 
 pub(crate) fn cache_mode(text: &str) -> Result<CacheMode, String> {
-    CacheMode::parse(text).ok_or_else(|| {
-        "use local: and remote: with rw, r, w or off, such as local:rw,remote:r, or none".to_owned()
-    })
+    CacheMode::parse(text).ok_or_else(|| format!("use {CACHE_VALUES}"))
 }
 
 fn concurrency(text: &str) -> Result<Concurrency, String> {
-    Concurrency::parse(text)
-        .ok_or_else(|| "use a number such as 4, or a share such as 50%".to_owned())
+    Concurrency::parse(text).ok_or_else(|| format!("use {CONCURRENCY_VALUES}"))
 }
 
 fn shard(text: &str) -> Result<Shard, String> {
@@ -1035,16 +1037,13 @@ fn invalid_value(error: &clap::Error, argument: &str, help: String) -> Failed {
     };
     let hint = match (allowed, argument) {
         (Some(allowed), _) => format!("Use one of: {allowed}."),
-        (None, "--concurrency") => "Use a number such as 4, or a share such as 50%.".to_owned(),
-        (None, "--cache") => {
-            "Use local: and remote: with rw, r, w or off, such as local:rw,remote:r, or none."
-                .to_owned()
-        }
+        (None, "--concurrency") => format!("Use {CONCURRENCY_VALUES}."),
+        (None, "--cache") => format!("Use {CACHE_VALUES}."),
         (None, "--pre") => {
             "Name the pre-release with a letter, then letters, digits or -, such as beta or rc."
                 .to_owned()
         }
-        (None, "--older-than") => "Use a number of days or hours, such as 7d or 12h.".to_owned(),
+        (None, "--older-than") => format!("Use {AGE_VALUES}."),
         (None, _) => help,
     };
     Failed::new("invalid-value", &message, hint)
@@ -1068,7 +1067,7 @@ fn show(given: &[String], failed: &Failed) {
 }
 
 fn age(text: &str) -> Result<Age, String> {
-    Age::parse(text).ok_or_else(|| "use a number of days or hours, such as 7d or 12h".to_owned())
+    Age::parse(text).ok_or_else(|| format!("use {AGE_VALUES}"))
 }
 
 impl From<&Compare> for axle_engine::compare::Compare {

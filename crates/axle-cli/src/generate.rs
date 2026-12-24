@@ -29,6 +29,7 @@ const FORM: Page = Page {
     logic: include_str!(concat!(env!("OUT_DIR"), "/form.js")),
     app: include_str!(concat!(env!("OUT_DIR"), "/form-app.js")),
 };
+static STOPPED: AtomicBool = AtomicBool::new(false);
 
 struct Shown {
     text: String,
@@ -76,20 +77,17 @@ pub(crate) fn run(options: &GenerateOptions) -> ExitCode {
         if let Ok(shown) = &done {
             let mut report = shown.json.clone();
             report["formatVersion"] = json!(crate::FORMAT_VERSION);
-            axle_ui::line(&serde_json::to_string_pretty(&report).unwrap_or_default());
+            axle_ui::line(&format!("{report:#}"));
             return ExitCode::SUCCESS;
         }
         return output::finish(done.map(|shown| shown.text), true);
     }
     if STOPPED.load(Ordering::Relaxed) {
         axle_ui::ask::note("Stopped. Nothing was written.");
-        return ExitCode::from(STOPPED_CODE);
+        return ExitCode::from(output::CANCELLED);
     }
     output::finish(done.map(|shown| shown.text), false)
 }
-
-static STOPPED: AtomicBool = AtomicBool::new(false);
-const STOPPED_CODE: u8 = 130;
 
 fn stopped() -> Failed {
     STOPPED.store(true, Ordering::Relaxed);
@@ -1019,7 +1017,6 @@ fn given(
 }
 
 fn ask(variable: &Variable, packages: &[String]) -> Result<String, Failed> {
-    let missing = stopped;
     if let Some(help) = &variable.help {
         axle_ui::ask::helped(help);
     }
@@ -1035,7 +1032,7 @@ fn ask(variable: &Variable, packages: &[String]) -> Result<String, Failed> {
     match variable.kind {
         VariableKind::YesNo => axle_ui::ask::confirm(&variable.prompt, default == YES)
             .map(|yes| if yes { YES } else { NO }.to_owned())
-            .ok_or_else(missing),
+            .ok_or_else(stopped),
         VariableKind::Choice => {
             let start = offered
                 .iter()
@@ -1043,7 +1040,7 @@ fn ask(variable: &Variable, packages: &[String]) -> Result<String, Failed> {
                 .unwrap_or_default();
             axle_ui::ask::select(&variable.prompt, &choices, start)
                 .map(|index| offered[index].clone())
-                .ok_or_else(missing)
+                .ok_or_else(stopped)
         }
         VariableKind::Choices => {
             let picked: Vec<usize> = axle_generate::split(&default)
@@ -1057,11 +1054,11 @@ fn ask(variable: &Variable, packages: &[String]) -> Result<String, Failed> {
                         .collect();
                     axle_generate::joined(&values)
                 })
-                .ok_or_else(missing)
+                .ok_or_else(stopped)
         }
         VariableKind::Text => axle_ui::ask::input(&variable.prompt, &default, |value| {
             variable.check(value, packages)
         })
-        .ok_or_else(missing),
+        .ok_or_else(stopped),
     }
 }

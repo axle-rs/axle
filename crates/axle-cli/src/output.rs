@@ -5,6 +5,7 @@ use axle_engine::edits::Change;
 use axle_ui::BOLD;
 use serde_json::json;
 
+pub(crate) const CANCELLED: u8 = 130;
 pub(crate) const NOT_WRITTEN: &str = "Nothing was written, because of --dry-run.";
 
 pub(crate) fn counted(count: usize, noun: &str) -> String {

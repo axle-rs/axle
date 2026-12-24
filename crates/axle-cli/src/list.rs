@@ -49,8 +49,7 @@ pub(crate) fn run(options: &ListOptions) -> ExitCode {
                 }
                 (Some(names), false) => tasks(&workspace, &config, &chosen, names),
                 (None, true) => {
-                    serde_json::to_string_pretty(&listing(&workspace, &config, &chosen))
-                        .unwrap_or_default()
+                    format!("{:#}", listing(&workspace, &config, &chosen))
                 }
                 (None, false) => summary(&workspace, &chosen),
             })

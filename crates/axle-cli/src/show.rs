@@ -148,15 +148,15 @@ fn rows(script: &str, task: &Task, scripts: &Map<String, Value>) -> Vec<Row> {
         .collect();
     rows.push(command(script, task, scripts));
     rows.extend(listed("arguments", task.arguments.as_ref()));
+    rows.extend(listed(
+        "fallbackArguments",
+        task.fallback_arguments.as_ref(),
+    ));
     let inputs = task.inputs.as_ref().map(|found| Sourced {
         value: found.value.iter().map(ToString::to_string).collect(),
         from: found.from.clone(),
         adds_to: found.adds_to.clone(),
     });
-    rows.extend(listed(
-        "fallbackArguments",
-        task.fallback_arguments.as_ref(),
-    ));
     rows.extend(listed("inputs", inputs.as_ref()));
     rows.extend(listed("testFiles", task.test_files.as_ref()));
     rows.push(

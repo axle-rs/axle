@@ -8,9 +8,8 @@ use axle_run::{Event, Status};
 use axle_task_graph::Plan;
 use serde_json::{Value, json};
 
-use crate::page::Page;
+use crate::page::{FOLDER, Page};
 
-const FOLDER: &str = ".axle";
 const PAGE: Page = Page {
     html: include_str!("../../../inspector/src/page.html"),
     style: include_str!("../../../inspector/src/style.css"),

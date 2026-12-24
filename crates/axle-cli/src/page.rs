@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+pub(crate) const FOLDER: &str = ".axle";
 const LOGO: &str = include_str!("../../../website/src/assets/logo.svg");
 const TOKENS: &str = include_str!("../../../website/src/styles/tokens.css");
 

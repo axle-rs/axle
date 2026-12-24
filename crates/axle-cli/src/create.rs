@@ -10,10 +10,10 @@ use axle_ui::BOLD;
 use axle_ui::ask::{self, Choice};
 
 use crate::arguments::{Ci, CreateOptions, FormatterChoice, LinterChoice, Manager};
+use crate::output;
 
 const DEFAULT_FOLDER: &str = "my-monorepo";
 const DEFAULT_TEMPLATE: &str = "empty";
-const CANCELLED: u8 = 130;
 
 enum Stop {
     Failed(Failed),
@@ -42,7 +42,7 @@ pub(crate) fn run(options: &CreateOptions) -> ExitCode {
         }
         Err(Stop::Cancelled) => {
             ask::note("Stopped. Nothing was created.");
-            ExitCode::from(CANCELLED)
+            ExitCode::from(output::CANCELLED)
         }
     }
 }

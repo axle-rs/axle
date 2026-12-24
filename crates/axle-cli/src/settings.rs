@@ -8,14 +8,18 @@ use axle_config::{
     Access, Age, CacheMode, CheckInputs, CheckInputsWith, Concurrency, Config, Continue, EnvMode,
     LogOrder, OutputLogs, Run, Size, Source, Sourced, Timeout, Ui,
 };
-use axle_task_graph::Shard;
-use clap::ValueEnum;
-
 use axle_engine::Failed;
 use axle_engine::caching::{RemoteSettings, Settings};
 use axle_engine::remote;
+use axle_task_graph::Shard;
+use clap::ValueEnum;
 
 use crate::arguments::{self, Caching, RunOptions};
+
+pub(crate) const REMOTE_URL: &str = "AXLE_REMOTE_CACHE_URL";
+pub(crate) const REMOTE_TOKEN: &str = "AXLE_REMOTE_CACHE_TOKEN";
+const SIGNATURE_KEY: &str = "AXLE_REMOTE_CACHE_SIGNATURE_KEY";
+const ENCRYPTION_KEY: &str = "AXLE_REMOTE_CACHE_ENCRYPTION_KEY";
 
 #[derive(Debug)]
 pub(crate) struct Chosen {
@@ -95,9 +99,6 @@ fn named<T: ValueEnum + Clone>(
     )
 }
 
-const SIGNATURE_KEY: &str = "AXLE_REMOTE_CACHE_SIGNATURE_KEY";
-const ENCRYPTION_KEY: &str = "AXLE_REMOTE_CACHE_ENCRYPTION_KEY";
-
 const fn mode(access: Access, force: bool) -> Mode {
     Mode {
         read: access.read && !force,
@@ -143,15 +144,15 @@ fn remote(config: &Config, access: Access, force: bool) -> Result<Option<RemoteS
 
 pub(crate) fn place(config: &Config, mode: Mode) -> Result<Option<RemoteSettings>, Failed> {
     let found = &config.cache.remote;
-    let url = match variable("AXLE_REMOTE_CACHE_URL") {
-        Some(url) => Sourced::new(url, Source::Variable("AXLE_REMOTE_CACHE_URL")),
+    let url = match variable(REMOTE_URL) {
+        Some(url) => Sourced::new(url, Source::Variable(REMOTE_URL)),
         None => match &found.url {
             Some(url) => url.clone(),
             None => return Ok(None),
         },
     };
     let team = team(None, found.team.as_ref().map(|team| team.value.clone()))?;
-    let token = variable("AXLE_REMOTE_CACHE_TOKEN").or_else(|| {
+    let token = variable(REMOTE_TOKEN).or_else(|| {
         remote::Saved::new(variable)
             .ok()
             .and_then(|saved| saved.token(&url.value))
@@ -184,7 +185,7 @@ pub(crate) fn caching(caching: &Caching, config: &Config) -> Result<Settings, Fa
         "--cache",
         "AXLE_CACHE",
         CacheMode::parse,
-        "local: and remote: with rw, r, w or off, such as local:rw,remote:r, or none",
+        arguments::CACHE_VALUES,
         config.cache.mode.as_ref(),
     )?
     .map_or(CacheMode::DEFAULT, |found| found.value);
@@ -231,7 +232,7 @@ pub(crate) fn run(options: &RunOptions, config: &Config) -> Result<Chosen, Faile
         "--concurrency",
         "AXLE_CONCURRENCY",
         Concurrency::parse,
-        "a number such as 4, or a share such as 50%",
+        arguments::CONCURRENCY_VALUES,
         run.concurrency.as_ref(),
     )?
     .map_or_else(arguments::cores, |found| {
@@ -352,7 +353,7 @@ pub(crate) fn cache_folder(config: &Config) -> Result<Option<CacheFolder>, Faile
         "cache.maxAge",
         "AXLE_CACHE_MAX_AGE",
         Age::parse,
-        "a number of days or hours, such as 7d or 12h",
+        arguments::AGE_VALUES,
         config.cache.max_age.as_ref(),
     )?
     .unwrap_or_else(|| Sourced::new(Age(defaults.age), Source::Default));

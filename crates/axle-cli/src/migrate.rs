@@ -1,9 +1,10 @@
 use std::process::ExitCode;
 
-use crate::output::{self, NOT_WRITTEN};
-use crate::repository::{self, Plugins};
 use axle_engine::migrate::Planned;
 use axle_engine::{Failed, edits, migrate, plugins};
+
+use crate::output::{self, NOT_WRITTEN};
+use crate::repository::{self, Plugins};
 
 const PACKAGE_JSON: &str = "package.json";
 

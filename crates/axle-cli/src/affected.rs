@@ -196,9 +196,13 @@ fn explain_file(workspace: &Workspace, found: &Found, file: &str) -> String {
 
 pub(crate) fn why(target: &str, options: &Compare) -> ExitCode {
     let explained = repository::configured(Plugins::Required).and_then(|(workspace, config)| {
-        if target.contains('#') {
+        let compared = || {
             let found = compare::find(&workspace, &config, &options.into())?;
             warn(&found.warnings);
+            Ok::<_, Failed>(found)
+        };
+        if target.contains('#') {
+            let found = compared()?;
             let explained = axle_task_graph::why(&workspace, &config, target, &found.changed)
                 .map_err(Failed::from)?;
             let projects = config
@@ -215,13 +219,11 @@ pub(crate) fn why(target: &str, options: &Compare) -> ExitCode {
                 if !workspace.root.join(file).is_file() {
                     return Err(Failed::from(error));
                 }
-                let found = compare::find(&workspace, &config, &options.into())?;
-                warn(&found.warnings);
+                let found = compared()?;
                 return Ok(explain_file(&workspace, &found, file));
             }
         };
-        let found = compare::find(&workspace, &config, &options.into())?;
-        warn(&found.warnings);
+        let found = compared()?;
         Ok(explain(&workspace, &found, position))
     });
     output::finish(explained, false)

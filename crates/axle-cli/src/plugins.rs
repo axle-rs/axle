@@ -53,18 +53,7 @@ fn section(title: &str, listed: &[&Listed], used: &[PluginEntry]) -> Vec<String>
 pub(crate) fn run(json: bool) -> ExitCode {
     let used = match used() {
         Ok(used) => used,
-        Err(Failed {
-            code,
-            message,
-            hint,
-        }) => {
-            if json {
-                output::json_error(None, None, code, &message, &hint);
-            } else {
-                axle_ui::error(&message, &hint);
-            }
-            return ExitCode::FAILURE;
-        }
+        Err(failed) => return output::finish(Err(failed), json),
     };
     let all = catalog::plugins();
     if json {
@@ -80,14 +69,14 @@ pub(crate) fn run(json: bool) -> ExitCode {
             .iter()
             .map(|entry| json!({ "name": entry.name, "source": entry.source }))
             .collect();
-        axle_ui::line(
-            &serde_json::to_string_pretty(&json!({
+        axle_ui::line(&format!(
+            "{:#}",
+            json!({
                 "formatVersion": crate::FORMAT_VERSION,
                 "plugins": listed,
                 "used": used,
-            }))
-            .unwrap_or_default(),
-        );
+            })
+        ));
         return ExitCode::SUCCESS;
     }
     let (official, community): (Vec<&Listed>, Vec<&Listed>) =
@@ -106,9 +95,6 @@ pub(crate) fn run(json: bool) -> ExitCode {
             lines.push(format!("  {}  {DIM}{}{DIM:#}", entry.name, entry.source));
         }
     }
-    axle_ui::line(&lines.join(
-        "
-",
-    ));
+    axle_ui::line(&lines.join("\n"));
     ExitCode::SUCCESS
 }

@@ -9,12 +9,10 @@ use axle_ui::BOLD;
 
 use crate::output;
 use crate::repository::{self, Plugins};
-use crate::settings::{self, variable};
-
-const TOKEN_VARIABLE: &str = "AXLE_REMOTE_CACHE_TOKEN";
+use crate::settings::{self, REMOTE_TOKEN, REMOTE_URL, variable};
 
 fn given_url(given: Option<String>) -> Option<String> {
-    given.or_else(|| variable("AXLE_REMOTE_CACHE_URL"))
+    given.or_else(|| variable(REMOTE_URL))
 }
 
 fn configured_url(config: &Config) -> Result<String, Failed> {
@@ -117,9 +115,9 @@ fn logout(url: Option<String>) -> Result<String, Failed> {
             remote::key(&url)
         )
     };
-    if variable(TOKEN_VARIABLE).is_some() {
+    if variable(REMOTE_TOKEN).is_some() {
         text.push(' ');
-        text.push_str(TOKEN_VARIABLE);
+        text.push_str(REMOTE_TOKEN);
         text.push_str(" is still set.");
     }
     Ok(text)
@@ -133,7 +131,7 @@ fn link(url: &str, team: Option<&str>) -> Result<String, Failed> {
         format!(" for the team {BOLD}{team}{BOLD:#}")
     });
     let next = if remote::kind(&linked.url) == Kind::Server {
-        format!(" Log in with axle login, or set {TOKEN_VARIABLE} in CI.")
+        format!(" Log in with axle login, or set {REMOTE_TOKEN} in CI.")
     } else {
         String::new()
     };

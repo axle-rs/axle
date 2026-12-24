@@ -100,7 +100,7 @@ fn clean_remote(older_than: Option<Duration>, yes: bool) -> Result<String, Faile
         Failed::new(
             "remote-cache-not-set",
             &"no remote cache is set up",
-            "Add one with axle link, or set AXLE_REMOTE_CACHE_URL.",
+            format!("Add one with axle link, or set {}.", settings::REMOTE_URL),
         )
     })?;
     let url = remote::key(&settings.url.value);

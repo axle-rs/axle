@@ -191,10 +191,7 @@ pub(crate) fn run(query: &[String], json: bool) -> ExitCode {
         search(&query)
     };
     if json {
-        axle_ui::line(
-            &serde_json::to_string_pretty(&report(&query, &found))
-                .expect("a report always serializes to JSON"),
-        );
+        axle_ui::line(&format!("{:#}", report(&query, &found)));
     } else {
         axle_ui::line(&text(&query, &found));
     }

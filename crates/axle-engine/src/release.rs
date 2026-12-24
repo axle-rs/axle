@@ -15,11 +15,10 @@ use jsonc_parser::ParseOptions;
 use jsonc_parser::cst::{CstInputValue, CstObject, CstRootNode};
 use serde_json::Value;
 
-use crate::edits::{self, Change};
+use crate::edits::{self, Change, DEPENDENCY_FIELDS, MANIFEST};
 use crate::failed::Failed;
 use crate::git::git;
 
-pub(crate) const MANIFEST: &str = "package.json";
 pub(crate) const CHANGELOG: &str = "CHANGELOG.md";
 const CHANGES: &str = ".changes";
 const COMMAND: &str = "axle release";
@@ -27,13 +26,6 @@ const README: &str = "README.md";
 const NAME: &str = "{name}";
 const VERSION: &str = "{version}";
 const RUNTIME: [&str; 3] = ["dependencies", "peerDependencies", "optionalDependencies"];
-const RANGES: [&str; 4] = [
-    "dependencies",
-    "devDependencies",
-    "peerDependencies",
-    "optionalDependencies",
-];
-
 #[derive(Debug, Clone)]
 pub(crate) struct Releasable {
     pub(crate) name: String,
@@ -426,9 +418,7 @@ fn updated_lockfile(workspace: &Workspace, plan: &Plan) -> Result<Option<&'stati
         .changes
         .iter()
         .any(|change| change.file.rsplit('/').next() == Some(MANIFEST));
-    let classic = lockfile == "yarn.lock"
-        && fs::read_to_string(root.join(lockfile))
-            .is_ok_and(|text| axle_lockfiles::yarn_classic(&text));
+    let classic = lockfile == crate::YARN_LOCK && crate::yarn_classic(root);
     if !manifests || classic || !root.join(lockfile).is_file() {
         return Ok(None);
     }
@@ -963,7 +953,7 @@ fn manifest(
     {
         version.set_value(CstInputValue::String(to.to_string()));
     }
-    for section in RANGES {
+    for section in DEPENDENCY_FIELDS {
         if let Some(listed) = top
             .get(section)
             .and_then(|property| property.value())
@@ -1075,11 +1065,7 @@ fn mistaken(file: &str, reason: &str) -> Failed {
 }
 
 fn broken(file: &str, reason: &str) -> Failed {
-    Failed::new(
-        "file-has-a-mistake",
-        &format!("{file} has a mistake: {reason}"),
-        format!("Fix {file}, then run axle release again."),
-    )
+    edits::mistaken(file, reason, "axle release")
 }
 
 fn committed(root: &Path, arguments: &[&str]) -> Result<(), Failed> {

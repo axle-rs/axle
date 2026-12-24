@@ -17,6 +17,10 @@ use serde::Serialize;
 
 use crate::failed::Failed;
 
+const SYNCING: &str = "syncing files";
+const CHECKING: &str = "checking the repository";
+const UPGRADING: &str = "upgrading the repository";
+
 #[derive(Debug, Default)]
 pub struct Running {
     sessions: Vec<Session>,
@@ -64,15 +68,7 @@ pub fn batchers(
     root: &Path,
     config: &Config,
 ) -> Result<BTreeMap<String, Arc<dyn Batcher>>, Failed> {
-    config
-        .plugins
-        .iter()
-        .filter(|entry| {
-            entry
-                .capabilities
-                .iter()
-                .any(|capability| capability == BATCH)
-        })
+    able(config, BATCH)
         .map(|entry| {
             let batch = Batch::new(plugin(root, entry)?, root.to_path_buf());
             Ok((
@@ -137,10 +133,6 @@ impl Running {
         notices
     }
 }
-
-const SYNCING: &str = "syncing files";
-const CHECKING: &str = "checking the repository";
-const UPGRADING: &str = "upgrading the repository";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Wanted {

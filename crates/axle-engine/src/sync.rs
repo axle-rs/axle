@@ -192,23 +192,13 @@ fn flattened(object: &CstNode) {
 }
 
 fn target(base: &str, path: &str) -> Option<String> {
-    let mut parts: Vec<&str> = base.split('/').filter(|part| !part.is_empty()).collect();
-    for part in path.split(['/', '\\']) {
-        match part {
-            "" | "." => {}
-            ".." => {
-                parts.pop()?;
-            }
-            part => parts.push(part),
-        }
+    let found = edits::normalized(base, &path.replace('\\', "/"))?;
+    let (folder, last) = found.rsplit_once('/').unwrap_or(("", &found));
+    if last.to_ascii_lowercase().ends_with(".json") {
+        Some(folder.to_owned())
+    } else {
+        Some(found)
     }
-    if parts
-        .last()
-        .is_some_and(|last| last.to_ascii_lowercase().ends_with(".json"))
-    {
-        parts.pop();
-    }
-    Some(parts.join("/"))
 }
 
 fn relative(base: &str, folder: &str) -> String {
@@ -229,9 +219,5 @@ fn relative(base: &str, folder: &str) -> String {
 }
 
 fn mistake(file: &str, reason: &str) -> Failed {
-    Failed::new(
-        "file-has-a-mistake",
-        &format!("{file} has a mistake: {reason}"),
-        format!("Fix {file}, then run axle sync again."),
-    )
+    edits::mistaken(file, reason, "axle sync")
 }

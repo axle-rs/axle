@@ -1,6 +1,5 @@
 use std::collections::BTreeMap;
 use std::fmt::Write;
-use std::fs;
 
 use axle_config::Config;
 use axle_generate::Variable;
@@ -213,9 +212,7 @@ fn languages(config: &Config) -> Vec<Language> {
 impl Tools {
     fn of(workspace: &Workspace, config: &Config) -> Self {
         let manager = workspace.package_manager;
-        let yarn_one = manager == PackageManager::Yarn
-            && fs::read_to_string(workspace.root.join("yarn.lock"))
-                .is_ok_and(|lockfile| axle_lockfiles::yarn_classic(&lockfile));
+        let yarn_one = manager == PackageManager::Yarn && crate::yarn_classic(&workspace.root);
         let install = match manager {
             PackageManager::Pnpm => "pnpm install --frozen-lockfile",
             PackageManager::Npm => "npm ci",

@@ -1,19 +1,11 @@
 use axle_boundaries::Import;
 use axle_repository::Workspace;
 
+use crate::app::parent;
+use crate::edits;
+
 pub(crate) fn resolved(file: &str, specifier: &str) -> Option<String> {
-    let mut parts: Vec<&str> = file.split('/').collect();
-    parts.pop();
-    for part in specifier.split('/') {
-        match part {
-            "." | "" => {}
-            ".." => {
-                parts.pop()?;
-            }
-            _ => parts.push(part),
-        }
-    }
-    Some(parts.join("/"))
+    edits::normalized(parent(file), specifier)
 }
 
 pub(crate) fn scanned(workspace: &Workspace, ignored: &[String]) -> Vec<(String, String)> {

@@ -7,6 +7,18 @@ use similar::TextDiff;
 use crate::failed::Failed;
 
 const STAGED: &str = ".axle-new";
+pub(crate) const CONFIG: &str = "axle.toml";
+pub(crate) const MANIFEST: &str = "package.json";
+pub(crate) const PNPM_WORKSPACE: &str = "pnpm-workspace.yaml";
+pub(crate) const GITIGNORE: &str = ".gitignore";
+pub(crate) const APPS: &str = "apps";
+pub(crate) const PACKAGES: &str = "packages";
+pub(crate) const DEPENDENCY_FIELDS: [&str; 4] = [
+    "dependencies",
+    "devDependencies",
+    "peerDependencies",
+    "optionalDependencies",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
@@ -111,14 +123,24 @@ pub(crate) fn not_written(file: &str, error: &io::Error) -> Failed {
     )
 }
 
+pub(crate) fn not_written_by(path: &Path, error: &io::Error, command: &str) -> Failed {
+    Failed::new(
+        "file-not-written",
+        &format!("couldn't write {}: {error}", path.display()),
+        format!("Check that the folder can be written to, then run {command} again."),
+    )
+}
+
+pub(crate) fn mistaken(file: &str, reason: &str, command: &str) -> Failed {
+    Failed::new(
+        "file-has-a-mistake",
+        &format!("{file} has a mistake: {reason}"),
+        format!("Fix {file}, then run {command} again."),
+    )
+}
+
 pub fn copy_folder(from: &Path, to: &Path, skipped: &[&str], command: &str) -> Result<(), Failed> {
-    let not_copied = |path: &Path, error: &io::Error| {
-        Failed::new(
-            "file-not-written",
-            &format!("couldn't write {}: {error}", path.display()),
-            format!("Check that the folder can be written to, then run {command} again."),
-        )
-    };
+    let not_copied = |path: &Path, error: &io::Error| not_written_by(path, error, command);
     let entries = fs::read_dir(from)
         .map_err(|error| unreadable(&from.display().to_string(), &error, command))?;
     fs::create_dir_all(to).map_err(|error| not_copied(to, &error))?;
@@ -136,8 +158,6 @@ pub fn copy_folder(from: &Path, to: &Path, skipped: &[&str], command: &str) -> R
     }
     Ok(())
 }
-
-pub(crate) const CONFIG: &str = "axle.toml";
 
 pub(crate) fn config(root: &Path) -> Result<(Option<String>, toml_edit::DocumentMut), Failed> {
     let before = match fs::read_to_string(root.join(CONFIG)) {
@@ -220,6 +240,20 @@ pub(crate) fn unreadable(file: &str, error: &io::Error, command: &str) -> Failed
         &format!("couldn't read {file}: {error}"),
         format!("Check that {file} can be read, then run {command} again."),
     )
+}
+
+pub(crate) fn normalized(folder: &str, path: &str) -> Option<String> {
+    let mut parts: Vec<&str> = folder.split('/').filter(|part| !part.is_empty()).collect();
+    for part in path.split('/') {
+        match part {
+            "." | "" => {}
+            ".." => {
+                parts.pop()?;
+            }
+            _ => parts.push(part),
+        }
+    }
+    Some(parts.join("/"))
 }
 
 pub(crate) fn joined(folder: &str, file: &str) -> String {

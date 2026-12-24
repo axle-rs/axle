@@ -13,6 +13,7 @@ use axle_repository::Workspace;
 use axle_run::{CacheSource, Checked, Line, Notice, Saved};
 use axle_task_graph::{Plan, ROOT, Request, Task, TaskKind};
 
+use crate::edits::GITIGNORE;
 use crate::failed::Failed;
 use crate::{commands, compare};
 
@@ -64,6 +65,7 @@ const PASSED_ON: [&str; 44] = [
     "no_proxy",
     "SSH_AUTH_SOCK",
 ];
+const NODE_VERSION: &str = "node.json";
 
 #[derive(Debug)]
 pub struct Settings {
@@ -175,7 +177,7 @@ fn fresh(folder: &Path) -> bool {
 }
 
 pub fn ignored(folder: &Path) {
-    let file = folder.join(".gitignore");
+    let file = folder.join(GITIGNORE);
     if !file.exists() {
         let _ = fs::create_dir_all(folder);
         let _ = fs::write(file, "*\n");
@@ -819,8 +821,6 @@ fn changed_its_inputs(files: &[String]) -> Notice {
         "Run the task that changes these files before the others, such as a formatter, or set cache = false for it in axle.toml.",
     )
 }
-
-const NODE_VERSION: &str = "node.json";
 
 fn rooted(task: &Task) -> bool {
     task.config.outputs().is_some_and(|globs| {

@@ -10,21 +10,18 @@ use flate2::read::GzDecoder;
 use jsonc_parser::ParseOptions;
 use jsonc_parser::cst::{CstInputValue, CstRootNode};
 use serde::Deserialize;
-use ureq::Agent;
 
-use crate::edits;
+use crate::edits::{self, MANIFEST, PNPM_WORKSPACE};
 use crate::failed::Failed;
 use crate::generate;
+use crate::http;
 use crate::repository::{self, Plugins};
 use crate::tooling::{self, Formatter, Linter};
 
 const TEMPLATES_VARIABLE: &str = "AXLE_TEMPLATES";
 const REPOSITORY: &str = "axle-rs/axle-templates";
-const GITHUB_API: &str = "https://api.github.com";
 const UNREACHABLE_HINT: &str = "Check your connection. If you have access to the repository, sign in with gh auth login or set GITHUB_TOKEN.";
 const INDEX: &str = "templates.json";
-const PACKAGE_JSON: &str = "package.json";
-const PNPM_WORKSPACE: &str = "pnpm-workspace.yaml";
 const YARN_IGNORED: &str =
     ".yarn/*\n!.yarn/patches\n!.yarn/plugins\n!.yarn/releases\n!.yarn/sdks\n!.yarn/versions\n";
 const README: &str = "README.md";
@@ -188,14 +185,8 @@ fn download() -> Result<Vec<u8>, Failed> {
 
 fn tarball(repository: &str, references: &[String]) -> Result<Vec<u8>, Failed> {
     let unreachable = |reason: &str| unreachable_from(repository, reason);
-    let agent: Agent = Agent::config_builder()
-        .http_status_as_error(false)
-        .timeout_global(Some(WAIT))
-        .tls_config(axle_cache::tls())
-        .user_agent(concat!("axle/", env!("CARGO_PKG_VERSION")))
-        .build()
-        .into();
-    let api = std::env::var("GITHUB_API_URL").unwrap_or_else(|_| GITHUB_API.to_owned());
+    let agent = http::agent(WAIT);
+    let api = http::github_api();
     let token = token();
     for reference in references {
         let url = format!(
@@ -340,11 +331,7 @@ pub fn templates() -> Result<Templates, Failed> {
 }
 
 fn not_written(file: &Path, error: &std::io::Error) -> Failed {
-    Failed::new(
-        "file-not-written",
-        &format!("couldn't write {}: {error}", file.display()),
-        "Check that the folder can be written to, then run axle create again.",
-    )
+    edits::not_written_by(file, error, "axle create")
 }
 
 fn copy_folder(from: &Path, to: &Path) -> Result<(), Failed> {
@@ -516,9 +503,9 @@ fn manifest(
     version: Option<&str>,
     folders: &[String],
 ) -> Result<(), Failed> {
-    let file = target.join(PACKAGE_JSON);
+    let file = target.join(MANIFEST);
     let text = fs::read_to_string(&file)
-        .map_err(|error| edits::unreadable(PACKAGE_JSON, &error, "axle create"))?;
+        .map_err(|error| edits::unreadable(MANIFEST, &error, "axle create"))?;
     let root = CstRootNode::parse(&text, &ParseOptions::default())
         .map_err(|error| invalid(&file, &error.to_string()))?;
     let object = root
@@ -606,14 +593,8 @@ pub fn write(
         .map_or_default(|name| name.to_string_lossy().into_owned());
     let folders = folders(target)?;
     manifest(target, &name, manager, version, &folders)?;
-    if manager != PackageManager::Pnpm {
-        let file = target.join(PNPM_WORKSPACE);
-        if file.is_file() {
-            fs::remove_file(&file).map_err(|error| not_written(&file, &error))?;
-        }
-    }
+    let file = target.join(PNPM_WORKSPACE);
     if manager == PackageManager::Pnpm {
-        let file = target.join(PNPM_WORKSPACE);
         let mut text = fs::read_to_string(&file).unwrap_or_default();
         if !text.contains("minimumReleaseAgeExclude") {
             if !text.is_empty() && !text.ends_with('\n') {
@@ -622,6 +603,8 @@ pub fn write(
             text.push_str("minimumReleaseAgeExclude:\n    - '@axle-rs/*'\n");
             fs::write(&file, text).map_err(|error| not_written(&file, &error))?;
         }
+    } else if file.is_file() {
+        fs::remove_file(&file).map_err(|error| not_written(&file, &error))?;
     }
     if manager == PackageManager::Yarn && version.is_none_or(|version| !version.starts_with("1.")) {
         let file = target.join(".yarnrc.yml");
@@ -660,7 +643,7 @@ pub fn write(
 }
 
 fn root_scripts(target: &Path) -> Vec<String> {
-    fs::read_to_string(target.join(PACKAGE_JSON))
+    fs::read_to_string(target.join(MANIFEST))
         .ok()
         .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
         .and_then(|manifest| {

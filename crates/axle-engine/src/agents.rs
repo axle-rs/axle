@@ -8,7 +8,7 @@ use crate::{ci, installs_axle};
 
 const SERVER: &str = "axle";
 const LAUNCHER: &str = "node_modules/@axle-rs/axle/bin/axle.js";
-const PLUG_N_PLAY: &str = ".pnp.cjs";
+const PLUG_AND_PLAY: &str = ".pnp.cjs";
 const WORKSPACE_FOLDER: &str = "${workspaceFolder}";
 const COMMAND: &str = "axle setup agents";
 const AGENTS_FILE: &str = "AGENTS.md";
@@ -138,7 +138,7 @@ fn launcher(workspace: &Workspace) -> (&'static str, Vec<&'static str>) {
         return ("axle", vec!["mcp"]);
     }
     if workspace.package_manager == PackageManager::Yarn
-        && workspace.root.join(PLUG_N_PLAY).exists()
+        && workspace.root.join(PLUG_AND_PLAY).exists()
     {
         return ("yarn", vec!["axle", "mcp"]);
     }

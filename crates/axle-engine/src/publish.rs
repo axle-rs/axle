@@ -1,5 +1,4 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -14,11 +13,11 @@ use ureq::Agent;
 use crate::edits;
 use crate::failed::Failed;
 use crate::git::git;
+use crate::http;
 use crate::npmrc::Npmrc;
 use crate::plugins;
 use crate::release::{self, Releasable};
 
-const GITHUB_API: &str = "https://api.github.com";
 const GITLAB_API: &str = "https://gitlab.com/api/v4";
 const WAIT: Duration = Duration::from_secs(60);
 
@@ -37,13 +36,7 @@ pub fn publish(
                 .to_owned(),
         ]);
     }
-    let agent: Agent = Agent::config_builder()
-        .http_status_as_error(false)
-        .timeout_global(Some(WAIT))
-        .tls_config(axle_cache::tls())
-        .user_agent(concat!("axle/", env!("CARGO_PKG_VERSION")))
-        .build()
-        .into();
+    let agent = http::agent(WAIT);
     let mut lines = to_registry(&agent, workspace, &chosen, dry_run)?;
     lines.extend(through_plugins(root, config, &chosen, dry_run)?);
     if let Some(hosting) = config.release.hosting {
@@ -235,10 +228,7 @@ fn published(agent: &Agent, root: &Path, package: &Releasable) -> Result<bool, F
 fn publisher(workspace: &Workspace) -> Vec<&'static str> {
     match workspace.package_manager {
         PackageManager::Pnpm => vec!["pnpm", "publish", "--no-git-checks"],
-        PackageManager::Yarn
-            if !fs::read_to_string(workspace.root.join("yarn.lock"))
-                .is_ok_and(|lockfile| axle_lockfiles::yarn_classic(&lockfile)) =>
-        {
+        PackageManager::Yarn if !crate::yarn_classic(&workspace.root) => {
             vec!["yarn", "npm", "publish"]
         }
         PackageManager::Bun => vec!["bun", "publish"],
@@ -302,7 +292,7 @@ impl Host {
         match hosting {
             Hosting::Github => Self {
                 place: "GitHub",
-                api: std::env::var("GITHUB_API_URL").unwrap_or_else(|_| GITHUB_API.to_owned()),
+                api: http::github_api(),
                 token: std::env::var("GITHUB_TOKEN").ok(),
                 header: "Authorization",
                 variable: "GITHUB_TOKEN",

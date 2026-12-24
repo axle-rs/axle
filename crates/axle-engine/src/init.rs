@@ -6,7 +6,7 @@ use axle_repository::json;
 use axle_repository::{Error, Workspace};
 
 use crate::PACKAGE;
-use crate::edits::{CONFIG, Change};
+use crate::edits::{CONFIG, Change, GITIGNORE, MANIFEST};
 use crate::failed::Failed;
 
 pub(crate) const SCHEMA: &str = "#:schema ./node_modules/@axle-rs/axle/axle.schema.json\n";
@@ -42,7 +42,7 @@ pub fn plan(workspace: &Workspace, force: bool) -> Result<Planned, Failed> {
 }
 
 fn dependency(root: &Path) -> Result<Option<Change>, Failed> {
-    let file = "package.json";
+    let file = MANIFEST;
     let Some(text) = existing(root, file)? else {
         return Ok(None);
     };
@@ -71,7 +71,7 @@ fn dependency(root: &Path) -> Result<Option<Change>, Failed> {
 }
 
 fn ignored(root: &Path) -> Result<Option<Change>, Failed> {
-    let file = ".gitignore";
+    let file = GITIGNORE;
     let before = existing(root, file)?;
     let text = before.as_deref().unwrap_or_default();
     let listed = text.lines().any(|line| {

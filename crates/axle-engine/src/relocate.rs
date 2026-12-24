@@ -9,6 +9,7 @@ use axle_repository::{Package, Workspace};
 use jsonc_parser::ParseOptions;
 use jsonc_parser::cst::CstRootNode;
 
+use crate::app::parent;
 use crate::edits::{self, Change};
 use crate::failed::Failed;
 
@@ -81,20 +82,6 @@ fn package<'a>(
     Ok(found)
 }
 
-fn normalized(folder: &str, path: &str) -> Option<String> {
-    let mut parts: Vec<&str> = folder.split('/').filter(|part| !part.is_empty()).collect();
-    for part in path.split('/') {
-        match part {
-            "." | "" => {}
-            ".." => {
-                parts.pop()?;
-            }
-            _ => parts.push(part),
-        }
-    }
-    Some(parts.join("/"))
-}
-
 fn within(path: &str, folder: &str) -> bool {
     path == folder
         || path
@@ -150,7 +137,7 @@ fn rewritten(folder: &str, value: &str, from: &str, to: &str) -> Option<String> 
         return None;
     }
     let dotted = path.starts_with("./") || path.starts_with("../") || path == "." || path == "..";
-    let target = normalized(folder, path)?;
+    let target = edits::normalized(folder, path)?;
     let new_folder = moved(folder, from, to).unwrap_or_else(|| folder.to_owned());
     let new_target = moved(&target, from, to).unwrap_or_else(|| target.clone());
     if new_folder == folder && new_target == target {
@@ -234,10 +221,6 @@ fn config_files(workspace: &Workspace) -> Vec<String> {
         files.extend(names.into_iter().map(|name| edits::joined(&folder, &name)));
     }
     files
-}
-
-fn parent(file: &str) -> &str {
-    file.rsplit_once('/').map_or("", |(parent, _)| parent)
 }
 
 fn read(workspace: &Workspace, file: &str, generator: &str) -> Result<String, Failed> {
@@ -370,7 +353,8 @@ fn dependents(workspace: &Workspace, name: &str) -> Vec<String> {
 fn without_references(text: &str, folder: &str, from: &str) -> Option<String> {
     let root = CstRootNode::parse(text, &ParseOptions::default()).ok()?;
     let object = root.object_value()?;
-    let inside = |value: &str| normalized(folder, value).is_some_and(|path| within(&path, from));
+    let inside =
+        |value: &str| edits::normalized(folder, value).is_some_and(|path| within(&path, from));
     if let Some(references) = object
         .get("references")
         .and_then(|property| property.value())
@@ -440,7 +424,7 @@ pub fn plan_remove(workspace: &Workspace, name: &str) -> Result<Relocation, Fail
         let tsconfig = file
             .rsplit('/')
             .next()
-            .is_some_and(|name| json(name) && name != "package.json");
+            .is_some_and(|name| json(name) && name != edits::MANIFEST);
         if within(&file, &from) || !tsconfig {
             continue;
         }

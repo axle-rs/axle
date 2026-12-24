@@ -12,6 +12,7 @@ use axle_task_access::Sandbox;
 use axle_task_graph::Plan;
 
 use crate::caching::Planned;
+use crate::edits::MANIFEST;
 use crate::prune::INSTALL_FILES;
 
 const PLUG_AND_PLAY: [&str; 2] = [".pnp.cjs", ".pnp.loader.mjs"];
@@ -84,7 +85,7 @@ impl Declared {
                             folder => vec![format!("{folder}/**")],
                         }),
                     skip: planned.skip.clone(),
-                    package: task.folder.join("package.json"),
+                    package: task.folder.join(MANIFEST),
                     checked: planned.inputs().is_some(),
                 })
                 .collect(),

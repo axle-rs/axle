@@ -7,15 +7,11 @@ use jsonc_parser::ParseOptions;
 use jsonc_parser::cst::{CstInputValue, CstNode, CstRootNode};
 
 use crate::create;
-use crate::edits::{self, Change};
+use crate::edits::{self, APPS, Change, GITIGNORE, MANIFEST, PACKAGES};
 use crate::failed::Failed;
 use crate::generate;
 use crate::tooling::{self, Linkable, Shared};
 
-const APPS: &str = "apps";
-const PACKAGES: &str = "packages";
-const PACKAGE_JSON: &str = "package.json";
-const GITIGNORE: &str = ".gitignore";
 const SKIPPED: [&str; 16] = [
     "node_modules",
     ".git",
@@ -334,8 +330,8 @@ pub fn scaffold(workspace: &Workspace, command: &[String], folder: &str) -> Resu
             |code| format!("it stopped with exit code {code}"),
         )));
     }
-    if !workspace.root.join(folder).join(PACKAGE_JSON).is_file() {
-        return Err(failed(format!("it wrote no {folder}/{PACKAGE_JSON}")));
+    if !workspace.root.join(folder).join(MANIFEST).is_file() {
+        return Err(failed(format!("it wrote no {folder}/{MANIFEST}")));
     }
     Ok(())
 }
@@ -349,11 +345,7 @@ fn unreadable(path: &Path, error: &std::io::Error) -> Failed {
 }
 
 fn not_written(path: &Path, error: &std::io::Error) -> Failed {
-    Failed::new(
-        "file-not-written",
-        &format!("couldn't write {}: {error}", path.display()),
-        "Check that the folder can be written to, then run axle generate again.",
-    )
+    edits::not_written_by(path, error, "axle generate")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -398,7 +390,7 @@ pub fn copied(workspace: &Workspace, source: &str) -> Result<Copied, Failed> {
         return Ok(Copied::Package(workspace.root.join(package.path.as_str())));
     }
     let folder = workspace.root.join(source);
-    if folder.join(PACKAGE_JSON).is_file() {
+    if folder.join(MANIFEST).is_file() {
         return Ok(Copied::Package(folder));
     }
     Err(Failed::new(
@@ -414,12 +406,12 @@ pub fn from_template(workspace: &Workspace, path: &str, folder: &str) -> Result<
     taken(workspace, folder)?;
     let target = workspace.root.join(folder);
     create::download_template(path, &target, &SKIPPED)?;
-    if target.join(PACKAGE_JSON).is_file() {
+    if target.join(MANIFEST).is_file() {
         tooling::without_linter(&target, Shared::of(workspace).linter())
     } else {
         Err(Failed::new(
             "templates-unreachable",
-            &format!("the Axle templates have no {path}/{PACKAGE_JSON}"),
+            &format!("the Axle templates have no {path}/{MANIFEST}"),
             "Update Axle, whose templates may have moved, then run axle generate again.",
         ))
     }
@@ -436,12 +428,12 @@ pub fn copy(workspace: &Workspace, source: &Copied, folder: &str) -> Result<(), 
             path,
         } => {
             create::download_folder(repository, reference.as_deref(), path, &target, &SKIPPED)?;
-            if target.join(PACKAGE_JSON).is_file() {
+            if target.join(MANIFEST).is_file() {
                 Ok(())
             } else {
                 Err(Failed::new(
                     "copy-source-unknown",
-                    &format!("github.com/{repository}/{path} has no {PACKAGE_JSON}"),
+                    &format!("github.com/{repository}/{path} has no {MANIFEST}"),
                     "Give the address of a folder that holds a package.",
                 ))
             }
@@ -597,7 +589,7 @@ fn linked_at(linkable: &Linkable<'_>, name: &str, folder: &str) -> Result<Linkin
         };
         removed.map_err(|error| not_written(&path, &error))?;
     }
-    edit(&target.join(PACKAGE_JSON), |root| {
+    edit(&target.join(MANIFEST), |root| {
         if let Some(object) = root.object_value() {
             match object.get("name") {
                 Some(property) => property.set_value(CstInputValue::String(name.to_owned())),

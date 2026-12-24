@@ -38,6 +38,10 @@ const CTRL_C: &[u8] = &[3];
 const CURSOR_QUERY: &[u8] = b"\x1b[6n";
 const CURSOR_ANSWER: &[u8] = b"\x1b[1;1R";
 const RESET: &str = "\x1b[0m";
+const DEFAULT: Size = Size {
+    rows: 24,
+    columns: 80,
+};
 
 pub(crate) struct Console {
     size: Mutex<Size>,
@@ -251,11 +255,6 @@ fn line(text: &str) -> String {
         text.to_owned()
     }
 }
-
-const DEFAULT: Size = Size {
-    rows: 24,
-    columns: 80,
-};
 
 pub(crate) fn builder(command: &Command, strict: bool) -> CommandBuilder {
     let mut builder = CommandBuilder::new(command.get_program());

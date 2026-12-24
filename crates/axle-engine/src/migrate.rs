@@ -146,9 +146,5 @@ fn presets(root: &Path, file: &str, text: &str) -> Vec<String> {
 }
 
 fn mistake(file: &str, reason: &str) -> Failed {
-    Failed::new(
-        "file-has-a-mistake",
-        &format!("{file} has a mistake: {reason}"),
-        format!("Fix {file}, then run axle migrate again."),
-    )
+    edits::mistaken(file, reason, "axle migrate")
 }

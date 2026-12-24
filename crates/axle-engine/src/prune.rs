@@ -9,6 +9,7 @@ use axle_repository::{Kind, PackageKind, RelativePath, Workspace};
 
 use crate::Failed;
 use crate::compare::importers;
+use crate::edits::{self, MANIFEST};
 
 pub(crate) const INSTALL_FILES: [&str; 9] = [
     "package.json",
@@ -169,10 +170,7 @@ fn clean_up(created: Option<&Path>, target: &Path) {
 }
 
 fn manifest(folder: &str) -> String {
-    match axle_paths::prefix(folder) {
-        "" => "package.json".to_owned(),
-        folder => format!("{folder}/package.json"),
-    }
+    edits::joined(axle_paths::prefix(folder), MANIFEST)
 }
 
 fn manifests(workspace: &Workspace) -> Result<BTreeMap<String, Manifest>, Failed> {

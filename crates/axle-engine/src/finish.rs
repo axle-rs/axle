@@ -8,14 +8,12 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::catalog;
-use crate::edits;
+use crate::edits::{self, MANIFEST, PNPM_WORKSPACE};
 use crate::failed::Failed;
 
-const PNPM_WORKSPACE: &str = "pnpm-workspace.yaml";
 const PNPM_STATE: &str = "node_modules/.modules.yaml";
 const ALLOW_BUILDS: &str = "allowBuilds:";
 const INDENT: &str = "    ";
-const PACKAGE_JSON: &str = "package.json";
 const FORMAT: &str = "format";
 const NEEDS_BUILD: [&str; 2] = ["cypress", "detox"];
 
@@ -214,7 +212,7 @@ fn list_builds(target: &Path, names: &[String], allowed: bool) -> Result<Vec<Str
 }
 
 fn manifest(target: &Path, folder: &str) -> Option<Value> {
-    let text = fs::read_to_string(target.join(folder).join(PACKAGE_JSON)).ok()?;
+    let text = fs::read_to_string(target.join(folder).join(MANIFEST)).ok()?;
     serde_json::from_str(&text).ok()
 }
 

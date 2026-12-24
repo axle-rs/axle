@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 use crate::app;
 use crate::catalog;
 use crate::ci::{self, CI};
-use crate::edits::Change;
+use crate::edits::{APPS, Change, GITIGNORE, MANIFEST, PACKAGES};
 use crate::failed::Failed;
 use crate::plugins;
 use crate::relocate::{self, MOVE, REMOVE};
@@ -30,9 +30,6 @@ const PACKAGE_DESCRIPTION: &str = "A new package in the workspace, ready to buil
 const APP_DESCRIPTION: &str = "A new app, from a framework's own tool, a copy, or empty";
 const PACKAGE_NAME: &str = "(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*";
 const TYPESCRIPT: &str = "typescript";
-const GITIGNORE: &str = ".gitignore";
-const PACKAGES: &str = "packages";
-const APPS: &str = "apps";
 const TSCONFIG_BASE: &str = "base.json";
 const PLUGIN: char = ':';
 pub const NAME: &str = "name";
@@ -377,7 +374,7 @@ fn custom(
 }
 
 fn module_kind(folder: &Path) -> String {
-    fs::read_to_string(folder.join("package.json"))
+    fs::read_to_string(folder.join(MANIFEST))
         .ok()
         .and_then(|text| serde_json::from_str::<Value>(&text).ok())
         .and_then(|manifest| manifest["type"].as_str().map(str::to_owned))
@@ -522,13 +519,11 @@ fn set_up_already(
     ))
 }
 
-fn project_folder(
+fn unused_name<'a>(
     workspace: &Workspace,
-    generator: &Generator,
-    creates: Creates,
-    values: &BTreeMap<String, String>,
-    folder: Option<&str>,
-) -> Result<String, Failed> {
+    generator: &str,
+    values: &'a BTreeMap<String, String>,
+) -> Result<&'a str, Failed> {
     let name = values.get(NAME).map_or("", String::as_str);
     if workspace
         .packages
@@ -536,13 +531,24 @@ fn project_folder(
         .any(|package| package.name == name)
     {
         return Err(Error::Invalid {
-            generator: generator.name.clone(),
+            generator: generator.to_owned(),
             variable: NAME.to_owned(),
             value: name.to_owned(),
             reason: "a package with that name is already in the workspace".to_owned(),
         }
         .into());
     }
+    Ok(name)
+}
+
+fn project_folder(
+    workspace: &Workspace,
+    generator: &Generator,
+    creates: Creates,
+    values: &BTreeMap<String, String>,
+    folder: Option<&str>,
+) -> Result<String, Failed> {
+    let name = unused_name(workspace, &generator.name, values)?;
     let preferred = match creates {
         Creates::App => APPS,
         Creates::Package => PACKAGES,
@@ -852,20 +858,7 @@ fn package(
     preferred: &str,
     generator: &str,
 ) -> Result<Vec<(String, String)>, Failed> {
-    let name = values.get(NAME).map_or("", String::as_str);
-    if workspace
-        .packages
-        .iter()
-        .any(|package| package.name == name)
-    {
-        return Err(Error::Invalid {
-            generator: generator.to_owned(),
-            variable: NAME.to_owned(),
-            value: name.to_owned(),
-            reason: "a package with that name is already in the workspace".to_owned(),
-        }
-        .into());
-    }
+    let name = unused_name(workspace, generator, values)?;
     let folder = new_folder(workspace, name, folder, preferred, generator)?;
     let in_folder = |file: &str| {
         axle_generate::inside(&folder, file).ok_or_else(|| {
@@ -909,7 +902,7 @@ fn package(
             }
         },
     );
-    let mut files = vec![("package.json", json_file("package.json", &manifest))];
+    let mut files = vec![(MANIFEST, json_file(MANIFEST, &manifest))];
     files.push((
         "README.md",
         format!("# {name}\n\nBuild it with `axle run build --filter {name}`.\n"),

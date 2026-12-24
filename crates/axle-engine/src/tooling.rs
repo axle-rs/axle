@@ -6,13 +6,12 @@ use jsonc_parser::ParseOptions;
 use jsonc_parser::cst::{CstInputValue, CstObject, CstObjectProp, CstRootNode};
 use serde_json::{Value, json};
 
+use crate::edits::{self, GITIGNORE, MANIFEST, PACKAGES};
 use crate::failed::Failed;
 
 pub(crate) const SCOPE: &str = "@repo";
 pub(crate) const LINK: &str = "workspace:*";
 const LOOSE_LINK: &str = "*";
-const PACKAGE_JSON: &str = "package.json";
-const PACKAGES: &str = "packages";
 const ESLINT_FILES: [&str; 4] = [
     "eslint.config.mjs",
     "eslint.config.js",
@@ -23,7 +22,6 @@ const OXLINT_FILES: [&str; 3] = ["oxlint.config.ts", "oxlint.config.mts", ".oxli
 const OXLINT_TOOLS: [&str; 2] = ["oxlint", "oxlint-tsgolint"];
 const OXLINT_IN_ESLINT: &str = "eslint-plugin-oxlint";
 const ESLINT_ONLY: &str = "export default []\n";
-const GITIGNORE: &str = ".gitignore";
 const BIOME_INCLUDES: [&str; 5] = [
     "**",
     "!**/dist",
@@ -114,7 +112,7 @@ const STACKS: [Stack; 8] = [
 
 impl Stack {
     fn of(folder: &Path) -> Option<&'static Self> {
-        let manifest: Value = fs::read_to_string(folder.join(PACKAGE_JSON))
+        let manifest: Value = fs::read_to_string(folder.join(MANIFEST))
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
             .unwrap_or_default();
@@ -199,7 +197,7 @@ impl Stack {
         if !self.adds_to(tool) {
             return Ok(false);
         }
-        let manifest_file = package.join(PACKAGE_JSON);
+        let manifest_file = package.join(MANIFEST);
         let manifest: Value = fs::read_to_string(&manifest_file)
             .ok()
             .and_then(|text| serde_json::from_str(&text).ok())
@@ -342,7 +340,7 @@ pub(crate) const VERSIONS: [(&str, &str); 6] = [
     ("prettier", "^3.10.2"),
     ("prettier-plugin-astro", "^1.1.2"),
     ("prettier-plugin-svelte", "^4.2.0"),
-    ("oxfmt", "^0.81.0"),
+    ("oxfmt", "^0.82.0"),
     ("typescript", "~6.0.3"),
 ];
 
@@ -736,11 +734,7 @@ pub fn link(manager: PackageManager, root: &Path) -> &'static str {
 }
 
 fn not_written(file: &Path, error: &std::io::Error) -> Failed {
-    Failed::new(
-        "file-not-written",
-        &format!("couldn't write {}: {error}", file.display()),
-        "Check that the folder can be written to, then run axle create again.",
-    )
+    edits::not_written_by(file, error, "axle create")
 }
 
 fn invalid(file: &Path, reason: &str) -> Failed {
@@ -910,7 +904,7 @@ fn projects(root: &Path) -> Vec<PathBuf> {
         .iter()
         .filter_map(|group| fs::read_dir(root.join(group)).ok())
         .flat_map(|entries| entries.flatten().map(|entry| entry.path()))
-        .filter(|folder| folder.join(PACKAGE_JSON).is_file())
+        .filter(|folder| folder.join(MANIFEST).is_file())
         .filter(|folder| {
             !(folder.parent().and_then(Path::file_name) == Some(PACKAGES.as_ref())
                 && folder
@@ -958,7 +952,7 @@ fn config_package(root: &Path, tool: Tool, files: &[(&str, String)]) -> Result<(
 
 fn package_json(tool: Tool, exports: &Value, development: &Value) -> String {
     json_file(
-        PACKAGE_JSON,
+        MANIFEST,
         &json!({
             "name": format!("{SCOPE}/{}", tool.folder()),
             "version": "0.0.0",
@@ -986,7 +980,7 @@ fn added_package(root: &Path, tool: Tool) -> Result<(), Failed> {
             tool,
             &[
                 (
-                    PACKAGE_JSON,
+                    MANIFEST,
                     package_json(tool, &json!({ "./biome": "./biome.json" }), &development),
                 ),
                 (
@@ -1017,7 +1011,7 @@ fn added_package(root: &Path, tool: Tool) -> Result<(), Failed> {
             root,
             tool,
             &[
-                (PACKAGE_JSON, package_json(tool, &json!({ ".": "./index.mjs" }), &development)),
+                (MANIFEST, package_json(tool, &json!({ ".": "./index.mjs" }), &development)),
                 (
                     "index.mjs",
                     "/** @type {import('prettier').Config} */\nexport default {\n    printWidth: 100,\n    tabWidth: 4,\n    semi: false,\n    singleQuote: true,\n}\n"
@@ -1030,7 +1024,7 @@ fn added_package(root: &Path, tool: Tool) -> Result<(), Failed> {
             tool,
             &[
                 (
-                    PACKAGE_JSON,
+                    MANIFEST,
                     package_json(
                         tool,
                         &json!({ ".": { "types": "./index.d.mts", "default": "./index.mjs" } }),
@@ -1065,7 +1059,7 @@ fn linked_into(
             write(&path, text)?;
         }
     }
-    edit(&folder.join(PACKAGE_JSON), |manifest| {
+    edit(&folder.join(MANIFEST), |manifest| {
         let scripts = manifest.object_value_or_set("scripts");
         for (name, script) in &linked.scripts {
             put(&scripts, name, script, false);
@@ -1183,7 +1177,7 @@ pub fn without_linter(project: &Path, linter: Linter) -> Result<(), Failed> {
     }
     let eslint_config = format!("{SCOPE}/{}", Tool::Eslint.folder());
     let oxlint_config = format!("{SCOPE}/{}", Tool::Oxlint.folder());
-    edit(&project.join(PACKAGE_JSON), |manifest| {
+    edit(&project.join(MANIFEST), |manifest| {
         if let Some(scripts) = manifest.object_value("scripts")
             && let Some(script) = text(&scripts, "lint")
         {
@@ -1236,7 +1230,7 @@ pub fn apply(
         linked.scripts.retain(|(name, _)| *name != "lint");
         linked_into(project, &linked, LINK, &[])?;
     }
-    edit(&root.join(PACKAGE_JSON), |manifest| {
+    edit(&root.join(MANIFEST), |manifest| {
         let scripts = manifest.object_value_or_set("scripts");
         if linter == Linter::None {
             take(&scripts, "lint");
@@ -1252,15 +1246,12 @@ pub fn apply(
     if link == LINK {
         return Ok(());
     }
-    let manifests = projects
-        .iter()
-        .map(|folder| folder.join(PACKAGE_JSON))
-        .chain(
-            Tool::ALL
-                .iter()
-                .map(|tool| packages.join(tool.folder()).join(PACKAGE_JSON))
-                .filter(|file| file.is_file()),
-        );
+    let manifests = projects.iter().map(|folder| folder.join(MANIFEST)).chain(
+        Tool::ALL
+            .iter()
+            .map(|tool| packages.join(tool.folder()).join(MANIFEST))
+            .filter(|file| file.is_file()),
+    );
     for file in manifests {
         relinked(&file, link)?;
     }
@@ -1281,7 +1272,7 @@ fn without_linter_configs(packages: &Path, linter: Linter) -> Result<(), Failed>
     }
     write(&eslint.join("oxlint.mjs"), ESLINT_ONLY)?;
     let oxlint_config = format!("{SCOPE}/{}", Tool::Oxlint.folder());
-    edit(&eslint.join(PACKAGE_JSON), |manifest| {
+    edit(&eslint.join(MANIFEST), |manifest| {
         if let Some(development) = manifest.object_value("devDependencies") {
             take(&development, OXLINT_IN_ESLINT);
             take(&development, OXLINT_TOOLS[0]);

@@ -7,17 +7,9 @@ use axle_config::{Config, Source};
 use axle_repository::{Folders, Package, PackageKind, PackageManager, Workspace};
 use serde_json::Value;
 
-use crate::edits::CONFIG;
+use crate::edits::{self, CONFIG, DEPENDENCY_FIELDS, MANIFEST};
 use crate::failed::Failed;
 use crate::imports::resolved;
-use crate::release::MANIFEST;
-
-const DECLARING: [&str; 4] = [
-    "dependencies",
-    "devDependencies",
-    "peerDependencies",
-    "optionalDependencies",
-];
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Checked {
@@ -258,11 +250,7 @@ impl<'a> Scan<'a> {
 }
 
 fn manifest(folder: &str) -> String {
-    if folder.is_empty() || folder == "." {
-        MANIFEST.to_owned()
-    } else {
-        format!("{folder}/{MANIFEST}")
-    }
+    edits::joined(axle_paths::prefix(folder), MANIFEST)
 }
 
 fn installing(workspace: &Workspace, package: &Package, name: &str) -> String {
@@ -287,7 +275,7 @@ fn declared(root: &Path, folder: &str) -> BTreeSet<String> {
     let Ok(Value::Object(fields)) = serde_json::from_str::<Value>(&text) else {
         return BTreeSet::new();
     };
-    DECLARING
+    DEPENDENCY_FIELDS
         .iter()
         .filter_map(|field| fields.get(*field).and_then(Value::as_object))
         .flat_map(|names| names.keys().cloned())
@@ -322,7 +310,9 @@ fn listing(text: &str, name: &str) -> Option<usize> {
             '{' => {
                 depth += 1;
                 if depth == 2 {
-                    section = key.as_deref().is_some_and(|key| DECLARING.contains(&key));
+                    section = key
+                        .as_deref()
+                        .is_some_and(|key| DEPENDENCY_FIELDS.contains(&key));
                 }
                 key = None;
             }

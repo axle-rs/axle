@@ -3,7 +3,8 @@ use std::time::{Duration, SystemTime};
 
 use axle_run::Notice;
 use serde_json::{Value, json};
-use ureq::Agent;
+
+use crate::http;
 
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(10);
 const SERVICE: &str = "axle";
@@ -162,13 +163,7 @@ impl Exporter {
     }
 
     pub fn send(&self, body: &Value) -> Result<(), Notice> {
-        let agent: Agent = Agent::config_builder()
-            .http_status_as_error(false)
-            .timeout_global(Some(self.timeout))
-            .tls_config(axle_cache::tls())
-            .user_agent(concat!("axle/", env!("CARGO_PKG_VERSION")))
-            .build()
-            .into();
+        let agent = http::agent(self.timeout);
         let mut request = agent
             .post(&self.endpoint)
             .header("content-type", "application/json");

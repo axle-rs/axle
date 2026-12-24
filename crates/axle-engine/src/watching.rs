@@ -8,11 +8,11 @@ use axle_repository::Workspace;
 use axle_run::Status;
 use axle_task_graph::{Changed, EXEC, Globals, Plan, Reason, Task, TaskKind};
 
-pub(crate) const CHANGED_PACKAGES: &str = "AXLE_CHANGED_PACKAGES";
-pub const CHANGED_FILES: &str = "AXLE_CHANGED_FILES";
-
 use crate::caching::{Planned, Prepared};
 use crate::failed::Failed;
+
+pub(crate) const CHANGED_PACKAGES: &str = "AXLE_CHANGED_PACKAGES";
+pub const CHANGED_FILES: &str = "AXLE_CHANGED_FILES";
 
 #[derive(Debug, Default)]
 pub struct Selection {

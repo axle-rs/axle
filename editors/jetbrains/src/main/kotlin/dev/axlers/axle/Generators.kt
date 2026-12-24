@@ -233,7 +233,7 @@ class GenerateEditor(private val project: IdeProject, private val file: VirtualF
                 try {
                     val text =
                         axle?.text(*runArguments(run).toTypedArray())
-                            ?: throw AxleException("Axle isn't installed in this repository.")
+                            ?: throw AxleException(NOT_INSTALLED)
                     reply(run.id, parse<JsonObject>(text), null)
                 } catch (error: AxleException) {
                     reply(run.id, null, error.message, error.hint)
@@ -248,9 +248,7 @@ class GenerateEditor(private val project: IdeProject, private val file: VirtualF
         state.scope.launch {
             val error =
                 try {
-                    (state.located()
-                            ?: throw AxleException("Axle isn't installed in this repository."))
-                        .text("add", add.plugin)
+                    (state.located() ?: throw AxleException(NOT_INSTALLED)).text("add", add.plugin)
                     null
                 } catch (error: AxleException) {
                     error.message ?: "Axle stopped without saying why."

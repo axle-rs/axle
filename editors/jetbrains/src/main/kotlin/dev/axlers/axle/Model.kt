@@ -8,6 +8,10 @@ import com.google.gson.JsonParser
 const val FORMAT_VERSION = 1
 const val PAGES = "https://axlers.dev/docs/messages/"
 const val PLUGIN_ID = "dev.axlers.axle"
+const val CONFIG = "axle.toml"
+const val PACKAGE = "@axle-rs/axle"
+const val NOT_INSTALLED = "Axle isn't installed in this repository."
+const val NO_MESSAGE = "Axle failed without a message"
 
 fun versionMessage(version: String): String = "Axle $version"
 
@@ -70,7 +74,7 @@ private fun failure(found: JsonObject): AxleException {
     val code = found.get("code")?.takeIf { it.isJsonPrimitive }?.asString
     val hint = found.get("hint")?.takeIf { it.isJsonPrimitive }?.asString?.ifEmpty { null }
     return AxleException(
-        message ?: "Axle failed without a message",
+        message ?: NO_MESSAGE,
         code?.let { "$PAGES$it/" },
         hint,
     )

@@ -1,10 +1,8 @@
-import { relative, sep } from 'node:path'
-
 import * as vscode from 'vscode'
 
 import { commands } from './commands.ts'
 import { description } from './describe.ts'
-import { lenses } from './places.ts'
+import { fileIn, lenses } from './places.ts'
 import type { State } from './state.ts'
 
 export class Lenses implements vscode.CodeLensProvider, vscode.Disposable {
@@ -21,7 +19,7 @@ export class Lenses implements vscode.CodeLensProvider, vscode.Disposable {
     provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
         const repository = this.state.repository
         if (!repository) return []
-        const file = relative(this.state.root, document.uri.fsPath).split(sep).join('/')
+        const file = fileIn(this.state.root, document.uri.fsPath)
         return lenses(repository, file).flatMap(({ line, task }) => {
             const range = new vscode.Range(line, 0, line, 0)
             const run = new vscode.CodeLens(range, {

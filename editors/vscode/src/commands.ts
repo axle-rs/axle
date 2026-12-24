@@ -10,4 +10,6 @@ export const commands = {
     showVersion: 'axle.showVersion',
 } as const
 
+export const NOT_INSTALLED = "Axle isn't installed in this repository."
+
 export const versionMessage = (version: string) => `Axle ${version}`

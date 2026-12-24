@@ -1,10 +1,10 @@
 package dev.axlers.axle
 
 enum class Manager(val command: String, val oneOff: List<String>) {
-    PNPM("pnpm", listOf("pnpm", "dlx", "@axle-rs/axle", "init")),
-    NPM("npm", listOf("npx", "--yes", "@axle-rs/axle", "init")),
-    YARN("yarn", listOf("yarn", "dlx", "@axle-rs/axle", "init")),
-    BUN("bun", listOf("bunx", "@axle-rs/axle", "init")),
+    PNPM("pnpm", listOf("pnpm", "dlx", PACKAGE, "init")),
+    NPM("npm", listOf("npx", "--yes", PACKAGE, "init")),
+    YARN("yarn", listOf("yarn", "dlx", PACKAGE, "init")),
+    BUN("bun", listOf("bunx", PACKAGE, "init")),
 }
 
 private val LOCKFILES =
@@ -40,8 +40,8 @@ fun packageManager(manifest: Manifest, files: List<String>): Manager {
 }
 
 fun needsSetup(manifest: Manifest?, files: List<String>): Boolean {
-    if (manifest == null || "axle.toml" in files) return false
-    return FIELDS.none { manifest.field(it)?.containsKey("@axle-rs/axle") == true }
+    if (manifest == null || CONFIG in files) return false
+    return FIELDS.none { manifest.field(it)?.containsKey(PACKAGE) == true }
 }
 
 fun steps(manager: Manager, binary: String?): List<List<String>> {

@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 
-import { AxleError, parse } from './model.ts'
+import { AxleError, messagePage, NO_MESSAGE, parse } from './model.ts'
 
 type Reply = {
     id?: number
@@ -85,8 +85,8 @@ export class Daemon {
             const code = reply.error.data?.code
             waiting.reject(
                 new AxleError(
-                    reply.error.message ?? 'Axle failed without a message',
-                    code ? `https://axlers.dev/docs/messages/${code}/` : undefined,
+                    reply.error.message ?? NO_MESSAGE,
+                    code ? messagePage(code) : undefined,
                 ),
             )
         } else {

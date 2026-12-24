@@ -1,4 +1,10 @@
-import type { Location, Project, Repository } from './model.ts'
+import { relative, sep } from 'node:path'
+
+import type { Location, Project, Repository, Task } from './model.ts'
+
+export const fileIn = (root: string, path: string) => relative(root, path).split(sep).join('/')
+
+export const taskId = (project: Project, task: Task) => `${project.name}#${task.name}`
 
 const inside = (folder: string, file: string) =>
     folder === '.' || file === folder || file.startsWith(`${folder}/`)
@@ -20,7 +26,7 @@ export function lenses(repository: Repository, file: string): Lens[] {
             .filter((task) => task.definedAt?.file === file)
             .map((task) => ({
                 line: (task.definedAt?.line ?? 1) - 1,
-                task: `${project.name}#${task.name}`,
+                task: taskId(project, task),
             })),
     )
 }

@@ -4,6 +4,7 @@ import * as vscode from 'vscode'
 
 import { type CacheState, cacheState, description, tooltip } from './describe.ts'
 import type { Location, Project, Task } from './model.ts'
+import { taskId } from './places.ts'
 import type { State } from './state.ts'
 
 export type Node =
@@ -75,12 +76,12 @@ export class Tasks implements vscode.TreeDataProvider<Node>, vscode.Disposable {
         const rehearsed = this.state.rehearsal(project, task.name)
         const cache = cacheState(rehearsed)
         const item = new vscode.TreeItem(task.name, vscode.TreeItemCollapsibleState.None)
-        item.id = `task:${project.name}#${task.name}`
+        item.id = `task:${taskId(project, task)}`
         item.description = description(rehearsed, Date.now())
         item.iconPath = task.persistent ? new vscode.ThemeIcon('server-process') : ICONS[cache]
         item.contextValue = task.cache ? 'task.cached' : 'task'
         item.tooltip = new vscode.MarkdownString(
-            tooltip(`${project.name}#${task.name}`, task, TOOLTIPS[cache]),
+            tooltip(taskId(project, task), task, TOOLTIPS[cache]),
         )
         if (task.definedAt) {
             item.command = {

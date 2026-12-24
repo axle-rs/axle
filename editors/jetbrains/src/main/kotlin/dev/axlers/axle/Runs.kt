@@ -82,9 +82,7 @@ class AxleRunConfiguration(project: IdeProject, factory: ConfigurationFactory, n
         val state = AxleState.getInstance(project)
         val axle =
             state.axle
-                ?: throw ExecutionException(
-                    "Axle isn't installed in this repository. Set it up from the Axle tool window."
-                )
+                ?: throw ExecutionException("$NOT_INSTALLED Set it up from the Axle tool window.")
         return object : CommandLineState(environment) {
             override fun startProcess(): ProcessHandler {
                 val handler = KillableColoredProcessHandler(axle.run(task, only))

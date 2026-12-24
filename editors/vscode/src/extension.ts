@@ -1,5 +1,3 @@
-import { relative, sep } from 'node:path'
-
 import * as vscode from 'vscode'
 
 import { commands, versionMessage } from './commands.ts'
@@ -8,7 +6,7 @@ import { GraphPanel } from './graph.ts'
 import { Language } from './language.ts'
 import { Lenses } from './lenses.ts'
 import type { Page } from './pages.ts'
-import { owner } from './places.ts'
+import { fileIn, owner, taskId } from './places.ts'
 import { report } from './report.ts'
 import { Runs, TYPE } from './runs.ts'
 import { packageManager, type Step, steps } from './setup.ts'
@@ -83,7 +81,7 @@ function projectOf(state: State, node?: Node) {
     if (node) return node.project
     const document = vscode.window.activeTextEditor?.document
     if (!document || !state.repository) return undefined
-    const file = relative(state.root, document.uri.fsPath).split(sep).join('/')
+    const file = fileIn(state.root, document.uri.fsPath)
     return owner(state.repository, file)
 }
 
@@ -91,7 +89,7 @@ const taskName = (target: Node | string) =>
     typeof target === 'string'
         ? target
         : target.kind === 'task'
-          ? `${target.project.name}#${target.task.name}`
+          ? taskId(target.project, target.task)
           : undefined
 
 export type Exports = { state: State; tasks: Tasks; runs: Runs }

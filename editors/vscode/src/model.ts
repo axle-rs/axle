@@ -1,4 +1,5 @@
 const FORMAT_VERSION = 1
+export const NO_MESSAGE = 'Axle failed without a message'
 
 export type Location = { file: string; line: number }
 
@@ -77,14 +78,14 @@ export function hintOf(error: unknown): string | undefined {
     return error instanceof AxleError ? error.hint : undefined
 }
 
+export const messagePage = (code: string) => `https://axlers.dev/docs/messages/${code}/`
+
 type Failure = { code?: unknown; message?: unknown; hint?: unknown }
 
 const failure = (found: Failure) =>
     new AxleError(
-        typeof found.message === 'string' ? found.message : 'Axle failed without a message',
-        typeof found.code === 'string'
-            ? `https://axlers.dev/docs/messages/${found.code}/`
-            : undefined,
+        typeof found.message === 'string' ? found.message : NO_MESSAGE,
+        typeof found.code === 'string' ? messagePage(found.code) : undefined,
         typeof found.hint === 'string' && found.hint ? found.hint : undefined,
     )
 

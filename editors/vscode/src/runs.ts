@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import * as vscode from 'vscode'
 
-import { commands } from './commands.ts'
+import { commands, NOT_INSTALLED } from './commands.ts'
 import { summary } from './describe.ts'
 import { parse, type Report } from './model.ts'
 import { taskNames } from './places.ts'
@@ -71,7 +71,7 @@ export class Runs implements vscode.TaskProvider, vscode.Disposable {
         const task = this.task(name, only)
         if (!task) {
             return vscode.window
-                .showErrorMessage("Axle isn't installed in this repository.", 'Set Up Axle')
+                .showErrorMessage(NOT_INSTALLED, 'Set Up Axle')
                 .then((choice) =>
                     choice
                         ? vscode.commands.executeCommand(commands.setUp).then(() => undefined)

@@ -1,5 +1,6 @@
 import * as vscode from 'vscode'
 
+import { NOT_INSTALLED } from './commands.ts'
 import { messageOf } from './model.ts'
 import { type Page, pageCommand, pageQuery } from './pages.ts'
 import type { State } from './state.ts'
@@ -18,7 +19,7 @@ export class Texts implements vscode.TextDocumentContentProvider {
 
     async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
         const axle = this.state.axle
-        if (!axle) return "Axle isn't installed in this repository."
+        if (!axle) return NOT_INSTALLED
         const args = pageCommand(uri.query)
         if (!args) return "This isn't a page Axle can show."
         try {

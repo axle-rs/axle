@@ -4,7 +4,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 
-private const val LAUNCHER = "node_modules/@axle-rs/axle"
+private const val LAUNCHER = "node_modules/$PACKAGE"
 
 data class Platform(val os: String, val arch: String) {
     val binaryName: String

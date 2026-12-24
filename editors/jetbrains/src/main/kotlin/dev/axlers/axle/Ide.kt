@@ -90,7 +90,7 @@ fun <T> ask(
     state.scope.launch {
         val axle = state.located()
         if (axle == null) {
-            notify(project, AxleException("Axle isn't installed in this repository."))
+            notify(project, AxleException(NOT_INSTALLED))
             return@launch
         }
         try {

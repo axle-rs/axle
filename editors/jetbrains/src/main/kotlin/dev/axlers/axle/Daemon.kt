@@ -54,7 +54,7 @@ private fun refused(error: JsonObject): AxleException {
             ?.get("code")
             ?.takeIf { it.isJsonPrimitive }
             ?.asString
-    return AxleException(text ?: "Axle failed without a message", code?.let { "$PAGES$it/" })
+    return AxleException(text ?: NO_MESSAGE, code?.let { "$PAGES$it/" })
 }
 
 class Daemon(

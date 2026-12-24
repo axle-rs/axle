@@ -287,24 +287,20 @@ class GraphPanel(
         val room = button.x - left - JBUI.scale(6)
         g.font = JBFont.label().asBold()
         val bold = g.fontMetrics
-        g.font =
+        val mono =
             Font(
                 EditorColorsManager.getInstance().globalScheme.editorFontName,
                 Font.PLAIN,
                 JBFont.small().size,
             )
+        g.font = mono
         val script = g.fontMetrics
         val gap = JBUI.scale(2)
         val top = box.y + (box.height - bold.height - script.height - gap) / 2
         g.font = JBFont.label().asBold()
         g.color = TEXT
         g.drawString(fit(placed.task.`package`, room, bold.charWidth('m')), left, top + bold.ascent)
-        g.font =
-            Font(
-                EditorColorsManager.getInstance().globalScheme.editorFontName,
-                Font.PLAIN,
-                JBFont.small().size,
-            )
+        g.font = mono
         g.color = MUTED
         g.drawString(
             fit(placed.task.script, room, script.charWidth('m')),

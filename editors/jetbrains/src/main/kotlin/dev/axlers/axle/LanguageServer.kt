@@ -6,8 +6,6 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.platform.lsp.api.LspIntegrationProvider
 import com.intellij.platform.lsp.api.ProjectWideLspClientDescriptor
 
-private const val CONFIG = "axle.toml"
-
 class AxleLanguageServer : LspIntegrationProvider {
     override fun fileOpened(
         project: IdeProject,

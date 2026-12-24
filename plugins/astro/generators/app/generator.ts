@@ -1,11 +1,11 @@
 import type { GeneratorInput } from '@axle-rs/plugin/generators'
 const VERSIONS = {
     '@astrojs/check': '0.9.12',
-    '@astrojs/mdx': '8.1.6',
-    '@astrojs/react': '7.1.9',
+    '@astrojs/mdx': '8.2.0',
+    '@astrojs/react': '7.1.10',
     '@astrojs/sitemap': '3.7.7',
-    '@astrojs/svelte': '9.1.6',
-    '@astrojs/vue': '7.1.6',
+    '@astrojs/svelte': '9.1.7',
+    '@astrojs/vue': '7.1.7',
     '@tailwindcss/vite': '4.3.5',
     '@types/react': '19.3.3',
     '@types/react-dom': '19.3.0',

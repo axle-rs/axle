@@ -45,7 +45,7 @@ test('opens the home page', async ({ page }) => {
         'package.json': {
             json: {
                 scripts: { e2e: 'playwright test' },
-                devDependencies: { '@playwright/test': '^1.65.2' },
+                devDependencies: { '@playwright/test': '^1.66.0' },
             },
         },
     }

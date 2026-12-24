@@ -11,7 +11,7 @@ const VERSIONS = {
     '@nestjs/testing': '12.6.3',
     '@types/express': '5.0.6',
     '@types/jest': '30.0.0',
-    '@types/node': '26.6.11',
+    '@types/node': '26.6.12',
     jest: '30.5.2',
     'reflect-metadata': '0.2.2',
     rxjs: '7.8.2',

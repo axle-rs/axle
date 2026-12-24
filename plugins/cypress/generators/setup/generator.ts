@@ -42,7 +42,7 @@ export default defineConfig({
         'package.json': {
             json: {
                 scripts: { e2e: 'cypress run', 'e2e:open': 'cypress open' },
-                devDependencies: { cypress: '^16.5.1', typescript: '^6.0.3' },
+                devDependencies: { cypress: '^16.5.1', typescript: '~6.0.3' },
             },
         },
     }

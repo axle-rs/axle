@@ -7,7 +7,7 @@ export default function generate({
         '@types/jest': '^30.0.0',
         jest: '^30.5.2',
         'ts-jest': '^29.4.15',
-        typescript: '^6.0.3',
+        typescript: '~6.0.3',
     }
     if (jsdom) tools['jest-environment-jsdom'] = '^30.5.2'
     return {

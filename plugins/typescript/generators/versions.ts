@@ -1,6 +1,6 @@
 const VERSIONS = {
     '@types/express': '5.0.6',
-    '@types/node': '26.6.11',
+    '@types/node': '26.6.12',
     '@types/supertest': '7.2.1',
     esbuild: '0.28.2',
     express: '5.3.0',

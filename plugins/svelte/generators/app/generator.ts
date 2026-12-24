@@ -1,6 +1,6 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-import { json, versions, vitestConfig } from '../versions.ts'
+import { json, TESTING, versions, vitestConfig } from '../versions.ts'
 
 const GREETING = `<script lang="ts">
     let { name }: { name: string } = $props()
@@ -152,7 +152,7 @@ export default mount(App, { target: document.getElementById('app')! })
         files['vitest.config.ts'] = kit
             ? vitestConfig('sveltekit', '@sveltejs/kit/vite')
             : vitestConfig('svelte', '@sveltejs/vite-plugin-svelte')
-        tools.push('vitest', '@testing-library/svelte', '@testing-library/dom', 'jsdom')
+        tools.push(...TESTING)
         scripts['test'] = 'vitest run'
     }
     files['package.json'] = json({

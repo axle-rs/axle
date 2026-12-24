@@ -1,6 +1,6 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-import { json, versions } from '../versions.ts'
+import { json, TESTING, versions } from '../versions.ts'
 
 const BUTTON = `<script lang="ts">
     import type { Snippet } from 'svelte'
@@ -68,7 +68,7 @@ export default defineConfig({
     test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
 })
 `
-        tools.push('vitest', '@testing-library/svelte', '@testing-library/dom', 'jsdom')
+        tools.push(...TESTING)
         scripts['test'] = 'vitest run'
     }
     files['package.json'] = json({

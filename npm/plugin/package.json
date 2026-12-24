@@ -43,9 +43,9 @@
     },
     "scripts": {
         "build": "tsc -p tsconfig.build.json",
-        "typecheck": "tsc -p . --noEmit",
+        "prepack": "pnpm build && node ../../scripts/licenses.ts .",
         "test": "vitest run",
-        "prepack": "pnpm build && node ../../scripts/licenses.ts ."
+        "typecheck": "tsc -p . --noEmit"
     },
     "devDependencies": {
         "@types/node": "catalog:",

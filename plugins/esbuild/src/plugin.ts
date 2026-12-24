@@ -14,6 +14,7 @@ import {
 } from '@axle-rs/plugin/javascript'
 
 const EXTENSIONS = ['js', 'mjs', 'cjs', 'ts', 'mts']
+const CLI = /^esbuild\s/
 
 type Found = string | null | undefined
 
@@ -40,8 +41,6 @@ const flag = (words: string[], name: string): Found => {
 }
 
 const words = (line: string) => line.trim().split(/\s+/)
-
-const CLI = /^esbuild\s/
 
 export default definePlugin({
     watch: ['**/esbuild.config.*', ...PACKAGE_FILES],

@@ -32,6 +32,10 @@ const usage = [
 const NAME = /^[a-z0-9][a-z0-9._-]*$/
 const QUOTED = /'(\{\{\w+\}\}[^'\n]*)'/g
 const VERSION = /^\d+\.\d+\.\d+[\w.+-]*$/
+const GENERATOR = '--generator'
+
+const template = fileURLToPath(new URL('../template/', import.meta.url))
+const generator = fileURLToPath(new URL('../example-generator/', import.meta.url))
 
 const MANAGERS: Record<string, (version: string) => Manager> = {
     npm: (version) => ({
@@ -82,10 +86,6 @@ const packageManager = (agent = '') => {
     if (!found) throw new Error(`there's no package manager named ${manager}`)
     return { manager, run: `${manager} run`, ...found(pinned) }
 }
-
-const template = fileURLToPath(new URL('../template/', import.meta.url))
-const generator = fileURLToPath(new URL('../example-generator/', import.meta.url))
-const GENERATOR = '--generator'
 
 const fail = (message: string): never => {
     console.error(`create-axle-plugin: ${message}`)

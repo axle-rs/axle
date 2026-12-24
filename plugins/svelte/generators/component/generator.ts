@@ -1,8 +1,7 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-import { json, versions, vitestConfig } from '../versions.ts'
+import { json, TESTING, versions, vitestConfig } from '../versions.ts'
 
-const TESTING = ['vitest', '@testing-library/svelte', '@testing-library/dom', 'jsdom']
 const component = (name: string) => `<script lang="ts">
     let { title }: { title: string } = $props()
 </script>

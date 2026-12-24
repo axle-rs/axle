@@ -18,6 +18,7 @@ export type Settings = Record<string, boolean | Rule | Rule[]>
 const MANIFEST = 'package.json'
 const LEVELS = new Set<unknown>(['error', 'warning', 'off'])
 const DECLARING = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
+const NONE: Manifest = { path: '', text: '', json: {} }
 
 interface Project extends DescribedProject {
     root: string
@@ -43,8 +44,6 @@ const line = (text: string, key: string) => {
     const index = text.split('\n').findIndex((found) => found.includes(`${JSON.stringify(key)}:`))
     return index === -1 ? {} : { line: index + 1 }
 }
-
-const NONE: Manifest = { path: '', text: '', json: {} }
 
 const parsed = (text: string): unknown => {
     try {

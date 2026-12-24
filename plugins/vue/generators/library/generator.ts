@@ -1,6 +1,6 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-import { json, versions } from '../versions.ts'
+import { json, versions, VITEST } from '../versions.ts'
 
 const BUTTON = `<script setup lang="ts">
 withDefaults(defineProps<{ type?: 'button' | 'submit' | 'reset' }>(), { type: 'button' })
@@ -19,15 +19,6 @@ import AppButton from './AppButton.vue'
 it('shows its label', () => {
     render(AppButton, { slots: { default: 'Save' } })
     expect(screen.getByRole('button', { name: 'Save' })).toBeDefined()
-})
-`
-
-const VITEST = `import vue from '@vitejs/plugin-vue'
-import { configDefaults, defineConfig } from 'vitest/config'
-
-export default defineConfig({
-    plugins: [vue()],
-    test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
 })
 `
 

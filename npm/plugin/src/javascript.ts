@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, posix, win32 } from 'node:path'
 
+import type { PackageManager } from './generators.ts'
 import type { Project, Settings, Task, TaskSettings } from './protocol.ts'
 
-export type PackageManager = 'npm' | 'pnpm' | 'yarn' | 'bun' | 'nub' | 'aube'
+export type { PackageManager } from './generators.ts'
 
 export interface PackageJson {
     name?: string
@@ -18,6 +19,8 @@ export interface Tool {
     scripts?: string[]
     settings?: TaskSettings
 }
+
+const INSTALLED = ['dependencies', 'devDependencies', 'optionalDependencies']
 
 const MANAGERS: PackageManager[] = ['npm', 'pnpm', 'yarn', 'bun', 'nub', 'aube']
 
@@ -63,12 +66,10 @@ export function packageJson(root: string, folder: string): PackageJson | undefin
 
 export function hasDependency(root: string, folder: string, name: string): boolean {
     const manifest = packageJson(root, folder)
-    return ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'].some(
-        (field) => {
-            const listed = manifest?.[field]
-            return listed !== null && typeof listed === 'object' && name in listed
-        },
-    )
+    return [...INSTALLED, 'peerDependencies'].some((field) => {
+        const listed = manifest?.[field]
+        return listed !== null && typeof listed === 'object' && name in listed
+    })
 }
 
 const named = (value: unknown) => {
@@ -100,8 +101,6 @@ const modernYarn = (root: string) => {
     return major === undefined ? existsSync(join(root, '.yarnrc.yml')) : major >= 2
 }
 
-const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies']
-
 const binaries = (root: string, folder: string, dependency: string): string[] => {
     const found = [folder, '.']
         .map((place) => packageJson(root, join(place, 'node_modules', dependency)))
@@ -114,7 +113,7 @@ const binaries = (root: string, folder: string, dependency: string): string[] =>
 const provides = (root: string, folder: string, tool: string) => {
     if (existsSync(join(root, folder, 'node_modules', '.bin', tool))) return true
     const manifest = packageJson(root, folder)
-    return DEPENDENCY_FIELDS.flatMap((field) => {
+    return INSTALLED.flatMap((field) => {
         const listed = manifest?.[field]
         return listed !== null && typeof listed === 'object' ? Object.keys(listed) : []
     }).some(
@@ -208,8 +207,6 @@ export function toolTask(root: string, project: Project, tool: Tool): Task[] {
     ]
 }
 
-const VERSIONED = ['dependencies', 'devDependencies', 'optionalDependencies']
-
 export function majorVersion(range: string): number | undefined {
     const found = /^\s*[\^~=v]*(\d+)(?:\.|\s|$)/.exec(range)
     return found ? Number(found[1]) : undefined
@@ -218,7 +215,7 @@ export function majorVersion(range: string): number | undefined {
 export function withVersions(text: string, versions: Record<string, string>): string {
     const manifest = JSON.parse(text) as Record<string, unknown>
     let changed = false
-    for (const field of VERSIONED) {
+    for (const field of INSTALLED) {
         const listed = manifest[field]
         if (listed === null || typeof listed !== 'object') continue
         const dependencies = listed as Record<string, unknown>

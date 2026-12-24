@@ -22,6 +22,8 @@ export const versions = (names: string[]): Record<string, string> =>
 
 export const json = (value: unknown) => ({ json: value })
 
+export const TESTING = ['vitest', '@testing-library/svelte', '@testing-library/dom', 'jsdom']
+
 export const vitestConfig = (plugin: string, from: string) => `import { ${plugin} } from '${from}'
 import { configDefaults, defineConfig } from 'vitest/config'
 

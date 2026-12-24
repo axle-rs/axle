@@ -1,6 +1,6 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-import { json, versions } from '../versions.ts'
+import { json, versions, VITEST } from '../versions.ts'
 
 const GREETING = `<script setup lang="ts">
 defineProps<{ name: string }>()
@@ -22,15 +22,6 @@ import Greeting from '${folder}/Greeting.vue'
 it('says hello', () => {
     render(Greeting, { props: { name: '${name}' } })
     expect(screen.getByText('Hello from ${name}')).toBeDefined()
-})
-`
-
-const VITEST = `import vue from '@vitejs/plugin-vue'
-import { configDefaults, defineConfig } from 'vitest/config'
-
-export default defineConfig({
-    plugins: [vue()],
-    test: { environment: 'jsdom', exclude: [...configDefaults.exclude, 'e2e/**'] },
 })
 `
 

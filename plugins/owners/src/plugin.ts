@@ -23,6 +23,7 @@ const HEADER = [
 ]
 
 const TAG_PREFIX = 'owner:'
+const SETTINGS = ['format', 'default', 'projects', 'folders', 'tags', 'tagPrefix']
 
 const isFormat = (found: unknown): found is Format =>
     typeof found === 'string' && Object.hasOwn(PATHS, found)
@@ -68,8 +69,6 @@ const folder = (path: string) =>
 const pattern = (path: string) => (path === '' ? '*' : `/${path.replaceAll(' ', '\\ ')}/`)
 
 const depth = (path: string) => (path === '' ? 0 : path.split('/').length)
-
-const SETTINGS = ['format', 'default', 'projects', 'folders', 'tags', 'tagPrefix']
 
 export function codeowners(projects: DescribedProject[], settings: Settings): string {
     const misspelled = Object.keys(settings).find((key) => !SETTINGS.includes(key))

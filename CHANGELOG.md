@@ -61,6 +61,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **Nuxt plugin:** `dev` is ready when Nuxt prints "Ready in", once it answers requests, instead of at its "Local:" address, which comes several seconds earlier.
 - **TypeScript plugin:** in a package whose `tsconfig.json` lists `references`, such as a Vite app, `typecheck` runs `tsc -b --noEmit`, which checks the referenced projects. `tsc --noEmit` checked nothing there, so type errors passed.
 - **`typescript:library`:** with tsdown, the library builds `dist/index.js`, the file its `exports` name, instead of `dist/index.mjs`, so an app that runs the built library finds it.
+- **Astro plugin:** `typecheck` waits for the site's `build`, so `astro check` and `astro build` no longer run at the same moment and fail on Windows over the files both write in `node_modules/.astro`.
 - **Astro template:** the app has a `typecheck` script and `@astrojs/check`, so `astro check` checks the app instead of asking to install it and passing.
 - **`nestjs:resource`:** the new module is added to the `imports` of the app's `app.module.ts`, so its routes answer instead of returning 404.
 - **`react-router:route`:** in an app that lists its routes in `app/routes.ts`, as the React Router template does, the route is added there, so it's served and `typecheck` finds its `./+types` file.

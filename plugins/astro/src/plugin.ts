@@ -44,7 +44,7 @@ export default definePlugin({
                 ...toolTask(root, project, {
                     name: check,
                     command: 'astro check',
-                    settings: { outputs: [] },
+                    settings: build ? { outputs: [], dependsOn: [build] } : { outputs: [] },
                 }),
             ]
         })

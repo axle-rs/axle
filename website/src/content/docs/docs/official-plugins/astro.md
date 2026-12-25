@@ -28,7 +28,9 @@ A package or project with an `astro.config` file, `.mjs`, `.ts` or another confi
 | `build`     | `astro build`   | `outputs` the `outDir`, `dist` by default                 |
 | `dev`       | `astro dev`     | `persistent`, ready when Astro prints its `Local` address |
 | `preview`   | `astro preview` | `persistent`, after the `build`                           |
-| `typecheck` | `astro check`   | `outputs` nothing                                         |
+| `typecheck` | `astro check`   | `outputs` nothing, after the `build`                      |
+
+`typecheck` waits for the site's `build`, because `astro build` and `astro check` write the same files in `node_modules/.astro` and can fail when they run at the same moment.
 
 Each command runs through the repository's package manager, such as `pnpm exec astro build`, so it uses the version the package installs.
 

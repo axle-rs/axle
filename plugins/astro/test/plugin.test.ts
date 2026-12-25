@@ -25,8 +25,16 @@ describe('the Astro plugin', () => {
                 'pnpm exec astro preview',
                 { persistent: true, ready: { log: 'Local' }, dependsOn: ['build'] },
             ],
-            ['typecheck', 'pnpm exec astro check', { outputs: [] }],
+            ['typecheck', 'pnpm exec astro check', { outputs: [], dependsOn: ['build'] }],
         ])
+    })
+
+    it('runs typecheck after the build under the name the settings give it, or alone without one', async () => {
+        const files = { 'apps/web/astro.config.mjs': 'export default {}' }
+        const settings = async (build: string | false) =>
+            (await tasks(files, { build })).find((task) => task.name === 'typecheck')?.settings
+        expect(await settings('compile')).toEqual({ outputs: [], dependsOn: ['compile'] })
+        expect(await settings(false)).toEqual({ outputs: [] })
     })
 
     it('reads the output folder from the config', async () => {

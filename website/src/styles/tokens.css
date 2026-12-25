@@ -14,7 +14,6 @@
     --faint: light-dark(hsl(240, 4%, 45%), hsl(240, 4%, 55%));
     --accent: light-dark(hsl(258, 72%, 54%), hsl(256, 88%, 70%));
     --accent-low: light-dark(hsla(258, 72%, 54%, 0.1), hsla(256, 88%, 66%, 0.14));
-    --accent-text: light-dark(hsl(258, 65%, 40%), hsl(256, 100%, 86%));
     --ring: light-dark(hsla(258, 72%, 54%, 0.25), hsla(256, 88%, 66%, 0.35));
     --button: light-dark(hsl(258, 72%, 54%), hsl(258, 80%, 60%));
     --button-hover: light-dark(hsl(258, 72%, 48%), hsl(258, 80%, 65%));
@@ -30,7 +29,6 @@
     --danger-low: light-dark(hsla(0, 70%, 50%, 0.07), hsla(0, 80%, 60%, 0.1));
     --passed: var(--success);
     --cached: var(--info);
-    --running: light-dark(hsl(258, 72%, 54%), hsl(260, 100%, 76%));
     --failed: var(--danger);
     --stopped: var(--warning);
     --skipped: var(--faint);

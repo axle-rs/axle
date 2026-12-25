@@ -21,7 +21,9 @@ import {
 } from './form.ts'
 import type { Filled, FormData, Generator, Planned, Variable } from './form.ts'
 
-type Host = { post(message: unknown): void }
+interface Host {
+    post(message: unknown): void
+}
 
 type Received =
     | { kind: 'result'; id: number; ok: boolean; json?: Planned; error?: string; hint?: string }

@@ -127,9 +127,7 @@ function start() {
     query.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
             const [first] = search(data, query.value)
-            if (first !== undefined) {
-                focus(first)
-            }
+            if (first !== undefined) focus(first)
         }
     })
     direction.addEventListener('change', () => {
@@ -152,15 +150,11 @@ function start() {
         focus(null)
     })
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            focus(null)
-        }
+        if (event.key === 'Escape') focus(null)
     })
     let dragged = false
     svg.addEventListener('click', () => {
-        if (!dragged) {
-            focus(null)
-        }
+        if (!dragged) focus(null)
         dragged = false
     })
 

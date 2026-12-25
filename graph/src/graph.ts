@@ -73,9 +73,7 @@ export function around(linked: Links, node: number, direction: Direction): Set<n
 
 export function search(data: GraphData, text: string): number[] {
     const wanted = text.trim().toLowerCase()
-    if (wanted === '') {
-        return []
-    }
+    if (wanted === '') return []
     return data.nodes.flatMap((node, index) =>
         node.id.toLowerCase().includes(wanted) ? [index] : [],
     )

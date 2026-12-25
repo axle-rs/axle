@@ -1,6 +1,6 @@
 type Status = 'passed' | 'cached' | 'failed' | 'stopped'
 
-export type Inputs = {
+export interface Inputs {
     command: string | null
     variant: string | null
     files: Record<string, unknown>
@@ -9,7 +9,7 @@ export type Inputs = {
     arguments: string[]
 }
 
-export type Task = {
+export interface Task {
     task: string
     folder: string
     hash: string | null
@@ -21,7 +21,7 @@ export type Task = {
     inputs: Inputs | null
 }
 
-export type Report = {
+export interface Report {
     title: string
     version: string
     startedAt: number
@@ -29,7 +29,12 @@ export type Report = {
     tasks: Task[]
 }
 
-export type Row = { task: Task; status: Status | 'skipped'; left: number; width: number }
+export interface Row {
+    task: Task
+    status: Status | 'skipped'
+    left: number
+    width: number
+}
 
 export function duration(milliseconds: number | null): string {
     if (milliseconds === null) return ''

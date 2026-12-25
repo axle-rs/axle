@@ -1,6 +1,6 @@
 type Kind = 'text' | 'choice' | 'choices' | 'yes-no'
 
-export type Variable = {
+export interface Variable {
     name: string
     prompt: string
     help: string | null
@@ -20,7 +20,7 @@ type Origin =
     | { kind: 'plugin'; plugin: string; title?: string | null }
     | { kind: 'notAdded'; plugin: string; about: string; official: boolean }
 
-export type Generator = {
+export interface Generator {
     name: string
     description: string
     origin: Origin
@@ -30,13 +30,25 @@ export type Generator = {
     starters: { name: string; title: string; generator?: boolean }[]
 }
 
-export type FormData = { repository: string; generators: Generator[] }
+export interface FormData {
+    repository: string
+    generators: Generator[]
+}
 
-export type Filled = { values: Record<string, string>; folder: string; starter: string }
+export interface Filled {
+    values: Record<string, string>
+    folder: string
+    starter: string
+}
 
-type Change = { file: string; created: boolean; diff: string; contents?: string | null }
+interface Change {
+    file: string
+    created: boolean
+    diff: string
+    contents?: string | null
+}
 
-export type Planned = {
+export interface Planned {
     dryRun: boolean
     changes?: Change[]
     command?: string[]
@@ -48,13 +60,25 @@ export type Planned = {
     next?: string[]
 }
 
-type Group = { key: string; title: string; origin: Origin; generators: Generator[] }
+interface Group {
+    key: string
+    title: string
+    origin: Origin
+    generators: Generator[]
+}
 
-type Section = { title: string; advanced: boolean; variables: Variable[] }
+interface Section {
+    title: string
+    advanced: boolean
+    variables: Variable[]
+}
 
 type Control = 'switch' | 'pills' | 'segmented' | 'select' | 'text'
 
-export type Folder = { folder: string; files: { file: string; name: string; created: boolean }[] }
+export interface Folder {
+    folder: string
+    files: { file: string; name: string; created: boolean }[]
+}
 
 export const YES = 'true'
 export const NO = 'false'
@@ -63,14 +87,26 @@ const OPTIONS = 'Options'
 const ADVANCED = 'Advanced'
 const SEGMENTS = 4
 const SEGMENT_LETTERS = 40
+const RANKS: Record<Origin['kind'], number> = { repository: 0, plugin: 1, builtIn: 2, notAdded: 3 }
+const SCRIPT = /\.(?:[cm]?[jt]sx?|css|scss|less|vue|svelte|astro|rs|kt|java|go|cs)$/u
+const HASH = /(?:\.(?:ya?ml|toml|py|sh|rb)|(?:^|\/)(?:Dockerfile|\.\w*ignore))$/u
+const JSON_FILE = /\.json[c5]?$/u
+const KEYWORDS = new Set(
+    (
+        'import export from default const let var function return async await type interface ' +
+        'if else for while new class extends implements satisfies typeof as of in true false ' +
+        'null undefined this throw try catch FROM RUN COPY WORKDIR USER EXPOSE CMD ENV ARG'
+    ).split(' '),
+)
+const TOKEN =
+    /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?<!\S)#[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$-]*/gu
+const NEXT = /[ \t]*(\S)/uy
 
 export const split = (value: string) =>
     value
         .split(',')
         .map((part) => part.trim())
         .filter((part) => part !== '')
-
-const RANKS: Record<Origin['kind'], number> = { repository: 0, plugin: 1, builtIn: 2, notAdded: 3 }
 
 const official = (origin: Origin) => origin.kind === 'notAdded' && origin.official
 
@@ -257,20 +293,6 @@ export function described(planned: Planned): string[] {
 
 export const escape = (text: string) =>
     text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-
-const SCRIPT = /\.(?:[cm]?[jt]sx?|css|scss|less|vue|svelte|astro|rs|kt|java|go|cs)$/u
-const HASH = /(?:\.(?:ya?ml|toml|py|sh|rb)|(?:^|\/)(?:Dockerfile|\.\w*ignore))$/u
-const JSON_FILE = /\.json[c5]?$/u
-const KEYWORDS = new Set(
-    (
-        'import export from default const let var function return async await type interface ' +
-        'if else for while new class extends implements satisfies typeof as of in true false ' +
-        'null undefined this throw try catch FROM RUN COPY WORKDIR USER EXPOSE CMD ENV ARG'
-    ).split(' '),
-)
-const TOKEN =
-    /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?<!\S)#[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$-]*/gu
-const NEXT = /[ \t]*(\S)/uy
 
 export function highlight(text: string, file: string) {
     const script = SCRIPT.test(file)

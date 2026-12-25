@@ -56,7 +56,7 @@ export function pngSize(bytes: Buffer) {
     return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
-export function waitForFile(path: string, timeout: number) {
+function waitForFile(path: string, timeout: number) {
     const pause = new Int32Array(new SharedArrayBuffer(4))
     const end = Date.now() + timeout
     while (!existsSync(path) || statSync(path).size === 0) {

@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
+import { THIRD_PARTY } from './licenses.ts'
+
 const LICENSE_FILE = /^(licen[cs]e|copying|notice)([.-].*)?$/i
 
 interface Manifest {
@@ -10,15 +12,15 @@ interface Manifest {
     dependencies?: Record<string, string>
 }
 
-const manifestOf = (folder: string) =>
-    JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')) as Manifest
-
 interface Bundled {
     name: string
     version: string
     license: string
     texts: string[]
 }
+
+const manifestOf = (folder: string) =>
+    JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')) as Manifest
 
 function located(from: string, name: string): string {
     for (let folder = from; ; folder = dirname(folder)) {
@@ -40,9 +42,7 @@ export function bundled(folder: string): Bundled[] {
         const manifest = manifestOf(from)
         for (const name of Object.keys(manifest.dependencies ?? {})) {
             const location = located(from, name)
-            if (found.has(location)) {
-                continue
-            }
+            if (found.has(location)) continue
             const dependency = manifestOf(location)
             const texts = readdirSync(location)
                 .filter((file) => LICENSE_FILE.test(file))
@@ -82,5 +82,5 @@ export const notice = (packages: Bundled[]) =>
 
 if (import.meta.main) {
     const folder = process.argv[2] ?? '.'
-    writeFileSync(join(folder, 'THIRD-PARTY-LICENSES.md'), notice(bundled(folder)))
+    writeFileSync(join(folder, THIRD_PARTY), notice(bundled(folder)))
 }

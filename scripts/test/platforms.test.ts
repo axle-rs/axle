@@ -4,9 +4,9 @@ import { join } from 'node:path'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { THIRD_PARTY } from '../licenses.ts'
 import {
     PLATFORMS,
-    THIRD_PARTY,
     binaryName,
     packageName,
     platformManifest,

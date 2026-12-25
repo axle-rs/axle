@@ -2,10 +2,12 @@ import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { THIRD_PARTY } from './licenses.ts'
+
 const ROOT_OUTPUTS = [
     'target',
     '.axle',
-    'THIRD-PARTY-LICENSES.md',
+    THIRD_PARTY,
     'editors/jetbrains/build',
     'npm/axle/bin',
     'npm/create-axle/bin',
@@ -33,7 +35,7 @@ const OUTPUT_FOLDERS = new Set([
 ])
 const OUTPUT_FILE = /(\.(vsix|tgz|tsbuildinfo|log)|^\.DS_Store|^Thumbs\.db)$/
 const PACKAGE_FOLDERS = new Set(['editors', 'npm', 'plugins'])
-const GENERATED = new Set(['LICENSE.md', 'THIRD-PARTY-LICENSES.md'])
+const GENERATED = new Set(['LICENSE.md', THIRD_PARTY])
 
 function walk(folder: string, found: string[], packageFolder: (folder: string) => boolean) {
     for (const entry of readdirSync(folder, { withFileTypes: true })) {

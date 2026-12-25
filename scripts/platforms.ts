@@ -9,7 +9,7 @@ import {
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { combinedLicense } from './licenses.ts'
+import { license, THIRD_PARTY } from './licenses.ts'
 
 export interface Platform {
     os: string
@@ -36,10 +36,6 @@ export const PLATFORMS: Platform[] = [
 ]
 
 export const LAUNCHER = fileURLToPath(new URL('../npm/axle/package.json', import.meta.url))
-
-const ROOT = new URL('..', import.meta.url)
-
-export const THIRD_PARTY = 'THIRD-PARTY-LICENSES.md'
 
 export const platformName = ({ os, cpu }: Platform) => `${os}-${cpu}`
 
@@ -85,17 +81,14 @@ export function writePlatforms(binaries: string, out: string, launcherPath = LAU
             `No binary or ${THIRD_PARTY} for ${missing.map(platformName).join(', ')} in ${binaries}`,
         )
     }
-    const license = combinedLicense(
-        readFileSync(new URL('LICENSE-MIT', ROOT), 'utf8').trim(),
-        readFileSync(new URL('LICENSE-APACHE', ROOT), 'utf8').trim(),
-    )
+    const combined = license()
     const written = PLATFORMS.map((platform) => {
         const folder = join(out, platformName(platform))
         const binary = join(folder, 'bin', binaryName(platform))
         mkdirSync(join(folder, 'bin'), { recursive: true })
         copyFileSync(join(binaries, platformName(platform), binaryName(platform)), binary)
         chmodSync(binary, 0o755)
-        writeFileSync(join(folder, 'LICENSE.md'), license)
+        writeFileSync(join(folder, 'LICENSE.md'), combined)
         copyFileSync(join(binaries, platformName(platform), THIRD_PARTY), join(folder, THIRD_PARTY))
         writeFileSync(
             join(folder, 'package.json'),

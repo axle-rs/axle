@@ -23,6 +23,8 @@ pub(crate) const CHANGELOG: &str = "CHANGELOG.md";
 const CHANGES: &str = ".changes";
 const COMMAND: &str = "axle release";
 const README: &str = "README.md";
+const CARGO_MANIFEST: &str = "Cargo.toml";
+const CARGO_LOCK: &str = "Cargo.lock";
 const NAME: &str = "{name}";
 const VERSION: &str = "{version}";
 const RUNTIME: [&str; 3] = ["dependencies", "peerDependencies", "optionalDependencies"];
@@ -209,6 +211,8 @@ pub fn plan(
             for file in &scheme.also_update {
                 plan.changes
                     .push(also_updated(root, file, &whole.from, &whole.to)?);
+                plan.changes
+                    .extend(lock_updated(root, file, &whole.from, &whole.to)?);
             }
         }
         if scheme.changelog {
@@ -1009,6 +1013,30 @@ fn also_updated(root: &Path, file: &str, from: &Version, to: &Version) -> Result
         before: Some(before),
         after,
     })
+}
+
+fn lock_updated(
+    root: &Path,
+    file: &str,
+    from: &Version,
+    to: &Version,
+) -> Result<Option<Change>, Failed> {
+    let Some(folder) = file.strip_suffix(CARGO_MANIFEST) else {
+        return Ok(None);
+    };
+    if !(folder.is_empty() || folder.ends_with('/')) {
+        return Ok(None);
+    }
+    let lock = format!("{folder}{CARGO_LOCK}");
+    let Some(before) = edits::read(root, &lock, COMMAND)? else {
+        return Ok(None);
+    };
+    let after = axle_release::locked(&before, from, to);
+    Ok((after != before).then_some(Change {
+        file: lock,
+        before: Some(before),
+        after,
+    }))
 }
 
 fn changelog(

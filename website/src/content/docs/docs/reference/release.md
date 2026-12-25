@@ -75,7 +75,7 @@ Only packages with a `version` in their `package.json` are released, and the roo
 
 With `mode = "fixed"`, every package with a version gets the same new one: the highest version any of them has now, with the highest bump any change calls for. The commit is `chore(release): v<version>`. The commits counted are all those since the last `v<version>` tag, wherever they change files, and the release is tagged `v<version>`. The changelog is one `CHANGELOG.md` at the repository's root.
 
-`alsoUpdate` lists other files whose version follows a fixed release, such as a `Cargo.toml` or a `gradle.properties`. On each of their lines whose key mentions `version`, such as `version = "1.4.0"` or `"version": "1.4.0"`, the current version is replaced with the new one. A line such as `log = { version = "1.4.0" }` is a dependency's, and stays as it is. `alsoUpdate` has no effect in `independent` mode.
+`alsoUpdate` lists other files whose version follows a fixed release, such as a `Cargo.toml` or a `gradle.properties`. On each of their lines whose key mentions `version`, such as `version = "1.4.0"` or `"version": "1.4.0"`, the current version is replaced with the new one. A line such as `log = { version = "1.4.0" }` is a dependency's, and stays as it is. For a `Cargo.toml`, the `Cargo.lock` beside it gets the new version too, in the entries of the workspace's own crates, so the tagged commit builds with `--locked`. `alsoUpdate` has no effect in `independent` mode.
 
 ```toml
 [release]

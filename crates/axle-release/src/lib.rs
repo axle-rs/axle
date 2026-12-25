@@ -781,6 +781,32 @@ pub fn replaced(text: &str, from: &Version, to: &Version) -> String {
 }
 
 #[must_use]
+pub fn locked(text: &str, from: &Version, to: &Version) -> String {
+    let current = format!("version = \"{from}\"");
+    let lines: Vec<&str> = text.split_inclusive('\n').collect();
+    let mut result = String::with_capacity(text.len());
+    let mut start = 0;
+    while start < lines.len() {
+        let end = lines[start + 1..]
+            .iter()
+            .position(|line| line.starts_with('['))
+            .map_or(lines.len(), |next| start + 1 + next);
+        let block = &lines[start..end];
+        let own = block[0].trim_end() == "[[package]]"
+            && !block.iter().any(|line| line.starts_with("source = "));
+        for line in block {
+            if own && line.trim_end() == current {
+                result.push_str(&line.replacen(&from.to_string(), &to.to_string(), 1));
+            } else {
+                result.push_str(line);
+            }
+        }
+        start = end;
+    }
+    result
+}
+
+#[must_use]
 pub fn section(changelog: &str, version: &Version) -> Option<String> {
     let version = version.to_string();
     let heading = |line: &str| {

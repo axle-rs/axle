@@ -159,6 +159,8 @@ fn refuses_a_package_whose_name_cant_be_a_tag() {
     assert_eq!(git(dir.path(), &["log", "--format=%s"]).lines().count(), 2);
 }
 
+const LOCK: &str = "version = 4\n\n[[package]]\nname = \"shop\"\nversion = \"0.3.0\"\ndependencies = [\n \"log\",\n]\n\n[[package]]\nname = \"log\"\nversion = \"0.3.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
+
 fn fixed() -> TempDir {
     git_repo(&[
         ("package.json", ROOT),
@@ -170,6 +172,7 @@ fn fixed() -> TempDir {
             "Cargo.toml",
             "[package]\nversion = \"0.3.0\"\n\n[dependencies]\nlog = { version = \"10.3.0\" }\n",
         ),
+        ("Cargo.lock", LOCK),
         (
             "packages/a/package.json",
             r#"{ "name": "@acme/a", "version": "0.3.0" }"#,
@@ -209,6 +212,10 @@ fn releases_change_files_with_one_version_for_every_package() {
     assert_eq!(
         read(dir.path(), "Cargo.toml"),
         "[package]\nversion = \"0.3.1\"\n\n[dependencies]\nlog = { version = \"10.3.0\" }\n"
+    );
+    assert_eq!(
+        read(dir.path(), "Cargo.lock"),
+        LOCK.replacen("0.3.0", "0.3.1", 1)
     );
     assert!(read(dir.path(), "packages/b/package.json").contains("\"version\": \"0.3.1\""));
     assert!(read(dir.path(), "packages/b/package.json").contains("\"workspace:^\""));

@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 
 use axle_release::{
     Bump, Entry, Group, Kind, Package, Planned, Prerelease, Problem, Unit, Version, change,
-    change_file, changelog, collected, commit, date, identifier, plan, prepended, ranged, replaced,
-    section,
+    change_file, changelog, collected, commit, date, identifier, locked, plan, prepended, ranged,
+    replaced, section,
 };
 
 fn version(text: &str) -> Version {
@@ -597,6 +597,11 @@ fn updates_ranges_and_other_files() {
     assert_eq!(
         replaced("version = \"2.0.0-beta.0\"\n", to, beta),
         "version = \"2.0.0-beta.0\"\n"
+    );
+    let lock = "version = 4\r\n\r\n[[package]]\r\nname = \"app\"\r\nversion = \"1.4.0\"\r\n\r\n[[package]]\r\nname = \"other\"\r\nversion = \"1.4.0\"\r\nsource = \"registry+https://example.com/index\"\r\n\r\n[[package]]\r\nname = \"older\"\r\nversion = \"1.3.0\"\r\n";
+    assert_eq!(
+        locked(lock, &version("1.4.0"), to),
+        lock.replacen("1.4.0", "2.0.0", 1)
     );
     for kept in [
         "workspace:^",

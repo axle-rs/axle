@@ -99,7 +99,7 @@ axle migrate --upgrade
 - **`axle-plugin`:** `generators` in the manifest, and the `migrate` and `upgrade` requests.
 - **`axle-engine`:** the built-in `package`, `app`, `ci`, `move` and `remove` generators, planning `axle sync` and `axle migrate` over every `axle.toml` and preset, and `axle import`.
 - **`axle-cli`:** `axle generate`, `axle sync`, `axle import` and `axle migrate`, with prompts in a terminal, and the Generate form page.
-- **`form`:** the Generate form, in plain JavaScript and CSS.
+- **`form`:** the Generate form, in TypeScript and CSS.
 - **Website:** a page for each command, a guide to writing generators, and the keys.
 
 ## Tests

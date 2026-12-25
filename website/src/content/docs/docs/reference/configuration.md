@@ -316,7 +316,7 @@ Every other key is the plugin's own setting. Only the root `axle.toml` lists plu
 path = "tools/generators/component"
 ```
 
-The repository's own generators for [`axle generate`](/docs/reference/generate/), by the name they're run with. `path` is the generator's folder, relative to the repository root, with its `generator.toml`. Only the root `axle.toml` lists generators, and a name can't be `package` or `ci`, which are built in, or have a `:`. See [writing generators](/docs/crafting-your-repository/writing-generators/).
+The repository's own generators for [`axle generate`](/docs/reference/generate/), by the name they're run with. `path` is the generator's folder, relative to the repository root, with its `generator.toml`. Only the root `axle.toml` lists generators, and a name can't be `package`, `app`, `ci`, `move` or `remove`, which are built in, or have a `:`. See [writing generators](/docs/crafting-your-repository/writing-generators/).
 
 ## Sync
 

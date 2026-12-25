@@ -18,7 +18,7 @@ A generator that [`axle generate`](/docs/reference/generate/) ran or listed can'
 - the folder has neither a `files` folder nor a `generator.ts`, or more than one of them;
 - a template uses a variable the generator doesn't have, or a filter that doesn't exist;
 - two templates would be written to the same file;
-- `[generators]` in `axle.toml` names a generator `package` or `ci`, which are built in, or uses a `:`, which is kept for plugins' generators.
+- `[generators]` in `axle.toml` names a generator `package`, `app`, `ci`, `move` or `remove`, which are built in, or uses a `:`, which is kept for plugins' generators.
 
 The same error, with "would write …, which is outside the repository, in .git, or has a name Windows keeps for itself", means a file would land outside the repository or in `.git`, because of the generator's `destination`, `--folder`, or a value such as `../..` in a variable. It's also refused when a part of its path is a name Windows reads as something else, such as `aux`, `con` or `com1`, a short name such as `GIT~1`, or a name ending in a dot or a space, so a repository works the same on every system.
 

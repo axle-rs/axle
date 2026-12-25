@@ -1,13 +1,13 @@
-● | ● |# Design: foundations ● | ● | ● |
-● | ● | ● | ● | ● |
-● | ● |Each of the other designs looks at one feature, and the first few each reshaped the pieces the one before had built: the workspace model, the configuration reader, the run loop and the JSON Axle prints. The later ones lean on those same pieces much harder. A terminal UI, an editor, watch mode, a daemon and an MCP server all run tasks and read the repository. Plugins add projects and tasks. The remote cache, releases and pruning all depend on what a hash or a lockfile means. | ● | ● |
-● | | ● | ● | |
-| |This document settles those shared shapes once. Each feature's design builds on them instead of changing them, and anything that can't fit is a change to this document. ● | | |
-● | | ● | ● | |
-● | |Nothing here is built ahead of the feature that uses it, since unused code is dead code. What's settled is where each thing goes and what shape it takes, so a feature adds to the code instead of moving it around. ● | ● | |
-| | | | |
-| |## Where each design touches shared code | ● | ● |
-● | | ● | ● | |
+# Design: foundations
+
+Each of the other designs looks at one feature, and the first few each reshaped the pieces the one before had built: the workspace model, the configuration reader, the run loop and the JSON Axle prints. The later ones lean on those same pieces much harder. A terminal UI, an editor, watch mode, a daemon and an MCP server all run tasks and read the repository. Plugins add projects and tasks. The remote cache, releases and pruning all depend on what a hash or a lockfile means.
+
+This document settles those shared shapes once. Each feature's design builds on them instead of changing them, and anything that can't fit is a change to this document.
+
+Nothing here is built ahead of the feature that uses it, since unused code is dead code. What's settled is where each thing goes and what shape it takes, so a feature adds to the code instead of moving it around.
+
+## Where each design touches shared code
+
 The columns are the designs, by their number, from [configuration](05-configuration.md) to [the plugins for other ecosystems](21-ecosystem-plugins.md).
 
 | Shared piece           | 05  | 06  | 07  | 08  | 09  | 10  | 11  | 12  | 13  | 14  | 15  | 16  | 17  | 18  | 19  | 20  | 21  |
@@ -85,13 +85,14 @@ The keys the designs after [configuration](05-configuration.md) add, each sectio
 ```rust
 pub enum Control {
     Stop,
+    Cancel,
     Restart(usize),
     Input(usize, Vec<u8>),
     Resize(Size),
 }
 ```
 
-- Ctrl+C sends `Stop`. The [terminal UI](06-terminal-ui.md) sends `Restart`, `Input` and `Resize`, and [watch mode](09-watch-mode.md) stops a run with `Stop` and restarts persistent tasks with `Restart`. All of them go through the same channel, so none of them needs its own path into the scheduler.
+- Ctrl+C sends `Stop`, and Axle sends `Cancel` for a stop it makes itself, such as watch mode dropping a run. The [terminal UI](06-terminal-ui.md) sends `Restart`, `Input` and `Resize`, and [watch mode](09-watch-mode.md) stops a run with `Stop` and restarts persistent tasks with `Restart`. All of them go through the same channel, so none of them needs its own path into the scheduler.
 - A task runs with pipes or inside a pseudo-terminal. A pseudo-terminal is only used under the terminal UI, because it merges standard output and standard error, and plain logs must keep them apart. Nothing above the code that starts a task changes with the choice.
 - Watch mode starts a new run for each change through the same code as `axle run`, with a run number on every event. The scheduler itself never loops.
 

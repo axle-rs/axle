@@ -12,21 +12,21 @@ axle info --json
 
 ```text
 Axle
-  Version:         1.4.0
+  Version:         1.0.0
   System:          linux x86_64
   In CI:           no
 
 Repository
   Root:            /home/sam/acme
-  Package manager: pnpm 10.18.0
+  Package manager: pnpm 12.29.0
   Packages:        24
   Plugins:         python (npm:@axle-rs/plugin-python@1.0.0)
   Cache folder:    /home/sam/.cache/axle
   Remote cache:    https://cache.example.com
 
 Tools
-  Node.js:         24.11.0
-  Git:             2.51.0
+  Node.js:         26.13.1
+  Git:             2.56.1
 ```
 
 It shows only names, versions, folders and addresses. Tokens, keys, environment variables and any user name and password in the remote cache's address never appear, so the output is safe to share. Run outside a repository, it leaves out the repository and the cache.
@@ -47,15 +47,15 @@ It shows only names, versions, folders and addresses. Tokens, keys, environment 
 ```json
 {
     "formatVersion": 1,
-    "axle": { "version": "1.4.0", "os": "linux", "arch": "x86_64" },
+    "axle": { "version": "1.0.0", "os": "linux", "arch": "x86_64" },
     "ci": false,
     "repository": {
         "root": "/home/sam/acme",
-        "packageManager": { "name": "pnpm", "version": "10.18.0" },
+        "packageManager": { "name": "pnpm", "version": "12.29.0" },
         "packages": 24,
         "plugins": [{ "name": "python", "source": "npm:@axle-rs/plugin-python@1.0.0" }]
     },
     "cache": { "folder": "/home/sam/.cache/axle", "remote": "https://cache.example.com" },
-    "tools": { "node": "24.11.0", "git": "2.51.0" }
+    "tools": { "node": "26.13.1", "git": "2.56.1" }
 }
 ```

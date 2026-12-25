@@ -94,7 +94,6 @@ An entry is what Axle stores locally, a `tar.zst` file, wrapped as described und
 
 ## Out of scope
 
-- Publishing the Docker image, which isn't done yet. `crates/axle-server` has the `Dockerfile` the image is built from.
 - A paid hosted cache. It would live in its own repository and speak the same API.
 - Uploading only entries that took longer than some threshold, or compressing again on the server. They wait for a measurement.
 

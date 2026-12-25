@@ -40,7 +40,7 @@ Axle skips `node_modules`, `.git` and everything listed in `.gitignore`. Other h
 Axle uses the first of these that it finds in the root `package.json` or folder:
 
 1. the `devEngines.packageManager` field, for example `{ "name": "pnpm", "version": "^12.0.0" }`, or a list of them;
-2. the `packageManager` field, for example `"pnpm@12.26.0"`;
+2. the `packageManager` field, for example `"pnpm@12.29.0"`;
 3. a lockfile: `aube-lock.yaml`, then `nub.lock`, then `pnpm-lock.yaml`, then `bun.lock` or `bun.lockb`, then `yarn.lock`, then `package-lock.json`;
 4. otherwise aube for an `aube-workspace.yaml`, pnpm for a `pnpm-workspace.yaml`, and npm for a `package.json` workspace.
 

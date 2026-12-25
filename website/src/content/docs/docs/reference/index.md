@@ -6,7 +6,7 @@ description: Every axle command and the options that all of them share, such as 
 | Command                                                                             | What it does                                                                             |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | [`axle create [<folder>]`](/docs/reference/create/)                                 | creates a new monorepo from a template, asking what it should hold                       |
-| [`axle init`](/docs/reference/init/)                                                | adds Axle to a repository, or moves it from another build tool                           |
+| [`axle init`](/docs/reference/init/)                                                | adds Axle to a repository                                                                |
 | [`axle list`](/docs/reference/list/)                                                | lists the packages in the repository                                                     |
 | [`axle list --json`](/docs/reference/list/#json-output)                             | the same list as JSON, for tools and editors                                             |
 | [`axle list --tasks`](/docs/reference/list/#choosing-what-to-list)                  | lists every task and its command                                                         |

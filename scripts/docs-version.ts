@@ -9,6 +9,8 @@ const MENTIONS = [
     'axle-v',
     'axle-server:',
     '"axle": "',
+    '"axle": { "version": "',
+    'Version:         ',
 ].map((before) => new RegExp(`(${before.replaceAll('.', String.raw`\.`)})(${VERSION})`, 'g'))
 
 const pages = (folder: string): string[] =>

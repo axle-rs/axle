@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: What Axle is, what it does today and where to start.
+description: What Axle is, what it does and where to start.
 ---
 
 Axle is the build tool for monorepos, written in Rust. It finds the packages in your repository, works out the order their scripts must run in, and runs them in parallel.
@@ -18,7 +18,7 @@ Axle is built around a few promises:
 - The remote cache server is free to host yourself.
 - Axle collects no data.
 
-## What works today
+## What Axle does
 
 Axle discovers JavaScript and TypeScript repositories managed with pnpm, npm, Yarn or Bun, and [`axle.toml`](/docs/reference/configuration/) adds projects in any other language. With it you can:
 

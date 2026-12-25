@@ -4,18 +4,18 @@ Axle is written in Rust but most of its users work in JavaScript and TypeScript,
 
 ## Channels
 
-| Channel | Name | What users run |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| npm | `@axle-rs/axle` | `pnpm add -D @axle-rs/axle`, or the npm, Yarn, Bun, nub or aube equivalent, then `axle` |
-| npm | `create-axle` | `pnpm create axle`, `npm create axle@latest`, `yarn create axle` or `bun create axle`, to start a new monorepo |
-| npm | `@axle-rs/plugin` | the TypeScript kit for writing plugins, added to a plugin's own dependencies |
-| npm | `create-axle-plugin` | `pnpm create axle-plugin`, or the npm, Yarn, Bun, nub or aube equivalent, to start a new plugin |
-| npm | `@axle-rs/plugin-<name>` | the official plugins, such as `@axle-rs/plugin-python`, which `axle add <name>` downloads |
-| GitHub Releases | `github.com/axle-rs/axle` | download the `axle` or `axle-server` binary for their system |
-| GitHub Packages | `ghcr.io/axle-rs/axle-server` | `docker run ghcr.io/axle-rs/axle-server`, to host a remote cache |
-| VS Code Marketplace | publisher `axle-rs` | install "Axle" in VS Code |
-| Open VSX | namespace `axle-rs` | install "Axle" in Cursor, VSCodium and Windsurf |
-| JetBrains Marketplace | plugin `dev.axlers.axle` | install "Axle" in IntelliJ IDEA, WebStorm and the other JetBrains IDEs |
+| Channel               | Name                          | What users run                                                                                                 |
+| --------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| npm                   | `@axle-rs/axle`               | `pnpm add -D @axle-rs/axle`, or the npm, Yarn, Bun, nub or aube equivalent, then `axle`                        |
+| npm                   | `create-axle`                 | `pnpm create axle`, `npm create axle@latest`, `yarn create axle` or `bun create axle`, to start a new monorepo |
+| npm                   | `@axle-rs/plugin`             | the TypeScript kit for writing plugins, added to a plugin's own dependencies                                   |
+| npm                   | `create-axle-plugin`          | `pnpm create axle-plugin`, or the npm, Yarn, Bun, nub or aube equivalent, to start a new plugin                |
+| npm                   | `@axle-rs/plugin-<name>`      | the official plugins, such as `@axle-rs/plugin-python`, which `axle add <name>` downloads                      |
+| GitHub Releases       | `github.com/axle-rs/axle`     | download the `axle` or `axle-server` binary for their system                                                   |
+| GitHub Packages       | `ghcr.io/axle-rs/axle-server` | `docker run ghcr.io/axle-rs/axle-server`, to host a remote cache                                               |
+| VS Code Marketplace   | publisher `axle-rs`           | install "Axle" in VS Code                                                                                      |
+| Open VSX              | namespace `axle-rs`           | install "Axle" in Cursor, VSCodium and Windsurf                                                                |
+| JetBrains Marketplace | plugin `dev.axlers.axle`      | install "Axle" in IntelliJ IDEA, WebStorm and the other JetBrains IDEs                                         |
 
 Axle isn't published to crates.io; it's installed from npm or as a prebuilt binary.
 
@@ -59,7 +59,7 @@ Each step skips what's already published, so a failed run can be run again. Pre-
 
 The npm packages are published with provenance. The binaries aren't signed with an Apple or Microsoft certificate, so a binary downloaded in a browser meets Gatekeeper or SmartScreen; [installation](https://axlers.dev/docs/getting-started/installation/#download-a-binary-instead) says how to run it and how to verify an attestation. `plugins/official.json` lists the official plugins by npm package without a version, so `axle add` picks the one at its own version, or the latest when there's none.
 
-### Before the first release
+### What publishing needs
 
 The workflow's publishing jobs run in a GitHub environment named `release`, which holds these secrets:
 
@@ -74,7 +74,7 @@ The workflow's publishing jobs run in a GitHub environment named `release`, whic
 
 The VS Code Marketplace needs no secret: it trusts the workflow itself. On the `axle-rs` publisher's **Trusted Publishing** page, a policy for GitHub Actions names the repository `axle-rs/axle`, the workflow `release.yml` and the environment `release`, and the workflow publishes with `vsce publish --oidc`.
 
-Open VSX publishes only to a namespace whose owner has signed its publisher agreement. Before the first release:
+Open VSX publishes only to a namespace whose owner has signed its publisher agreement. To publish there:
 
 1. Sign in to [open-vsx.org](https://open-vsx.org) with the GitHub account that will publish.
 2. Under **Settings**, log in with an Eclipse account, creating one if needed with the same GitHub account, and sign the **Eclipse Foundation Open VSX Publisher Agreement**.

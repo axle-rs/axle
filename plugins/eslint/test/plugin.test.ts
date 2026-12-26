@@ -53,6 +53,20 @@ describe('the ESLint plugin', () => {
         },
     )
 
+    it('adds lint:eslint beside a lint script that runs another linter', async () => {
+        const found = await tasks({
+            'apps/web/eslint.config.mjs': '',
+            'apps/web/package.json': JSON.stringify({
+                scripts: { lint: 'oxlint', 'lint:eslint': 'eslint .' },
+            }),
+            'apps/docs/eslint.config.mjs': '',
+            'apps/docs/package.json': JSON.stringify({
+                scripts: { lint: 'oxlint && eslint .' },
+            }),
+        })
+        expect(found.map((task) => [task.project, task.name])).toEqual([['web', 'lint:eslint']])
+    })
+
     it('renames the task or leaves it out as its settings say', async () => {
         const files = { 'apps/docs/eslint.config.cjs': '' }
         expect((await tasks(files, { lint: 'eslint' })).map((task) => task.name)).toEqual([

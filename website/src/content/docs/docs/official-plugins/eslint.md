@@ -21,7 +21,7 @@ hash = "sha256-…"
 
 ## Tasks
 
-A package or project with a flat config, `eslint.config.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs`, in its folder gets a `lint` task, `eslint .`. The command runs through the repository's package manager, such as `pnpm exec eslint .`, so it uses the ESLint the package installs. An `.eslintrc` of older ESLint versions doesn't count.
+A package or project with a flat config, `eslint.config.ts`, `.mts`, `.cts`, `.js`, `.mjs` or `.cjs`, in its folder gets a `lint` task, `eslint .`. The command runs through the repository's package manager, such as `pnpm exec eslint .`, so it uses the ESLint the package installs. When the package's `lint` script runs another linter, such as `oxlint`, the task is `lint:eslint` instead, which `axle run lint lint:eslint` runs beside it. An `.eslintrc` of older ESLint versions doesn't count.
 
 | Setting   | Value                                   | Why                                                                                          |
 | --------- | --------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ A package's own script wins. When its `package.json` has a `lint` script that ru
 axle generate eslint:setup --set package=web --set react=true
 ```
 
-It writes an `eslint.config.js` with the recommended rules of ESLint and typescript-eslint, and the React hooks rules when `react` is `true`, and adds a `lint` script. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
+It writes an `eslint.config.mjs` with the recommended rules of ESLint and typescript-eslint, and the React hooks rules when `react` is `true`, and adds a `lint` script, or `lint:eslint` when `lint` already runs another linter. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
 
 ## Settings
 

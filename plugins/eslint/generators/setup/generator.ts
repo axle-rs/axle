@@ -1,8 +1,23 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import type { GeneratorInput } from '@axle-rs/plugin/generators'
+
+const lintScript = (root: string, folder: string) => {
+    try {
+        const manifest: unknown = JSON.parse(
+            readFileSync(join(root, folder, 'package.json'), 'utf8'),
+        )
+        return (manifest as { scripts?: Record<string, string> }).scripts?.['lint']
+    } catch {
+        return undefined
+    }
+}
 
 export default function generate({
     variables,
     projects,
+    root,
 }: GeneratorInput<{ package: string; react: 'true' | 'false' }>) {
     const react = variables.react === 'true'
     const project = projects.find((found) => found.name === variables.package)
@@ -41,8 +56,10 @@ ${rules.map((rule) => `    ${rule},`).join('\n')}
         tools['globals'] = '^17.15.0'
     }
     if (react) tools['eslint-plugin-react-hooks'] = '^7.1.1'
+    const lint = lintScript(root, project?.path ?? '.')
+    const script = lint === undefined || lint.startsWith('eslint') ? 'lint' : 'lint:eslint'
     return {
         'eslint.config.mjs': config,
-        'package.json': { json: { scripts: { lint: 'eslint .' }, devDependencies: tools } },
+        'package.json': { json: { scripts: { [script]: 'eslint .' }, devDependencies: tools } },
     }
 }

@@ -373,6 +373,7 @@ pub enum Warning {
         task: String,
         project: String,
         plugins: [String; 2],
+        hint: String,
     },
     UnknownSetting {
         plugin: String,
@@ -654,6 +655,11 @@ impl Config {
                     task: task.name.clone(),
                     project: task.project.clone(),
                     plugins: [first.clone(), task.plugin.clone()],
+                    hint: format!(
+                        "Give the task another name in one plugin's table in axle.toml, such as {name} = \"{name}:{plugin}\" under [plugins.{plugin}], or leave it out with false.",
+                        name = task.name,
+                        plugin = task.plugin
+                    ),
                 }),
                 Some(_) => {}
                 None => {
@@ -740,6 +746,7 @@ impl fmt::Display for Warning {
                 task,
                 project,
                 plugins: [first, second],
+                ..
             } => write!(
                 f,
                 "the plugins {first} and {second} both give {project} a {task} task, so it runs {second}'s command"
@@ -775,10 +782,9 @@ impl Warning {
             Self::UnreadableFolder { .. } => {
                 "Fix the folder's permissions, or narrow the patterns under projects so they don't reach it."
             }
-            Self::PluginSkipped { hint, .. } | Self::UnknownSetting { hint, .. } => hint,
-            Self::SharedTask { .. } => {
-                "Give the task another name in one plugin's table in axle.toml, such as lint = \"lint:oxlint\" under [plugins.oxlint], or leave it out with false."
-            }
+            Self::PluginSkipped { hint, .. }
+            | Self::UnknownSetting { hint, .. }
+            | Self::SharedTask { hint, .. } => hint,
         }
     }
 }

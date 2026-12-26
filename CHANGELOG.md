@@ -33,7 +33,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **Failed tasks in strict mode:** the hint names the left-out environment variables only when the task's output mentions them, instead of counting every left-out variable after any failure.
 - **`install-failed`:** when the package manager isn't installed, the warning says the install didn't run and the hint says to install it, instead of pointing at output that was never printed.
 - **Shared config packages:** an app that keeps its own config, such as the Angular and NestJS templates' `.prettierrc`, no longer gets the shared config package it doesn't use in its `devDependencies`.
-- **`task-from-two-plugins`:** the hint names the table to rename the task in, such as `[plugins.oxlint]`.
+- **`task-from-two-plugins`:** the hint names the task and the table to rename it in, such as `build = "build:rolldown"` under `[plugins.rolldown]`.
 - **`prisma:setup`:** the script that runs `prisma generate` is named `generate`, so the Prisma plugin takes it over with its cached outputs, instead of the package having both `db:generate` and `generate`.
 - **Stopping on Windows:** after Ctrl+C, a task run through a batch file, such as `pnpm.cmd` or `vite.cmd`, ends as soon as cmd asks `Terminate batch job (Y/N)?`, instead of after about 13 seconds, and the question isn't printed.
 - **Prettier in SvelteKit and Astro apps:** `axle create` and `axle generate` give their `prettier.config.mjs` `prettier-plugin-svelte` or `prettier-plugin-astro`, so `format` formats `.svelte` and `.astro` files instead of skipping them.

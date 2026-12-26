@@ -885,6 +885,33 @@ fn warns_when_two_plugins_give_a_project_the_same_task() {
         warning.to_string(),
         "the plugins eslint and oxlint both give web a lint task, so it runs oxlint's command"
     );
+    assert!(
+        warning
+            .hint()
+            .contains("such as lint = \"lint:oxlint\" under [plugins.oxlint]"),
+        "{}",
+        warning.hint()
+    );
+    config
+        .add_tasks(vec![
+            Contributed {
+                name: "build".to_owned(),
+                ..lint("rollup", "rollup -c")
+            },
+            Contributed {
+                name: "build".to_owned(),
+                ..lint("rolldown", "rolldown -c")
+            },
+        ])
+        .expect("the tasks are added");
+    let warning = config.warnings.last().expect("a warning");
+    assert!(
+        warning
+            .hint()
+            .contains("such as build = \"build:rolldown\" under [plugins.rolldown]"),
+        "{}",
+        warning.hint()
+    );
     assert_eq!(
         config
             .task("packages/web", "lint", None)

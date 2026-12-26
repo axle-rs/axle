@@ -39,6 +39,8 @@ axle generate react:app web --set framework=vite --set routing=react-router
 | `test`      | `true`, the default, for a test with Vitest and Testing Library, or `false`                                                                                 |
 | `e2e`       | `true` for end-to-end tests with Playwright                                                                                                                 |
 
+With `e2e`, Playwright downloads its browsers once on each computer: run `playwright install` through the package manager, such as `pnpm exec playwright install`. A Next.js app gets the `AGENTS.md` that `next dev` would otherwise write on its first start, and an `axle.toml` that runs `typecheck` after `build`, since Next.js writes its route types as it builds.
+
 `react:native-app` makes an app with Expo and Expo Router, with a test with Jest and React Native Testing Library unless `test` is `false`:
 
 ```sh

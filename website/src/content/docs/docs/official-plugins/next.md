@@ -71,7 +71,12 @@ axle generate next:page --set app=web --set "route=blog/[slug]" --set files=load
 | `client`    | `true` for a Client Component; `false`, the default, keeps it on the server    |
 | `directory` | `app`, the default, or `src/app` when the app keeps its routes there           |
 
-A route with dynamic segments gets a page that reads them from `params`, typed with `PageProps`, which Next.js 15.5 and later generate. It reads them inside `<Suspense>`, so the page also builds with `cacheComponents` on.
+A route with dynamic segments gets a page that reads them from `params`, typed with `PageProps`, which Next.js 15.5 and later generate. It reads them inside `<Suspense>`, so the page also builds with `cacheComponents` on. Next.js writes those types when it builds or serves the app, so a `typecheck` task has to run after the build. An app made by `react:app` does that in its `axle.toml`; in another app, add it:
+
+```toml title="apps/web/axle.toml"
+[tasks.typecheck]
+dependsOn = ["^typecheck", "build"]
+```
 
 `next:layout` writes a `layout.tsx` that wraps the pages under its route:
 

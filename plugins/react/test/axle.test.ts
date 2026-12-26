@@ -94,6 +94,35 @@ it('creates a Vite app with React Router and Playwright in apps through react:ap
     )
 }, 120_000)
 
+it('creates a Next.js app whose typecheck waits for the build through react:app', () => {
+    const plugin = fileURLToPath(new URL('..', import.meta.url)).replaceAll('\\', '/')
+    const root = folder({
+        'package.json': JSON.stringify({
+            name: 'root',
+            private: true,
+            packageManager: 'pnpm@12.29.0',
+        }),
+        'pnpm-workspace.yaml': 'packages:\n    - apps/*\n',
+        'axle.toml': `[plugins.react]\nsource = "${plugin}"\n`,
+        'apps/site/package.json': JSON.stringify({ name: 'site' }),
+    })
+    const generated = axle(root, [
+        'generate',
+        'react:app',
+        'web',
+        '--set',
+        'framework=next',
+        '--no-install',
+    ])
+    expect(generated.stderr).toBe('')
+    expect(readFileSync(join(root, 'apps/web/axle.toml'), 'utf8')).toBe(
+        '[tasks.typecheck]\ndependsOn = ["^typecheck", "build"]\n',
+    )
+    expect(readFileSync(join(root, 'apps/web/AGENTS.md'), 'utf8')).toContain(
+        '<!-- BEGIN:nextjs-agent-rules -->',
+    )
+}, 120_000)
+
 it('creates a library in packages through react:library', () => {
     const plugin = fileURLToPath(new URL('..', import.meta.url)).replaceAll('\\', '/')
     const root = folder({

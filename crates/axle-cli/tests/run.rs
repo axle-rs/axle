@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use axle_test_utils::{axle, axle_command, events, repo, stderr, stdout};
+use axle_test_utils::{axle, axle_command, events, git_repo, repo, stderr, stdout};
 use serde_json::{Value, json};
 
 fn fixture(name: &str) -> PathBuf {
@@ -274,6 +274,40 @@ fn writes_the_output_and_summary_to_a_log_file_without_colours() {
         }
         assert!(text.contains("\n2 tasks passed in "), "{file}: {text}");
         assert!(!text.contains('\u{1b}'), "{file}: {text}");
+    }
+}
+
+#[test]
+fn warns_when_a_file_it_writes_would_count_as_an_input() {
+    let dir = git_repo(&[
+        (
+            "package.json",
+            r#"{ "name": "root", "private": true, "workspaces": ["packages/*"] }"#,
+        ),
+        (".gitignore", "ignored.log\n.gitconfig-for-tests\n"),
+        (
+            "packages/a/package.json",
+            r#"{ "name": "a", "scripts": { "build": "node -e 0" } }"#,
+        ),
+    ]);
+    let warned = "is in the repository and Git doesn't ignore it";
+    let output = axle!(dir.path(), &["run", "build", "--log-file", "run.log"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(
+        stderr(&output).contains(&format!("warning: run.log {warned}")),
+        "{}",
+        stderr(&output)
+    );
+    let output = axle!(dir.path(), &["run", "build", "--profile", "profile.json"]);
+    assert!(
+        stderr(&output).contains(&format!("warning: profile.json {warned}")),
+        "{}",
+        stderr(&output)
+    );
+    for quiet in ["ignored.log", ".axle/run.log"] {
+        let output = axle!(dir.path(), &["run", "build", "--log-file", quiet]);
+        assert!(output.status.success(), "{}", stderr(&output));
+        assert!(!stderr(&output).contains(warned), "{}", stderr(&output));
     }
 }
 

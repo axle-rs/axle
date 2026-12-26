@@ -173,6 +173,8 @@ Beside it, `.axle/runs/<time>.html` shows the same run in your browser, with not
 
 Lines go to the file as they come. In the [terminal UI](#terminal-ui), each task's output is written when the task ends, as the view showed it. The file is created afresh for every run; a relative path is relative to the folder you started Axle in. It also comes from `AXLE_LOG_FILE`, and from `logFile` under [`[run]`](/docs/reference/configuration/#run-settings), where a relative path is relative to the repository's root. If the file can't be written, Axle stops with [`log-file-not-written`](/docs/messages/log-file-not-written/).
 
+Keep the file under `.axle`, which Axle makes when it's missing and never counts as an input, such as `--log-file .axle/run.log`. A log or profile written elsewhere in the repository, where Git doesn't ignore it, is an input of the tasks that read the root's files, so the next run would miss the cache; Axle warns with [`run-file-is-an-input`](/docs/messages/run-file-is-an-input/).
+
 ## Checking inputs
 
 A task whose [inputs](/docs/reference/configuration/#inputs) leave out a file it uses can come from the cache after that file changed. `--check-inputs` looks for such tasks and warns about each; `--check-inputs=error` also fails them, so CI can keep inputs complete. Tasks that come from the cache don't run, so they aren't checked. It slows a run down, so it is off by default. It also comes from `checkInputs` under [`[run]`](/docs/reference/configuration/#run-settings), `"off"`, `"warn"` or `"error"`, and from `AXLE_CHECK_INPUTS`.

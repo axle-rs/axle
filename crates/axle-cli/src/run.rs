@@ -530,6 +530,37 @@ pub(crate) fn log_failed(path: &Path, error: &io::Error) -> Failed {
     )
 }
 
+fn written<'a>(options: &'a RunOptions, finish: &'a Finish<'_>) -> impl Iterator<Item = &'a Path> {
+    [
+        options.records.profile.as_deref(),
+        finish.chosen.log_file.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+}
+
+fn kept(written: &Path) {
+    if let Some(folder) = written.parent()
+        && folder.ends_with(crate::page::FOLDER)
+    {
+        let _ = std::fs::create_dir_all(folder);
+    }
+}
+
+fn counted_as_input(root: &Path, written: &Path) -> Option<Notice> {
+    let path = axle_engine::checking::counted(root, written)?;
+    Some(Notice::new(
+        "run-file-is-an-input",
+        &format!(
+            "{path} is in the repository and Git doesn't ignore it, so tasks count it as an input and miss the cache on the next run"
+        ),
+        format!(
+            "Write it under {}, or outside the repository, or add it to .gitignore.",
+            crate::page::FOLDER
+        ),
+    ))
+}
+
 struct Finish<'a> {
     tasks: &'a [Planned],
     left_out: Option<&'a [Vec<String>]>,
@@ -616,6 +647,7 @@ fn execute(
     finish: &Finish<'_>,
     plugins: Running,
 ) -> Result<ExitCode, Failed> {
+    written(options, finish).for_each(kept);
     let profile = match &options.records.profile {
         Some(path) => {
             let file = File::create(path).map_err(|error| profile_failed(path, &error))?;
@@ -629,6 +661,9 @@ fn execute(
         .as_deref()
         .map(log_file)
         .transpose()?;
+    written(options, finish)
+        .filter_map(|file| counted_as_input(&workspace.root, file))
+        .for_each(|notice| warn(options.json, &notice));
     if !options.json {
         axle_ui::line(&format!(
             "{}\n",

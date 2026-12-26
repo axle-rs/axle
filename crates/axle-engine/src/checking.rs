@@ -12,6 +12,8 @@ use axle_task_access::Sandbox;
 use axle_task_graph::Plan;
 
 use crate::caching::Planned;
+
+const KEPT: &str = ".axle";
 use crate::edits::MANIFEST;
 use crate::prune::INSTALL_FILES;
 
@@ -236,4 +238,17 @@ impl axle_run::Trial for Tried<'_> {
             .cloned()
             .collect())
     }
+}
+
+#[must_use]
+pub fn counted(root: &Path, written: &Path) -> Option<String> {
+    let written = written.canonicalize().ok()?;
+    let root = root.canonicalize().ok()?;
+    let relative = RelativePath::new(written.strip_prefix(&root).ok()?);
+    let path = relative.as_str();
+    if path.split('/').next() == Some(KEPT) {
+        return None;
+    }
+    let ignored = axle_scm::run(&root, &["check-ignore", "--quiet", "--", path]).ok()?;
+    (ignored.status.code() == Some(1)).then(|| path.to_owned())
 }

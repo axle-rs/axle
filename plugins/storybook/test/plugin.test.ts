@@ -33,7 +33,7 @@ describe('the Storybook plugin', () => {
                 project: 'web',
                 name: 'storybook',
                 command: 'pnpm exec storybook dev',
-                settings: { persistent: true, ready: { log: 'started' } },
+                settings: { persistent: true, ready: { log: 'Local:' } },
             },
         ])
         await axle.stop()
@@ -49,16 +49,18 @@ describe('the Storybook plugin', () => {
         expect(found.map((task) => task.name)).toEqual(['build-storybook'])
     })
 
-    it('takes over the script storybook init writes, on the default port', async () => {
+    it('takes over the script storybook init writes, keeping its port', async () => {
         const found = await tasks({
             'apps/web/.storybook/main.js': '',
             'apps/web/package.json': JSON.stringify({
                 scripts: { storybook: 'storybook dev -p 6006' },
             }),
         })
-        expect(found.find((task) => task.name === 'storybook')?.settings).toEqual({
-            persistent: true,
-            ready: { log: 'started' },
+        expect(found.find((task) => task.name === 'storybook')).toEqual({
+            project: 'web',
+            name: 'storybook',
+            command: 'npx --no -- storybook dev -p 6006',
+            settings: { persistent: true, ready: { log: 'Local:' } },
         })
     })
 

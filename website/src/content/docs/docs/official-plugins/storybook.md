@@ -26,7 +26,7 @@ A package or project with a `.storybook/main` file, `.ts`, `.mts`, `.cts`, `.js`
 | Task              | Command           | Settings                                                                    |
 | ----------------- | ----------------- | --------------------------------------------------------------------------- |
 | `build-storybook` | `storybook build` | `inputs` the package's files and `.storybook`, `outputs` `storybook-static` |
-| `storybook`       | `storybook dev`   | `persistent`, ready when Storybook prints that it `started`                 |
+| `storybook`       | `storybook dev`   | `persistent`, ready when Storybook prints its `Local:` address              |
 
 Each command runs through the repository's package manager, such as `pnpm exec storybook build`, so it uses the version the package installs.
 
@@ -34,7 +34,7 @@ Each command runs through the repository's package manager, such as `pnpm exec s
 
 ## Scripts the repository already has
 
-A package's own script wins. When its `package.json` has a script with a task's name that runs something else, such as `"storybook": "storybook dev -p 7007"`, the plugin leaves that task alone and Axle runs the script. A script that only runs the same command, or `storybook dev -p 6006` on Storybook's own port as `storybook init` and `storybook:setup` write it, is replaced by the plugin's task, which runs the same command and adds its settings. The repository's `axle.toml` changes a task as it would any other, and wins over the plugin.
+A package's own script wins. When its `package.json` has a script with a task's name that runs something else, such as `"storybook": "storybook dev -p 7007"`, the plugin leaves that task alone and Axle runs the script. A script that only runs the same command, or `storybook dev -p 6006` as `storybook init` and `storybook:setup` write it, is replaced by the plugin's task, which runs the same command, port included, and adds its settings. The repository's `axle.toml` changes a task as it would any other, and wins over the plugin.
 
 ## Generators
 

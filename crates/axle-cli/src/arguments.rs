@@ -986,9 +986,7 @@ pub(crate) fn report(error: &clap::Error) -> ExitCode {
         ErrorKind::InvalidValue | ErrorKind::ValueValidation => {
             invalid_value(error, argument, help)
         }
-        ErrorKind::MissingRequiredArgument => {
-            missing(argument, given.first().map_or("", String::as_str), why_miss)
-        }
+        ErrorKind::MissingRequiredArgument => missing(argument, &place, why_miss),
         _ => Failed::new(
             "unknown-argument",
             &error

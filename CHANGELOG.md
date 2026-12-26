@@ -73,6 +73,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **`react:component`, `react:hook` and `react:context`:** a package that gets Vitest from a test also gets a `vitest.config.ts` that leaves `e2e` out, so Playwright's tests aren't run by Vitest.
 - **`axle release`:** a `Cargo.toml` under `alsoUpdate` also gets the `Cargo.lock` beside it updated, so the tagged commit builds with `cargo build --locked`.
 - **Log and profile files:** `--log-file` and `--profile` create the `.axle` folder when their file goes there, and a file written elsewhere in the repository that Git doesn't ignore warns with [`run-file-is-an-input`](https://axlers.dev/docs/messages/run-file-is-an-input/), since it would make the next run miss the cache.
+- **`axle release add`:** without `--message` it names `axle release add --help`, where it named `axle why miss --help`.
 - **`react:app` with Playwright:** `playwright.config.ts` starts the app with the repository's package manager, such as `pnpm run dev`, where it always used npm.
 - **Python plugin:** a request whose method isn't text is refused with a clear message.
 

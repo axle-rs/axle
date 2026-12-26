@@ -472,6 +472,10 @@ fn explains_values_it_cannot_use() {
             "axle import needs <REPOSITORY>
 ",
         ),
+        (
+            &["release", "add"][..],
+            "axle release add needs --message\nhint: Run axle release add --help",
+        ),
     ] {
         let output = axle!(&fixture("tasks"), args);
         assert_eq!(output.status.code(), Some(1));

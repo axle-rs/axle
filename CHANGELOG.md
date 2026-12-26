@@ -63,7 +63,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **`typescript:library`:** with tsdown, the library builds `dist/index.js`, the file its `exports` name, instead of `dist/index.mjs`, so an app that runs the built library finds it.
 - **Astro plugin:** `typecheck` waits for the site's `build`, so `astro check` and `astro build` no longer run at the same moment and fail on Windows over the files both write in `node_modules/.astro`.
 - **Astro template:** the app has a `typecheck` script and `@astrojs/check`, so `astro check` checks the app instead of asking to install it and passing.
-- **`nestjs:resource`:** the new module is added to the `imports` of the app's `app.module.ts`, so its routes answer instead of returning 404.
+- **`nestjs:resource`:** the new module is added to the `imports` of the app's `app.module.ts`, so its routes answer instead of returning 404. Its imports end in `.js` only when the app's own do, so its test runs under ts-jest in an app made by `nestjs:app`.
 - **`react-router:route`:** in an app that lists its routes in `app/routes.ts`, as the React Router template does, the route is added there, so it's served and `typecheck` finds its `./+types` file.
 - **`nuxt:page`:** in an app whose `app.vue` still shows `<NuxtWelcome />`, the welcome screen is replaced with `<NuxtPage />`, so the new page is shown instead of the welcome screen.
 - **`next:page`:** a page with a dynamic segment, such as `posts/[id]`, reads its `params` inside `<Suspense>`, so it builds in an app with `cacheComponents`, as create-next-app makes them, instead of stopping the build.

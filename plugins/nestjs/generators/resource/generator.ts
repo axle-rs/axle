@@ -18,9 +18,20 @@ const update = (type: string) => {
     ): ${type}Item | undefined {`
 }
 
-const registered = (source: string, type: string, name: string) => {
+const RELATIVE = /from '(\.[^']*)'/g
+const ENDING = /\.js$/
+
+const endsImports = (source: string | undefined) => {
+    const imports = [...(source ?? '').matchAll(RELATIVE)].map((found) => found[1] ?? '')
+    return imports.length === 0 || imports.some((path) => ENDING.test(path))
+}
+
+const bare = (contents: string) =>
+    contents.replaceAll(RELATIVE, (_, path: string) => `from '${path.replace(ENDING, '')}'`)
+
+const registered = (source: string, type: string, from: string) => {
     const semicolon = /^import .*;\s*$/m.test(source) ? ';' : ''
-    const line = `import { ${type}Module } from './${name}/${name}.module.js'${semicolon}`
+    const line = `import { ${type}Module } ${from}${semicolon}`
     const imports = [...source.matchAll(/^import [^;]*?from '[^']+';?[ \t]*$/gms)]
     const last = imports.at(-1)
     const at = last ? last.index + last[0].length : 0
@@ -47,7 +58,7 @@ export default function generate({
 }: GeneratorInput<{ name: string; app: string; test: 'true' | 'false'; directory: string }>) {
     const { name, directory } = variables
     const type = pascal(name)
-    const inside: GeneratedFiles = {
+    const inside: Record<string, string> = {
         [`${name}.module.ts`]: `import { Module } from '@nestjs/common'
 
 import { ${type}Controller } from './${name}.controller.js'
@@ -136,10 +147,11 @@ export class ${type}Service {
     const files: GeneratedFiles = {}
     const app = projects.find((project) => project.name === variables.app)
     const module = app && join(root, app.path, directory, 'app.module.ts')
-    if (module && existsSync(module)) {
-        const source = readFileSync(module, 'utf8')
-        if (!source.includes(`${type}Module`)) {
-            files[`${directory}/app.module.ts`] = { update: registered(source, type, name) }
+    const source = module && existsSync(module) ? readFileSync(module, 'utf8') : undefined
+    const written = endsImports(source) ? (contents: string) => contents : bare
+    if (source !== undefined && !source.includes(`${type}Module`)) {
+        files[`${directory}/app.module.ts`] = {
+            update: registered(source, type, written(`from './${name}/${name}.module.js'`)),
         }
     }
     if (variables.test === 'true') {
@@ -157,7 +169,7 @@ describe('${type}Service', () => {
 `
     }
     for (const [file, contents] of Object.entries(inside)) {
-        files[`${directory}/${name}/${file}`] = contents
+        files[`${directory}/${name}/${file}`] = written(contents)
     }
     return files
 }

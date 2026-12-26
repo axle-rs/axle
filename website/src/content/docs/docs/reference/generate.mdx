@@ -205,7 +205,7 @@ The `ci` generator writes a workflow that runs the tasks a change affects, on ev
 
 Besides Node.js and the package manager, the workflow sets up the toolchains the repository's plugins build with: Rust for `cargo`, Go for `go`, .NET for `dotnet`, uv for `python`, and a JDK for `maven` and `gradle`, with Maven or Gradle. On GitLab and Bitbucket, which run in the `node:lts` image, it installs them in the script; a Gradle project there builds with the wrapper it commits.
 
-`tasks` is the tasks to run, separated by spaces. Left out, it's whichever of `build`, `test` and `lint` the repository's packages have, or `build` when they have none.
+`tasks` is the tasks to run, separated by spaces. Left out, it's whichever of `build`, `test`, `typecheck` and `lint` the repository's packages have, or `build` when they have none.
 
 `jobs` is how many parallel jobs share the tasks, `1` by default. With more, each job runs its [shard](/docs/reference/run/#splitting-a-run-across-ci-jobs) through `AXLE_SHARD`: a matrix on GitHub, `parallel` on GitLab and parallel steps on Bitbucket, each job keeping its own cache.
 

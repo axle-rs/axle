@@ -13,7 +13,7 @@ const PROVIDER: &str = "provider";
 const TASKS: &str = "tasks";
 const JOBS: &str = "jobs";
 const PROVIDERS: [&str; 3] = ["github", "gitlab", "bitbucket"];
-const USUAL_TASKS: [&str; 3] = ["build", "test", "lint"];
+const USUAL_TASKS: [&str; 4] = ["build", "test", "typecheck", "lint"];
 const TASK_LIST: &str = "[A-Za-z0-9_.:#@/-]+( [A-Za-z0-9_.:#@/-]+)*";
 const AFFECTED: &str = " --affected";
 
@@ -164,7 +164,7 @@ impl Language {
                 "      - uses: actions/setup-go@v7\n        with:\n          go-version: stable\n",
             ),
             Self::Dotnet => Some(
-                "      - uses: actions/setup-dotnet@v6\n        with:\n          dotnet-version: 10.0.x\n",
+                "      - uses: actions/setup-dotnet@v6\n        with:\n          dotnet-version: 11.0.x\n",
             ),
             Self::Python => Some("      - uses: astral-sh/setup-uv@v10\n"),
             Self::Jdk => Some(
@@ -184,7 +184,7 @@ impl Language {
                 "curl -sSfL \"https://go.dev/dl/$(curl -sSfL 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz\" | tar -C /usr/local -xz && export PATH=\"/usr/local/go/bin:$PATH\"",
             ),
             Self::Dotnet => Some(
-                "curl -sSfL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel LTS && export PATH=\"$HOME/.dotnet:$PATH\" DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1",
+                "curl -sSfL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 11.0 && export PATH=\"$HOME/.dotnet:$PATH\" DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1",
             ),
             Self::Python => Some(
                 "curl -LsSf https://astral.sh/uv/install.sh | sh && . \"$HOME/.local/bin/env\"",

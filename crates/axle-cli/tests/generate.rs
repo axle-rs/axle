@@ -527,7 +527,15 @@ fn sets_up_the_languages_the_plugins_build_in_ci() {
         ("pnpm-workspace.yaml", "packages:\n  - packages/*\n"),
         (
             "axle.toml",
-            "[plugins.go]\nsource = \"tools/go\"\n\n[plugins.gradle]\nsource = \"tools/gradle\"\n",
+            "[plugins.go]\nsource = \"tools/go\"\n\n[plugins.gradle]\nsource = \"tools/gradle\"\n\n[plugins.dotnet]\nsource = \"tools/dotnet\"\n",
+        ),
+        (
+            "tools/dotnet/axle-plugin.toml",
+            "name = \"dotnet\"\nprotocol = 1\ngenerators = \"generators\"\n",
+        ),
+        (
+            "packages/web/package.json",
+            r#"{ "name": "web", "scripts": { "build": "echo", "typecheck": "echo" } }"#,
         ),
         (
             "tools/go/axle-plugin.toml",
@@ -543,6 +551,11 @@ fn sets_up_the_languages_the_plugins_build_in_ci() {
     assert!(github.status.success(), "{}", stderr(&github));
     let workflow = read(dir.path(), ".github/workflows/axle.yml");
     assert!(workflow.contains("uses: actions/setup-go@v7"), "{workflow}");
+    assert!(workflow.contains("dotnet-version: 11.0.x"), "{workflow}");
+    assert!(
+        workflow.contains("axle run build typecheck --affected"),
+        "{workflow}"
+    );
     assert!(
         workflow.contains("uses: gradle/actions/setup-gradle@v6"),
         "{workflow}"
@@ -550,6 +563,10 @@ fn sets_up_the_languages_the_plugins_build_in_ci() {
     let gitlab = axle!(dir.path(), &["generate", "ci", "--set", "provider=gitlab"]);
     assert!(gitlab.status.success(), "{}", stderr(&gitlab));
     assert!(read(dir.path(), ".gitlab-ci.yml").contains("https://go.dev/dl/"));
+    assert!(
+        read(dir.path(), ".gitlab-ci.yml")
+            .contains("dotnet-install.sh | bash -s -- --channel 11.0")
+    );
     assert!(
         stdout(&gitlab).contains("Commit each Gradle project's wrapper"),
         "{}",

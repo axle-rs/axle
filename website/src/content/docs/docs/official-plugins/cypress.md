@@ -33,7 +33,7 @@ Each command runs through the repository's package manager, such as `pnpm exec c
 
 Tests that reach a running server or a browser aren't cached by default, since a passing result says nothing about the next run; the `cache` setting turns caching on. The `CYPRESS_` variables reach the tests without changing a task's hash.
 
-To run the app first, have the task wait for its server in the package's `axle.toml`, with `dependsOn = ["dev"]` and a [ready check](/docs/reference/configuration/#tasks) on `dev`.
+To run the app first, have the task wait for its server in the package's `axle.toml`, with `dependsOn = ["dev"]` and a [ready check](/docs/reference/configuration/#tasks) on `dev`. When several apps are tested in one run, each needs its own port, or a test opens the app that started first.
 
 ## Scripts the repository already has
 

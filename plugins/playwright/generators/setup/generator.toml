@@ -8,6 +8,9 @@ conflicts = [
     "cypress.config.js",
     "cypress.config.mjs",
 ]
+next = [
+    "Playwright downloads its browsers once on each computer: run playwright install in {{ folder(package) }} through your package manager, such as pnpm exec playwright install.",
+]
 
 [variables.package]
 prompt = "Which package"

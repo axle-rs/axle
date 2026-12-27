@@ -1,5 +1,8 @@
 description = "A Python library with uv, which the repository's other projects import"
 destination = "packages/{{ name }}"
+next = [
+    "Run uv lock in packages/{{ name }} and commit the uv.lock it writes, so the first build doesn't leave a new file for Git.",
+]
 
 [variables.name]
 prompt = "The library's name"

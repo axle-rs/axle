@@ -58,6 +58,10 @@ axle generate playwright:setup --set package=web
 
 It writes a `playwright.config.ts` that starts the app with `server`, or, left empty, the package's `dev` script with the repository's package manager, such as `pnpm run dev`, and tests it at `url`, or, left empty, where the package's framework serves it, such as port 5173 for Vite or 3000 for Next.js, and a first test in `e2e`, and adds an `e2e` script. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
 
+Playwright downloads its browsers once on each computer, with `playwright install` run through the package manager, such as `pnpm exec playwright install`; until then `e2e` stops with Playwright's "Executable doesn't exist".
+
+Each app needs its own port. Two Vite apps both serve on 5173, and with `reuseExistingServer` a test opens whichever app is already there, so give the second app another port, in its dev server's config and as `url`.
+
 ## Settings
 
 | Setting | Default | Meaning                                                     |

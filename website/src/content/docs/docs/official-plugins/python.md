@@ -67,4 +67,4 @@ axle generate python:app worker
 axle generate python:library acme-core
 ```
 
-Each is a uv project in the `src` layout, built with `uv_build`, with a pytest test and Ruff in its `dev` group. Add them to the `members` of the repository's uv workspace to share one lockfile.
+Each is a uv project in the `src` layout, built with `uv_build`, with a pytest test and Ruff in its `dev` group. Add them to the `members` of the repository's uv workspace to share one lockfile. Outside a uv workspace, run `uv lock` in the new folder and commit its `uv.lock`; otherwise the first build writes it, and that run's result isn't stored.

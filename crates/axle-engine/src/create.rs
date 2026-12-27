@@ -25,6 +25,7 @@ const INDEX: &str = "templates.json";
 const YARN_IGNORED: &str =
     ".yarn/*\n!.yarn/patches\n!.yarn/plugins\n!.yarn/releases\n!.yarn/sdks\n!.yarn/versions\n";
 const README: &str = "README.md";
+const ROOT_SUFFIX: &str = "-monorepo";
 const LIMIT: u64 = 64 * 1024 * 1024;
 const WAIT: Duration = Duration::from_secs(60);
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -496,6 +497,21 @@ fn folders(target: &Path) -> Result<Vec<String>, Failed> {
     }
 }
 
+fn depended_on(target: &Path, folders: &[String], name: &str) -> bool {
+    folders
+        .iter()
+        .map(|pattern| pattern.trim_end_matches("/*"))
+        .filter_map(|group| fs::read_dir(target.join(group)).ok())
+        .flat_map(Iterator::flatten)
+        .filter_map(|entry| fs::read_to_string(entry.path().join(MANIFEST)).ok())
+        .filter_map(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .any(|manifest| {
+            ["dependencies", "devDependencies"]
+                .iter()
+                .any(|kind| manifest[kind].get(name).is_some())
+        })
+}
+
 fn manifest(
     target: &Path,
     name: &str,
@@ -592,7 +608,12 @@ pub fn write(
         .file_name()
         .map_or_default(|name| name.to_string_lossy().into_owned());
     let folders = folders(target)?;
-    manifest(target, &name, manager, version, &folders)?;
+    let root = if depended_on(target, &folders, &name) {
+        format!("{name}{ROOT_SUFFIX}")
+    } else {
+        name.clone()
+    };
+    manifest(target, &root, manager, version, &folders)?;
     let file = target.join(PNPM_WORKSPACE);
     if manager == PackageManager::Pnpm {
         let mut text = fs::read_to_string(&file).unwrap_or_default();

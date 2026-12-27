@@ -19,7 +19,7 @@ In a terminal, running `axle` alone in a folder that isn't in a repository start
 
 It asks one question at a time, with the arrow keys to choose and Enter to answer:
 
-1. **Where should the monorepo go?** A new or empty folder, whose name becomes the package name. The current folder is offered when it's empty.
+1. **Where should the monorepo go?** A new or empty folder, whose name becomes the package name. When an app in the template depends on a package by that name, such as `next`, the root package is named `next-monorepo`, since a package can't share its name with one it installs. The current folder is offered when it's empty.
 2. **What are you building?** Empty, full-stack, frontend, backend, mobile or library. Empty is just the workspace and its [shared settings](/docs/getting-started/templates/#shared-settings), for your own apps and packages.
 3. **Which template?** The templates of that kind, when there's more than one.
 4. **Which package manager?** pnpm, npm, Yarn, Bun, nub or aube. The one that ran the command is chosen to start with, and those not installed say so.

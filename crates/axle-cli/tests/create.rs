@@ -370,6 +370,29 @@ fn uses_biome_for_both_or_no_linter_at_all() {
 }
 
 #[test]
+fn names_the_root_apart_from_a_package_the_apps_depend_on() {
+    let dir = repo(&[]);
+    let output = create(
+        &dir,
+        &[
+            "oxlint",
+            "--template",
+            "linted",
+            "--pm",
+            "yarn",
+            "--no-install",
+            "--no-git",
+        ],
+        "yarn/4.12.0 npm/? node/v26.0.0",
+    );
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert_eq!(
+        manifest(&dir.path().join("oxlint"))["name"],
+        "oxlint-monorepo"
+    );
+}
+
+#[test]
 fn links_the_config_packages_the_way_npm_understands() {
     let (_dir, shop) = linted("oxlint-eslint", "prettier", "npm");
     let app = manifest(&shop.join("apps/web"));

@@ -1084,6 +1084,11 @@ fn kit() -> TempDir {
         ),
         ("tools/kit/generators/lint/files/.oxlintrc.json", "{}\n"),
         (
+            "tools/kit/generators/validate/generator.toml",
+            "description = \"Validation for a package\"\ndestination = \"{{ folder(package) }}\"\nconflictingDependencies = [\"zod\"]\n\n[variables.package]\nchoices = \"packages\"\n",
+        ),
+        ("tools/kit/generators/validate/files/schema.json", "{}\n"),
+        (
             "tools/kit/generators/config/generator.toml",
             "description = \"A config file\"\n",
         ),
@@ -1261,6 +1266,21 @@ fn stops_when_a_package_already_has_the_tool() {
         stderr(&output),
         "error: apps/web already has .oxlintrc.json, so generator kit:lint would clash with it\nhint: Keep what apps/web has, or delete .oxlintrc.json first and run the generator again. Nothing was written.\n"
     );
+}
+
+#[test]
+fn stops_when_a_package_depends_on_a_tool_for_the_same_job() {
+    let dir = kit();
+    let output = axle!(
+        dir.path(),
+        &["generate", "kit:validate", "--set", "package=web"]
+    );
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(
+        stderr(&output),
+        "error: apps/web already uses zod, so generator kit:validate would clash with it\nhint: Keep what apps/web has, or take zod out of its package.json first and run the generator again. Nothing was written.\n"
+    );
+    assert!(!dir.path().join("apps/web/schema.json").exists());
 }
 
 #[test]

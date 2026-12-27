@@ -77,6 +77,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **`react:app` with Next.js:** the app gets the `AGENTS.md` that `next dev` writes on its first start, so starting it doesn't leave a new file for Git, and its `typecheck` runs after `build`, which writes the route types a page from `next:page` needs.
 - **Conformance plugin:** a name under `[plugins.conformance]` that isn't a rule is only warned about, and the other rules are still checked.
 - **`playwright:setup`, `python:app` and `python:library`:** they end by naming the step still to do: `playwright install` for the browsers, and `uv lock` for the project's lock file.
+- **`jest:setup` and `vitest:setup`:** each stops when the package already tests with the other, found by its name in `package.json` where there's no config file, so a package doesn't end up with two test runners on the same files. Generators list such tools under `conflictingDependencies`.
 - **`react:app` with Playwright:** `playwright.config.ts` starts the app with the repository's package manager, such as `pnpm run dev`, where it always used npm.
 - **Python plugin:** a request whose method isn't text is refused with a clear message.
 

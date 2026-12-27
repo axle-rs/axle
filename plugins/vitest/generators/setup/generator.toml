@@ -11,6 +11,7 @@ conflicts = [
     "jest.config.cjs",
     "jest.config.json",
 ]
+conflictingDependencies = ["jest"]
 
 [variables.package]
 prompt = "Which package"

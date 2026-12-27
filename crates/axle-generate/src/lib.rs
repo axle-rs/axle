@@ -72,6 +72,7 @@ pub struct Generator {
     pub variables: Vec<Variable>,
     pub creates: Option<Creates>,
     pub conflicts: Vec<String>,
+    pub conflicting_dependencies: Vec<String>,
     destination: String,
     next: Vec<String>,
     source: Source,
@@ -93,6 +94,8 @@ struct DefinitionFile {
     creates: Option<Creates>,
     #[serde(default)]
     conflicts: Vec<String>,
+    #[serde(default, rename = "conflictingDependencies")]
+    conflicting_dependencies: Vec<String>,
     #[serde(default)]
     next: Vec<String>,
     #[serde(default)]
@@ -177,6 +180,7 @@ impl Generator {
             variables,
             creates,
             conflicts: definition.conflicts,
+            conflicting_dependencies: definition.conflicting_dependencies,
             destination: definition.destination,
             next: definition.next,
             source,

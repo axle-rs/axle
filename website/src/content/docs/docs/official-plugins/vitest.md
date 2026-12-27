@@ -58,7 +58,7 @@ That writes `src/lib/format-date.test.ts` in the `ui` package, with a `describe`
 axle generate vitest:setup --set package=web --set environment=jsdom
 ```
 
-It writes a `vitest.config.ts`, and adds `test` and `test:watch` scripts. `environment` is `node`, the default, `jsdom` or `happy-dom`, and its package is added too. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
+It writes a `vitest.config.ts`, and adds `test` and `test:watch` scripts. `environment` is `node`, the default, `jsdom` or `happy-dom`, and its package is added too. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there, or if the package already tests with Jest.
 
 ## Settings
 

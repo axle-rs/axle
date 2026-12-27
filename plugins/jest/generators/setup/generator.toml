@@ -11,6 +11,7 @@ conflicts = [
     "vitest.config.js",
     "vitest.config.mjs",
 ]
+conflictingDependencies = ["vitest"]
 
 [variables.package]
 prompt = "Which package"

@@ -46,7 +46,7 @@ A package's own script wins. When its `package.json` has a `test` script that ru
 axle generate jest:setup --set package=web
 ```
 
-It writes a `jest.config.mjs` that runs TypeScript with `ts-jest`, and adds a `test` script. `environment` is `node`, the default, or `jsdom`. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
+It writes a `jest.config.mjs` that runs TypeScript with `ts-jest`, and adds a `test` script. `environment` is `node`, the default, or `jsdom`. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there, or if the package already tests with Vitest.
 
 `jest:test` writes a test file beside a module, with a first `it.todo`:
 

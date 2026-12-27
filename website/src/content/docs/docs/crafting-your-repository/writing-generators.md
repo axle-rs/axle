@@ -147,6 +147,14 @@ conflicts = [".oxlintrc.json", "oxlint.config.ts", "oxlint.config.mts"]
 
 When one of them is there, `axle generate` stops with [`already-set-up`](/docs/messages/already-set-up/) and writes nothing, so the package doesn't end up with two configs for the same job.
 
+A tool that works without a config file is found by its name in the package's `package.json` instead. List such tools under `conflictingDependencies`, as `jest:setup` does for Vitest:
+
+```toml
+conflictingDependencies = ["vitest"]
+```
+
+The generator stops the same way when the package has one of them in its `dependencies` or `devDependencies`.
+
 ## What's left to do
 
 A generator can't change code it didn't write, such as the module that lists an app's routes. `next` names what the person still has to do, with the same `{{ }}` as file templates, and `axle generate` prints it after writing:

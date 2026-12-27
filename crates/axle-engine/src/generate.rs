@@ -496,25 +496,50 @@ fn set_up_already(
     generator: &Generator,
     destination: &str,
 ) -> Result<(), Failed> {
-    let Some(conflict) = generator.conflicts.iter().find(|conflict| {
-        axle_generate::inside(destination, conflict)
-            .is_some_and(|file| workspace.root.join(file).exists())
-    }) else {
-        return Ok(());
-    };
     let place = if destination.is_empty() {
         "the repository's root"
     } else {
         destination
     };
+    if let Some(conflict) = generator.conflicts.iter().find(|conflict| {
+        axle_generate::inside(destination, conflict)
+            .is_some_and(|file| workspace.root.join(file).exists())
+    }) {
+        return Err(Failed::new(
+            "already-set-up",
+            &format!(
+                "{place} already has {conflict}, so generator {} would clash with it",
+                generator.name
+            ),
+            format!(
+                "Keep what {place} has, or delete {conflict} first and run the generator again. Nothing was written."
+            ),
+        ));
+    }
+    let manifest = fs::read_to_string(workspace.root.join(destination).join(MANIFEST))
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok());
+    let Some(dependency) = generator
+        .conflicting_dependencies
+        .iter()
+        .find(|dependency| {
+            manifest.as_ref().is_some_and(|manifest| {
+                ["dependencies", "devDependencies"]
+                    .iter()
+                    .any(|kind| manifest[kind].get(dependency.as_str()).is_some())
+            })
+        })
+    else {
+        return Ok(());
+    };
     Err(Failed::new(
         "already-set-up",
         &format!(
-            "{place} already has {conflict}, so generator {} would clash with it",
+            "{place} already uses {dependency}, so generator {} would clash with it",
             generator.name
         ),
         format!(
-            "Keep what {place} has, or delete {conflict} first and run the generator again. Nothing was written."
+            "Keep what {place} has, or take {dependency} out of its {MANIFEST} first and run the generator again. Nothing was written."
         ),
     ))
 }

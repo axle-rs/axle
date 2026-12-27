@@ -43,7 +43,7 @@ A package's own script wins. When its `package.json` has a script with a task's 
 axle generate stylelint:setup --set package=web
 ```
 
-It writes a `stylelint.config.mjs` that extends `stylelint-config-standard`, and adds a `lint:css` script. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
+It writes a `stylelint.config.mjs` that extends `stylelint-config-standard` and leaves out the folders builds write, such as `dist`, `storybook-static` and `.next`, and adds a `lint:css` script. It adds scripts and packages to the package's `package.json` and keeps what's there; it stops without writing anything if one of its files is already there.
 
 ## Settings
 

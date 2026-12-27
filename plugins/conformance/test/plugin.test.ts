@@ -143,11 +143,12 @@ describe('the conformance plugin', () => {
         expect(await violations({ readme: false })).toEqual([])
     })
 
+    it("checks the other rules when a name isn't a rule, which Axle warns about", async () => {
+        const found = await violations({ readmes: true, readme: true })
+        expect(new Set(found.map((violation) => violation.rule))).toEqual(new Set(['readme']))
+    })
+
     it.each<[Record<string, unknown>, string]>([
-        [
-            { readmes: true },
-            "readmes isn't a rule of the conformance plugin: the rules are readme, license",
-        ],
         [{ readme: 'yes' }, 'readme must be true, false or a table'],
         [{ license: { severity: 'fatal' } }, 'license.severity must be error, warning or off'],
         [{ scripts: true }, 'scripts.scripts must be a list of names'],

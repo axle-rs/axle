@@ -177,12 +177,7 @@ const strings = (value: unknown, where: string) => {
 export function rules(settings: Settings): [string, Rule][] {
     return Object.entries(settings).flatMap(([name, value]) => {
         const check = CHECKS[name]
-        if (!check) {
-            throw new Error(
-                `${name} isn't a rule of the conformance plugin: the rules are ${Object.keys(CHECKS).join(', ')}`,
-            )
-        }
-        if (value === false) return []
+        if (!check || value === false) return []
         const listed = value === true ? [{}] : [value].flat()
         return listed.map((rule): [string, Rule] => {
             if (typeof rule !== 'object') {

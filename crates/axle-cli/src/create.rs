@@ -14,6 +14,7 @@ use crate::output;
 
 const DEFAULT_FOLDER: &str = "my-monorepo";
 const DEFAULT_TEMPLATE: &str = "empty";
+const FORMAT: &str = "format";
 
 enum Stop {
     Failed(Failed),
@@ -338,7 +339,7 @@ fn set_up(target: &Path, ci: Option<&str>, git: bool, installed: bool) {
             Err(failed) => axle_ui::warning(&failed.message, &failed.hint),
         }
     }
-    if installed && scripts(target).iter().any(|name| name == "format") {
+    if installed && scripts(target).iter().any(|name| name == FORMAT) {
         let working = ask::working("Formatting the files");
         match finish::format(target, &[]) {
             Ok(()) => working.done("Formatted the files"),
@@ -375,6 +376,9 @@ fn next_steps(
     }
     next.extend(later.iter().map(|command| format!("  {command}")));
     let scripts = scripts(target);
+    if !installed && scripts.iter().any(|name| name == FORMAT) {
+        next.push(format!("  {} {FORMAT}", create::run_command(manager)));
+    }
     for script in ["dev", "build"] {
         if scripts.iter().any(|name| name == script) {
             next.push(format!("  {} {script}", create::run_command(manager)));

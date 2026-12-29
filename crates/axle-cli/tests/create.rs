@@ -370,6 +370,32 @@ fn uses_biome_for_both_or_no_linter_at_all() {
 }
 
 #[test]
+fn lists_formatting_as_a_next_step_when_nothing_was_installed() {
+    let dir = repo(&[]);
+    let output = create(
+        &dir,
+        &[
+            "shop",
+            "--template",
+            "linted",
+            "--pm",
+            "bun",
+            "--formatter",
+            "oxfmt",
+            "--no-install",
+            "--no-git",
+        ],
+        "bun/1.3.4 npm/? node/v26.0.0",
+    );
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(
+        stdout(&output).contains("  bun install\n  bun run format\n"),
+        "{}",
+        stdout(&output)
+    );
+}
+
+#[test]
 fn names_the_root_apart_from_a_package_the_apps_depend_on() {
     let dir = repo(&[]);
     let output = create(

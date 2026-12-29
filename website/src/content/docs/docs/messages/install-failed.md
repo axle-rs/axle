@@ -25,4 +25,7 @@ Fix what the package manager printed, then install in the new folder:
 ```sh
 cd my-shop
 pnpm install
+pnpm format
 ```
+
+`axle create` formats the new files once the formatter is installed, so a monorepo with a `format` script needs it run once by hand. `axle create` lists both commands under `Next:`.

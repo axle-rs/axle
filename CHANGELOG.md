@@ -79,6 +79,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **`playwright:setup`, `python:app` and `python:library`:** they end by naming the step still to do: `playwright install` for the browsers, and `uv lock` for the project's lock file.
 - **`jest:setup` and `vitest:setup`:** each stops when the package already tests with the other, found by its name in `package.json` where there's no config file, so a package doesn't end up with two test runners on the same files. Generators list such tools under `conflictingDependencies`.
 - **`axle create` in a folder named like a dependency:** `axle create next` names the root package `next-monorepo`, so Yarn can install the `next` the app depends on.
+- **`axle create` without an install:** when the install fails or is skipped, `Next:` lists the `format` script after the install, since the new files aren't formatted until the formatter is there.
 - **`react:app` with Playwright:** `playwright.config.ts` starts the app with the repository's package manager, such as `pnpm run dev`, where it always used npm.
 - **Python plugin:** a request whose method isn't text is refused with a clear message.
 

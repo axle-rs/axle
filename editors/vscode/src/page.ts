@@ -52,45 +52,47 @@ export function page(name: string, graph: Layout, nonce: string, source: string)
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Axle: ${escape(name)}</title>
 <style nonce="${nonce}">
-:root { --page: hsl(240, 6%, 7%); --dots: hsl(240, 4%, 16%); --card: hsl(240, 5%, 11%); --raised: hsl(240, 5%, 15%); --line: hsl(240, 4%, 15%); --border: hsl(240, 4%, 22%); --edge: hsl(240, 4%, 34%); --text: hsl(240, 10%, 97%); --muted: hsl(240, 4%, 58%); --accent: hsl(256, 88%, 70%); --ring: hsla(256, 88%, 66%, 0.3); --shadow: 0 1px 2px hsla(0, 0%, 0%, 0.4); }
-body.vscode-light, body.vscode-high-contrast-light { --page: hsl(240, 11%, 98.5%); --dots: hsl(240, 6%, 86%); --card: hsl(0, 0%, 100%); --raised: hsl(240, 8%, 95%); --line: hsl(240, 6%, 91%); --border: hsl(240, 6%, 85%); --edge: hsl(240, 5%, 72%); --text: hsl(240, 12%, 9%); --muted: hsl(240, 5%, 44%); --accent: hsl(258, 72%, 54%); --ring: hsla(258, 72%, 54%, 0.2); --shadow: 0 1px 3px hsla(240, 10%, 10%, 0.08); }
-body { margin: 0; min-height: 100vh; background: var(--page) radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 20px 20px; color: var(--text); font: 13px/1.5 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-header { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--page); }
-header svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-h1 { margin: 0; font-size: 13px; font-weight: 600; }
+:root { color-scheme: light; --page: hsl(240, 5%, 97%); --panel: hsl(0, 0%, 100%); --raised: hsl(240, 5%, 96%); --line: hsl(240, 6%, 93%); --border: hsl(240, 6%, 86%); --text: hsl(240, 6%, 4%); --muted: hsl(240, 5%, 44%); --mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Menlo, Consolas, monospace; }
+body { display: grid; grid-template-rows: auto 1fr; height: 100vh; margin: 0; padding: 0; background: var(--page); color: var(--text); font: 14px/1.5 Inter, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+header { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header svg { width: 22px; height: 22px; }
+h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .slash { color: var(--border); }
-.name { color: var(--muted); }
-.count { margin-left: auto; font-size: 12px; color: var(--muted); }
+.name, .count { color: var(--muted); }
+.count { margin-left: auto; font-size: 13px; }
+main { min-height: 0; margin: 20px; overflow: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
 .graph { position: relative; width: ${width}px; height: ${height}px; margin: 32px; }
 .edges { position: absolute; inset: 0; overflow: visible; }
-.edges path { fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.12s; }
-.edges g.lit path { stroke: var(--accent); stroke-width: 2; }
-.task { position: absolute; width: ${WIDTH}px; height: ${HEIGHT}px; box-sizing: border-box; display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; background: var(--card); box-shadow: var(--shadow); transition: border-color 0.12s, box-shadow 0.12s; }
-.task:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.edges path { fill: none; stroke: var(--border); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s; }
+.edges g.lit path { stroke: var(--text); }
+.task { position: absolute; width: ${WIDTH}px; height: ${HEIGHT}px; box-sizing: border-box; display: flex; align-items: center; border: 1.5px solid var(--border); border-radius: 10px; background: var(--panel); transition: border-color 0.15s; }
+.task:hover { border-color: var(--text); }
 .task.persistent { border-style: dashed; }
 button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.open { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 14px; text-align: left; border-radius: 7px 0 0 7px; }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.open { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 14px; text-align: left; border-radius: 9px 0 0 9px; }
 .open strong, .open span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .open strong { font-weight: 600; }
-.open span { font: 11.5px/1.5 'Cascadia Code', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
-.run { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 10px; border-radius: 6px; color: var(--muted); }
+.open span { font: 12px/1.5 var(--mono); color: var(--muted); }
+.run { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 10px; border-radius: 6px; color: var(--muted); transition: background-color 0.15s, color 0.15s; }
 .run svg { width: 14px; height: 14px; fill: currentColor; }
-.task:hover .run { color: var(--accent); }
+.task:hover .run { color: var(--text); }
 .run:hover { background: var(--raised); }
 ${positions}
 </style>
 </head>
 <body>
 <header>
-<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 6c5 0 4 6 9 6M7.5 18c5 0 4-6 9-6"/></svg>
+<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="3.2"><path d="M11 11C19 11 19 20 25 20M11 29C19 29 19 20 25 20" fill="none" stroke-linecap="round"/><circle cx="9" cy="11" r="5.8" stroke="none"/><circle cx="9" cy="29" r="5.8" stroke="none"/><circle cx="31" cy="20" r="5.6" fill="none"/><circle cx="31" cy="20" r="1.8" stroke="none"/></g></svg>
 <h1>Task graph</h1><span class="slash" aria-hidden="true">/</span><span class="name">${escape(name)}</span>
 <span class="count">${String(graph.placed.length)} ${graph.placed.length === 1 ? 'task' : 'tasks'}</span>
 </header>
+<main>
 <div class="graph">
 <svg class="edges" width="${width}" height="${height}" aria-hidden="true">${lines}</svg>
 ${tasks}
 </div>
+</main>
 <script nonce="${nonce}">
 const vscode = acquireVsCodeApi()
 document.addEventListener('click', (event) => {

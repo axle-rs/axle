@@ -3,7 +3,6 @@ package dev.axlers.axle
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import com.intellij.ide.ui.LafManagerListener
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.fileEditor.FileEditor
@@ -19,7 +18,6 @@ import com.intellij.openapi.util.UserDataHolderBase
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.LightVirtualFile
-import com.intellij.ui.JBColor
 import com.intellij.ui.jcef.JBCefApp
 import com.intellij.ui.jcef.JBCefBrowser
 import com.intellij.ui.jcef.JBCefBrowserBase
@@ -96,13 +94,10 @@ const val NEEDS_NEWER_AXLE =
 
 fun tooOld(message: String): Boolean = message.contains("'--html'")
 
-fun theme(bright: Boolean): String = if (bright) "light" else "dark"
-
-fun hosted(page: String, post: String, bright: Boolean): String =
+fun hosted(page: String, post: String): String =
     page.replace(
         HOST,
         """<script>
-document.documentElement.dataset.theme = '${theme(bright)}'
 window.axleHost = { post: (message) => { const json = JSON.stringify(message); $post } }
 </script>""",
     )
@@ -175,15 +170,6 @@ class GenerateEditor(private val project: IdeProject, private val file: VirtualF
             }
             null
         }
-        ApplicationManager.getApplication()
-            .messageBus
-            .connect(this)
-            .subscribe(
-                LafManagerListener.TOPIC,
-                LafManagerListener {
-                    send("""{"kind":"theme","theme":"${theme(JBColor.isBright())}"}""")
-                },
-            )
         project.messageBus.connect(this).subscribe(AxleListener.TOPIC, AxleListener { reload() })
         load()
     }
@@ -214,7 +200,7 @@ class GenerateEditor(private val project: IdeProject, private val file: VirtualF
                 }
             },
         ) { page ->
-            browser.loadHTML(hosted(page, query.inject("json"), JBColor.isBright()))
+            browser.loadHTML(hosted(page, query.inject("json")))
         }
 
     private fun send(message: String) {
@@ -251,7 +237,7 @@ class GenerateEditor(private val project: IdeProject, private val file: VirtualF
                     (state.located() ?: throw AxleException(NOT_INSTALLED)).text("add", add.plugin)
                     null
                 } catch (error: AxleException) {
-                    error.message ?: "Axle stopped without saying why."
+                    error.message ?: "Axle stopped without an error message."
                 }
             withContext(Dispatchers.EDT) { send(added(add.id, error)) }
             if (error == null) state.refresh()

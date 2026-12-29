@@ -47,21 +47,14 @@ class GeneratorsTest {
     }
 
     @Test
-    fun `puts the bridge and the IDE's theme into the page`() {
-        val page =
-            hosted(
-                "<body><!-- HOST --><script>start()</script></body>",
-                "send(json)",
-                bright = true,
-            )
-        assertTrue(page.contains("document.documentElement.dataset.theme = 'light'"))
+    fun `puts the bridge into the page`() {
+        val page = hosted("<body><!-- HOST --><script>start()</script></body>", "send(json)")
         assertTrue(
             page.contains(
                 "window.axleHost = { post: (message) => { const json = JSON.stringify(message); send(json) } }"
             )
         )
         assertFalse(page.contains("<!-- HOST -->"))
-        assertEquals("dark", theme(bright = false))
     }
 
     @Test

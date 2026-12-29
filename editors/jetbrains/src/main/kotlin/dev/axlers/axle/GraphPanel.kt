@@ -5,7 +5,6 @@ import com.intellij.openapi.editor.colors.EditorColorsManager
 import com.intellij.openapi.project.Project as IdeProject
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.wm.ToolWindowManager
-import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.content.ContentFactory
 import com.intellij.ui.scale.JBUIScale
@@ -32,17 +31,13 @@ import javax.swing.JPanel
 
 private const val GRAPH_TAB = "Graph"
 
-private val PAGE = JBColor(Color(0xF9F9FB), Color(0x111113))
-private val DOTS = JBColor(Color(0xD8D8DF), Color(0x26262B))
-private val CARD = JBColor(Color(0xFFFFFF), Color(0x1A1A1E))
-private val RAISED = JBColor(Color(0xF0F0F4), Color(0x252529))
-private val LINE = JBColor(Color(0xE6E6EB), Color(0x252529))
-private val BORDER = JBColor(Color(0xD6D6DD), Color(0x35353B))
-private val EDGE = JBColor(Color(0xB4B4BE), Color(0x55555C))
-private val TEXT = JBColor(Color(0x141419), Color(0xF7F7F9))
-private val MUTED = JBColor(Color(0x6A6A75), Color(0x93939C))
-private val ACCENT = JBColor(Color(0x6D3FDB), Color(0x9F7FF7))
-private val RING = JBColor(Color(109, 63, 219, 50), Color(159, 127, 247, 70))
+private val PAGE = Color(0xF7F7F8)
+private val PANEL = Color(0xFFFFFF)
+private val RAISED = Color(0xF4F4F5)
+private val LINE = Color(0xECECEE)
+private val BORDER = Color(0xDADADD)
+private val TEXT = Color(0x0A0A0B)
+private val MUTED = Color(0x6B6B76)
 
 class GraphPanel(
     private val project: IdeProject,
@@ -53,9 +48,11 @@ class GraphPanel(
     private val height = JBUI.scale(52)
     private val across = JBUI.scale(72)
     private val down = JBUI.scale(16)
-    private val margin = JBUI.scale(32)
-    private val header = JBUI.scale(48)
-    private val arc = JBUI.scale(8).toFloat()
+    private val inset = JBUI.scale(20)
+    private val margin = JBUI.scale(52)
+    private val header = JBUI.scale(60)
+    private val arc = JBUI.scale(20).toFloat()
+    private val corner = JBUI.scale(36).toFloat()
     private val runSize = JBUI.scale(28)
     private var hovered: Placed? = null
 
@@ -138,10 +135,10 @@ class GraphPanel(
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE)
             UISettings.setupAntialiasing(g)
-            dots(g)
             top(g)
-            drawn.lines.filter { !lit(it) }.forEach { edge(g, it, EDGE, 1.5f) }
-            drawn.lines.filter { lit(it) }.forEach { edge(g, it, ACCENT, 2f) }
+            card(g)
+            drawn.lines.filter { !lit(it) }.forEach { edge(g, it, BORDER) }
+            drawn.lines.filter { lit(it) }.forEach { edge(g, it, TEXT) }
             drawn.placed.forEach { task(g, it) }
         } finally {
             g.dispose()
@@ -150,31 +147,32 @@ class GraphPanel(
 
     private fun lit(line: Line) = hovered != null && (line.from == hovered || line.to == hovered)
 
-    private fun dots(g: Graphics2D) {
-        val step = JBUI.scale(20)
-        val size = JBUIScale.scale(1.6f)
-        g.color = DOTS
-        val clip = g.clipBounds ?: Rectangle(0, 0, getWidth(), getHeight())
-        var x = (clip.x / step) * step + step / 2
-        while (x < clip.x + clip.width) {
-            var y = maxOf(header, (clip.y / step) * step) + step / 2
-            while (y < clip.y + clip.height) {
-                g.fill(Ellipse2D.Float(x - size / 2, y - size / 2, size, size))
-                y += step
-            }
-            x += step
-        }
+    private fun card(g: Graphics2D) {
+        val shape =
+            RoundRectangle2D.Float(
+                inset.toFloat(),
+                (header + inset).toFloat(),
+                (getWidth() - 2 * inset).toFloat(),
+                (getHeight() - header - 2 * inset).toFloat(),
+                corner,
+                corner,
+            )
+        g.color = PANEL
+        g.fill(shape)
+        g.color = LINE
+        g.stroke = BasicStroke(JBUIScale.scale(1f))
+        g.draw(shape)
     }
 
     private fun top(g: Graphics2D) {
-        g.color = PAGE
+        g.color = PANEL
         g.fillRect(0, 0, getWidth(), header)
         g.color = LINE
         g.fillRect(0, header - JBUI.scale(1), getWidth(), JBUI.scale(1))
-        val left = JBUI.scale(16)
+        val left = JBUI.scale(20)
         val middle = header / 2
         glyph(g, left, middle)
-        var x = left + JBUI.scale(26)
+        var x = left + JBUI.scale(32)
         g.font = JBFont.label().asBold()
         val metrics = g.fontMetrics
         val baseline = middle + (metrics.ascent - metrics.descent) / 2
@@ -193,24 +191,27 @@ class GraphPanel(
     }
 
     private fun glyph(g: Graphics2D, left: Int, middle: Int) {
-        val unit = JBUIScale.scale(1f) * 16f / 24f
+        val unit = JBUIScale.scale(22f) / 40f
         val x = { value: Float -> left + value * unit }
-        val y = { value: Float -> middle - 8 * JBUIScale.scale(1f) + value * unit }
-        g.color = ACCENT
-        g.stroke = BasicStroke(JBUIScale.scale(1.3f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
-        val radius = 2.5f * unit
-        listOf(5f to 6f, 5f to 18f, 19f to 12f).forEach { (cx, cy) ->
-            g.draw(Ellipse2D.Float(x(cx) - radius, y(cy) - radius, 2 * radius, 2 * radius))
+        val y = { value: Float -> middle + (value - 20f) * unit }
+        val dot = { cx: Float, cy: Float, radius: Float ->
+            Ellipse2D.Float(x(cx - radius), y(cy - radius), 2 * radius * unit, 2 * radius * unit)
         }
+        g.color = TEXT
+        g.stroke = BasicStroke(3.2f * unit, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
         val path = Path2D.Float()
-        path.moveTo(x(7.5f), y(6f))
-        path.curveTo(x(12.5f), y(6f), x(11.5f), y(12f), x(16.5f), y(12f))
-        path.moveTo(x(7.5f), y(18f))
-        path.curveTo(x(12.5f), y(18f), x(11.5f), y(12f), x(16.5f), y(12f))
+        path.moveTo(x(11f), y(11f))
+        path.curveTo(x(19f), y(11f), x(19f), y(20f), x(25f), y(20f))
+        path.moveTo(x(11f), y(29f))
+        path.curveTo(x(19f), y(29f), x(19f), y(20f), x(25f), y(20f))
         g.draw(path)
+        g.fill(dot(9f, 11f, 5.8f))
+        g.fill(dot(9f, 29f, 5.8f))
+        g.draw(dot(31f, 20f, 5.6f))
+        g.fill(dot(31f, 20f, 1.8f))
     }
 
-    private fun edge(g: Graphics2D, line: Line, color: Color, width: Float) {
+    private fun edge(g: Graphics2D, line: Line, color: Color) {
         val from = box(line.from)
         val to = box(line.to)
         val startX = (from.x + from.width).toDouble()
@@ -218,7 +219,7 @@ class GraphPanel(
         val middle = (startX + endX) / 2
         g.color = color
         g.stroke =
-            BasicStroke(JBUIScale.scale(width), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+            BasicStroke(JBUIScale.scale(1.5f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
         g.draw(
             CubicCurve2D.Double(
                 startX,
@@ -251,27 +252,13 @@ class GraphPanel(
                 arc,
             )
         val hover = placed == hovered
-        if (hover) {
-            g.color = RING
-            val spread = JBUIScale.scale(3f)
-            g.fill(
-                RoundRectangle2D.Float(
-                    shape.x - spread,
-                    shape.y - spread,
-                    shape.width + 2 * spread,
-                    shape.height + 2 * spread,
-                    arc + 2 * spread,
-                    arc + 2 * spread,
-                )
-            )
-        }
-        g.color = CARD
+        g.color = PANEL
         g.fill(shape)
-        g.color = if (hover) ACCENT else BORDER
+        g.color = if (hover) TEXT else BORDER
         g.stroke =
             if (placed.task.persistent) {
                 BasicStroke(
-                    JBUIScale.scale(1f),
+                    JBUIScale.scale(1.5f),
                     BasicStroke.CAP_BUTT,
                     BasicStroke.JOIN_ROUND,
                     10f,
@@ -279,7 +266,7 @@ class GraphPanel(
                     0f,
                 )
             } else {
-                BasicStroke(JBUIScale.scale(1f))
+                BasicStroke(JBUIScale.scale(1.5f))
             }
         g.draw(shape)
         val button = run(placed)
@@ -315,15 +302,15 @@ class GraphPanel(
                     button.y.toFloat(),
                     button.width.toFloat(),
                     button.height.toFloat(),
-                    arc - 2,
-                    arc - 2,
+                    arc * 0.6f,
+                    arc * 0.6f,
                 )
             )
         }
         val size = JBUI.scale(8)
         val x = button.centerX.toInt() - size / 2 + JBUI.scale(1)
         val y = button.centerY.toInt()
-        g.color = if (hover) ACCENT else MUTED
+        g.color = if (hover) TEXT else MUTED
         g.fill(
             Polygon(
                 intArrayOf(x, x, x + size),

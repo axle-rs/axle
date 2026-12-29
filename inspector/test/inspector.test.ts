@@ -76,7 +76,7 @@ test('orders tasks by when they started, with bars as parts of the run', () => {
 })
 
 test('sums up the run', () => {
-    assert.equal(totals(report), '1 passed, 1 cached, 1 skipped · took 4.0 s · saved 1 min 1 s')
+    assert.equal(totals(report), '1 passed · 1 cached · 1 skipped · took 4.0 s · saved 1 min 1 s')
 })
 
 test('filters by name and status', () => {
@@ -95,8 +95,8 @@ test('describes what went into a task', () => {
         ['Folder', 'apps/web'],
         ['Hash', 'abc'],
         ['Command', 'vite build --mode production'],
-        ['Files', '2: src/main.ts, index.html'],
-        ['Environment', 'NODE_ENV'],
+        ['Input files', '2 files: src/main.ts, index.html'],
+        ['Environment variables', 'NODE_ENV'],
         ['Waits for', 'ui#build'],
     ])
     assert.deepEqual(details(docs), [

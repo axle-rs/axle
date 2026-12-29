@@ -19,7 +19,7 @@ Running build in 3 packages with pnpm, up to 16 tasks at once.
 ✓ 3 tasks passed in 4.2s
 ```
 
-Each line starts with its task, in a colour of its own when the output is a terminal. When a task fails, the summary names it and says how to run it alone:
+Each line starts with its task, dimmed when the output is a terminal. When a task fails, the summary names it and says how to run it alone:
 
 ```
 ✗ error: @acme/ui#build failed with exit code 2

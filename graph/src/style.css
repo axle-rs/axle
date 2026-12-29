@@ -2,11 +2,18 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
     margin: 0;
     background: var(--page);
     color: var(--text);
-    font: 13px/1.5 var(--font);
+    font: 14px/1.5 var(--font);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -18,117 +25,177 @@ select {
 }
 
 :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 1px;
+    outline: 2px solid var(--text-strong);
+    outline-offset: 2px;
 }
 
 header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
-    min-height: 48px;
-    padding: 8px 16px;
+    gap: 8px;
+    min-height: 60px;
+    padding: 12px 20px;
     border-bottom: 1px solid var(--line);
+    background: var(--panel);
 }
 
-header > svg {
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: 12px;
+    color: var(--text-strong);
+}
+
+.brand svg {
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
 }
 
 h1 {
-    margin: 0 4px 0 0;
-    font-size: 13px;
+    margin: 0;
+    font-size: 15px;
     font-weight: 600;
-    color: var(--text-strong);
+    letter-spacing: -0.01em;
 }
 
-label {
+.search,
+.select,
+.chip,
+button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    height: 36px;
+    border-radius: var(--radius);
+    transition:
+        background-color 0.15s,
+        border-color 0.15s,
+        color 0.15s;
+}
+
+.search {
+    gap: 8px;
+    min-width: 240px;
+    margin-right: auto;
+    padding: 0 12px;
+    background: var(--raised);
     color: var(--muted);
 }
 
-input[type='search'],
-select,
-button {
-    height: 30px;
-    padding: 0 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background-color: var(--field);
-    box-shadow: var(--shadow);
+.search:focus-within {
+    outline: 2px solid var(--text-strong);
+    outline-offset: 2px;
+}
+
+.search svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
     color: var(--text-strong);
-    transition:
-        border-color 0.12s,
-        box-shadow 0.12s;
 }
 
-input[type='search'] {
-    min-width: 220px;
+.search input::placeholder {
+    color: var(--muted);
 }
 
-input[type='search']::placeholder {
-    color: var(--faint);
+.search input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.select {
+    gap: 8px;
+    color: var(--muted);
 }
 
 select {
     appearance: none;
-    padding-right: 30px;
-    background-image:
-        linear-gradient(45deg, transparent 50%, var(--faint) 50%),
-        linear-gradient(135deg, var(--faint) 50%, transparent 50%);
-    background-position:
-        calc(100% - 16px) 50%,
-        calc(100% - 11px) 50%;
-    background-size: 5px 5px;
-    background-repeat: no-repeat;
+    height: 36px;
+    padding: 0 32px 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%) calc(100% - 17px) 50% / 5px 5px
+            no-repeat,
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%) calc(100% - 12px) 50% / 5px 5px
+            no-repeat,
+        var(--panel);
+    color: var(--text-strong);
     cursor: pointer;
+    transition: border-color 0.15s;
 }
 
+.chip,
 button {
-    background: var(--raised);
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text-strong);
     cursor: pointer;
 }
 
-input[type='search']:hover,
 select:hover,
+.chip:hover,
 button:hover {
     border-color: var(--border-strong);
 }
 
-input[type='search']:focus,
-select:focus {
-    outline: 0;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--ring);
+.chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
 }
 
-input[type='checkbox'] {
-    margin: 0;
-    accent-color: var(--accent);
+.chip:has(input:checked) {
+    border-color: var(--text-strong);
+    background: var(--text-strong);
+    color: var(--panel);
 }
 
-body {
-    height: 100vh;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
+.chip:has(input:focus-visible) {
+    outline: 2px solid var(--text-strong);
+    outline-offset: 2px;
+}
+
+main {
+    position: relative;
+    min-height: 0;
+    margin: 20px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-large);
+    background: var(--panel);
 }
 
 footer {
-    padding: 6px 16px;
+    position: absolute;
+    inset: auto auto 0 0;
+    padding: 12px 18px;
     color: var(--muted);
-    border-top: 1px solid var(--line);
+    font-size: 13px;
+    pointer-events: none;
 }
 
 #graph {
+    display: block;
     width: 100%;
     height: 100%;
     cursor: grab;
-    font-size: 12px;
+    font: 12px var(--mono);
     user-select: none;
 }
 
@@ -138,7 +205,7 @@ footer {
 
 .edge {
     fill: none;
-    stroke: var(--border-strong);
+    stroke: var(--border);
     stroke-width: 1.5;
 }
 
@@ -146,42 +213,50 @@ footer {
     cursor: pointer;
 }
 
-.node rect {
-    fill: var(--panel);
-    stroke: var(--border);
-}
-
-.node text {
-    fill: var(--text);
-}
-
-.node.persistent rect {
-    stroke-dasharray: 6 3;
-}
-
-.node.affected rect {
-    fill: var(--warning-low);
-    stroke: var(--warning);
-    stroke-width: 2;
-}
-
-.node.match rect,
-.node:focus-visible rect {
-    stroke: var(--accent);
-    stroke-width: 2;
-}
-
-.node.focused rect {
-    stroke: var(--accent);
-    stroke-width: 3;
-}
-
 .node:focus {
     outline: none;
 }
 
+.node rect {
+    fill: var(--panel);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    transition:
+        fill 0.15s,
+        stroke 0.15s;
+}
+
+.node text {
+    fill: var(--text-strong);
+    transition: fill 0.15s;
+}
+
+.node:hover rect,
+.node.match rect,
+.node:focus-visible rect {
+    stroke: var(--text-strong);
+}
+
+.node.persistent rect {
+    stroke-dasharray: 5 4;
+}
+
+.node.affected rect {
+    fill: color-mix(in srgb, var(--info) 8%, var(--panel));
+    stroke: var(--info);
+}
+
+.node.focused rect {
+    fill: var(--text-strong);
+    stroke: var(--text-strong);
+}
+
+.node.focused text {
+    fill: var(--panel);
+}
+
 .dim {
-    opacity: 0.2;
+    opacity: 0.25;
 }
 
 .hidden {

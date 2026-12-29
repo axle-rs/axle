@@ -53,7 +53,7 @@ function start() {
             const timeline = document.createElement('td')
             timeline.append(track)
             line.append(
-                element('td', row.task.task),
+                element('td', row.task.task, 'task'),
                 element('td', row.status, `status ${row.status}`),
                 element('td', duration(row.task.durationMs)),
                 element('td', duration(row.task.savedMs)),

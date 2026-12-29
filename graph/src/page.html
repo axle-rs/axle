@@ -14,39 +14,49 @@
     </head>
     <body>
         <header>
-            <!-- LOGO -->
-            <h1 id="title"></h1>
-            <input id="search" type="search" placeholder="Search" aria-label="Search by name" />
-            <label
+            <div class="brand">
+                <!-- LOGO -->
+                <h1 id="title"></h1>
+            </div>
+            <label class="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input id="search" type="search" placeholder="Search" aria-label="Search by name" />
+            </label>
+            <label class="select"
                 >Show
                 <select id="direction">
-                    <option value="both">dependencies and dependents</option>
-                    <option value="dependencies">dependencies</option>
-                    <option value="dependents">dependents</option>
+                    <option value="both">Dependencies and dependents</option>
+                    <option value="dependencies">Dependencies</option>
+                    <option value="dependents">Dependents</option>
                 </select>
             </label>
-            <label><input id="hide-others" type="checkbox" /> Hide the rest</label>
-            <label id="affected-option"
-                ><input id="only-affected" type="checkbox" /> Only affected</label
+            <label class="chip"><input id="hide-others" type="checkbox" />Only connected</label>
+            <label class="chip" id="affected-option"
+                ><input id="only-affected" type="checkbox" />Only affected</label
             >
-            <button id="reset" type="button">Reset</button>
+            <button id="reset" type="button">Reset view</button>
         </header>
-        <svg id="graph" role="img" aria-label="Graph" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <marker
-                    id="arrow"
-                    viewBox="0 0 8 8"
-                    refX="8"
-                    refY="4"
-                    markerWidth="8"
-                    markerHeight="8"
-                    orient="auto"
-                >
-                    <path d="M0,0L8,4L0,8z" />
-                </marker>
-            </defs>
-        </svg>
-        <footer id="status" aria-live="polite"></footer>
+        <main>
+            <svg id="graph" role="img" aria-label="Graph" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <marker
+                        id="arrow"
+                        viewBox="0 0 8 8"
+                        refX="8"
+                        refY="4"
+                        markerWidth="6"
+                        markerHeight="6"
+                        orient="auto"
+                    >
+                        <path d="M0,0L8,4L0,8z" />
+                    </marker>
+                </defs>
+            </svg>
+            <footer id="status" aria-live="polite"></footer>
+        </main>
         <script id="graph-data" type="application/json">
             /* DATA */
         </script>

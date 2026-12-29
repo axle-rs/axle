@@ -1,8 +1,9 @@
 import { NODE_HEIGHT, framed, links, nodeClass, panned, search, visible, zoomed } from './graph.ts'
-import type { GraphData, State } from './graph.ts'
+import type { GraphData, State, View } from './graph.ts'
 
 const SVG = 'http://www.w3.org/2000/svg'
 const MARGIN = 24
+const CLOSEST = 1.25
 
 function find<T extends Element>(selector: string, type: new () => T): T {
     const found = document.querySelector(selector)
@@ -39,7 +40,19 @@ function start() {
         hideOthers: false,
         onlyAffected: false,
     }
-    let view = { x: 0, y: 0, width: data.width, height: data.height }
+    const roomy = (box: View): View => {
+        const page = svg.getBoundingClientRect()
+        const width = Math.max(box.width, page.width / CLOSEST)
+        const height = Math.max(box.height, page.height / CLOSEST)
+        return {
+            x: box.x - (width - box.width) / 2,
+            y: box.y - (height - box.height) / 2,
+            width,
+            height,
+        }
+    }
+    const whole = () => roomy({ x: 0, y: 0, width: data.width, height: data.height })
+    let view = whole()
 
     const edges = data.edges.map(([from, to]) => {
         const source = data.nodes[from]
@@ -72,7 +85,7 @@ function start() {
         label.textContent = node.id
         group.append(
             title,
-            shape('rect', { x: node.x, y: node.y, width: node.width, height: NODE_HEIGHT, rx: 6 }),
+            shape('rect', { x: node.x, y: node.y, width: node.width, height: NODE_HEIGHT, rx: 8 }),
             label,
         )
         group.addEventListener('click', (event) => {
@@ -110,15 +123,15 @@ function start() {
         const focused = state.focused === null ? undefined : data.nodes[state.focused]
         status.textContent =
             focused === undefined
-                ? `${shown.size} of ${data.nodes.length} shown. Click a node to focus on it.`
-                : `${focused.id}: ${lit.size - 1} connected. Click it again, or press Escape, to see everything.`
+                ? `Showing ${shown.size} of ${data.nodes.length}. Click one to see what it's connected to.`
+                : `${focused.id} is connected to ${lit.size - 1}. Click it again or press Esc to go back.`
     }
 
     function focus(index: number | null) {
         state.focused = index
         draw()
         if (index !== null) {
-            view = framed(data, visible(data, linked, state).lit, MARGIN)
+            view = roomy(framed(data, visible(data, linked, state).lit, MARGIN))
             show()
         }
     }
@@ -145,7 +158,7 @@ function start() {
     })
     find('#reset', HTMLButtonElement).addEventListener('click', () => {
         query.value = ''
-        view = { x: 0, y: 0, width: data.width, height: data.height }
+        view = whole()
         show()
         focus(null)
     })

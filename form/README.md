@@ -16,7 +16,6 @@ The page runs nothing itself. An editor puts a script where `page.html` has `<!-
 | `{ kind: "add", id, plugin }`             | page   | add an official plugin to `axle.toml`, so its generators can run                                 |
 | `{ kind: "added", id, ok, error }`        | editor | whether adding it worked, or why not                                                             |
 | `{ kind: "generators", generators }`      | editor | the generators again, from `axle generate --json`, after the repository changed                  |
-| `{ kind: "theme", theme }`                | editor | `"light"` or `"dark"`, to follow the editor's theme                                              |
 
 Opened in a browser without an editor, the form still works, without the preview.
 

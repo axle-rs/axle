@@ -28,7 +28,6 @@ interface Host {
 type Received =
     | { kind: 'result'; id: number; ok: boolean; json?: Planned; error?: string; hint?: string }
     | { kind: 'added'; id: number; ok: boolean; error?: string; hint?: string }
-    | { kind: 'theme'; theme: string }
     | { kind: 'generators'; generators: Generator[] }
 
 const PREVIEW_DELAY = 300
@@ -113,27 +112,6 @@ function toast(text: string) {
     }, TOAST_TIME)
 }
 
-function themed(theme: string) {
-    document.documentElement.dataset['theme'] = theme === 'light' ? 'light' : 'dark'
-}
-
-function fromEditor() {
-    const classes = document.body.classList
-    if (classes.contains('vscode-light') || classes.contains('vscode-high-contrast-light')) {
-        themed('light')
-    } else if (classes.contains('vscode-dark') || classes.contains('vscode-high-contrast')) {
-        themed('dark')
-    }
-}
-
-function followTheme() {
-    if (!document.documentElement.dataset['theme']) {
-        themed(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-    }
-    fromEditor()
-    new MutationObserver(fromEditor).observe(document.body, { attributeFilter: ['class'] })
-}
-
 function fileIcon(name: string) {
     const dot = name.lastIndexOf('.')
     const extension = dot < 0 ? '' : name.slice(dot + 1).toLowerCase()
@@ -156,7 +134,7 @@ function drawList() {
     const shown = matching(data.generators, search.value)
     list.replaceChildren()
     if (shown.length === 0) {
-        list.append(make('p', { class: 'empty', text: 'No generator matches.' }))
+        list.append(make('p', { class: 'empty', text: 'No generators match.' }))
         return
     }
     const searching = search.value.trim() !== ''
@@ -349,7 +327,7 @@ function placement() {
             id: 'folder',
             class: 'text mono',
             value: values.folder,
-            placeholder: current.folder === 'required' ? 'packages/name' : 'Picked for you',
+            placeholder: current.folder === 'required' ? 'packages/name' : 'Chosen for you',
             spellcheck: 'false',
             autocomplete: 'off',
             'aria-describedby': 'folder-problem',
@@ -366,7 +344,7 @@ function placement() {
                 make('p', { class: 'problem', id: 'folder-problem' }),
                 make('p', {
                     class: 'help',
-                    text: 'Relative to the repository. Left empty, the generator picks it.',
+                    text: 'Relative to the repository. Leave it empty and the generator chooses.',
                 }),
             ]),
         )
@@ -435,7 +413,7 @@ function drawForm() {
     if (listed.length === 0 && where.length === 0) {
         form.append(
             make('div', { class: 'section' }, [
-                make('p', { class: 'help', text: 'This generator takes no options.' }),
+                make('p', { class: 'help', text: 'No options to set.' }),
             ]),
         )
     }
@@ -497,24 +475,22 @@ function note(text: string, kind: string = '', hint: string = '') {
 
 function refresh() {
     if (current.origin.kind === 'notAdded') {
-        note('Add the plugin to see the files this generator writes.')
+        note('Add the plugin to preview its files.')
         return
     }
     const values = filled()
     const wrong = Object.values(problems(current, values))
     if (wrong.length > 0) {
-        note('Fill in the options to see the files it writes.')
+        note('Fill in the options to preview the files.')
         return
     }
     if (!host) {
-        note(
-            'Open this form from VS Code or a JetBrains IDE to see the files before they are written.',
-        )
+        note('Open this form in VS Code or a JetBrains IDE to preview the files.')
         return
     }
     asked += 1
     previewing = asked
-    if (!planned) note('Working out the files…', 'working')
+    if (!planned) note('Preparing the preview…', 'working')
     host.post({ kind: 'run', id: asked, dryRun: true, args: args(current, values) })
 }
 
@@ -537,7 +513,7 @@ function drawPreview(result: Planned) {
     if (changes.length === 0) {
         if (lines.length === 0)
             treeView.append(
-                make('div', { class: 'note', text: 'It writes nothing with these options.' }),
+                make('div', { class: 'note', text: 'Nothing to write with these options.' }),
             )
         codeBox.hidden = true
         return
@@ -601,7 +577,7 @@ function drawWritten(result: Planned) {
     )
     counts.replaceChildren(make('span', { class: 'tag', text: 'done' }))
     for (const change of changes) {
-        const button = make('button', { type: 'button', class: 'file', title: 'Open it' }, [
+        const button = make('button', { type: 'button', class: 'file', title: 'Open the file' }, [
             fileIcon(change.file),
             make('span', { class: 'name', text: change.file }),
         ])
@@ -658,10 +634,6 @@ function replaced(generators: Generator[]) {
 }
 
 function receive(message: Received) {
-    if (message.kind === 'theme') {
-        themed(message.theme)
-        return
-    }
     if (message.kind === 'generators') {
         replaced(message.generators)
         return
@@ -671,12 +643,12 @@ function receive(message: Received) {
     drawState()
     if (message.kind === 'added') {
         if (message.ok) note('Added. Loading its generators…', 'working')
-        else note(message.error ?? 'Axle stopped without saying why.', 'bad', message.hint)
+        else note(message.error ?? 'Axle stopped without an error message.', 'bad', message.hint)
         return
     }
     if (!message.ok || !message.json) {
         planned = undefined
-        note(message.error ?? 'Axle stopped without saying why.', 'bad', message.hint)
+        note(message.error ?? 'Axle stopped without an error message.', 'bad', message.hint)
         return
     }
     if (message.id === previewing && message.json.dryRun) drawPreview(message.json)
@@ -701,7 +673,6 @@ document.addEventListener('keydown', (event) => {
     }
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) generate()
 })
-followTheme()
 if (data.generators.length > 0) {
     drawList()
     drawForm()

@@ -14,35 +14,50 @@
     </head>
     <body>
         <header>
-            <!-- LOGO -->
-            <h1 id="title"></h1>
+            <div class="brand">
+                <!-- LOGO -->
+                <h1 id="title"></h1>
+            </div>
             <p id="totals"></p>
-            <input id="search" type="search" placeholder="Search" aria-label="Search tasks" />
-            <label
+            <label class="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                    id="search"
+                    type="search"
+                    placeholder="Search tasks"
+                    aria-label="Search tasks"
+                />
+            </label>
+            <label class="select"
                 >Show
                 <select id="status">
-                    <option value="">every task</option>
-                    <option value="passed">passed</option>
-                    <option value="cached">cached</option>
-                    <option value="failed">failed</option>
-                    <option value="stopped">stopped</option>
-                    <option value="skipped">skipped</option>
+                    <option value="">All tasks</option>
+                    <option value="passed">Passed</option>
+                    <option value="cached">Cached</option>
+                    <option value="failed">Failed</option>
+                    <option value="stopped">Stopped</option>
+                    <option value="skipped">Skipped</option>
                 </select>
             </label>
         </header>
         <main>
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">Task</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Time</th>
-                        <th scope="col">Saved</th>
-                        <th scope="col" class="timeline">Timeline</th>
-                    </tr>
-                </thead>
-                <tbody id="tasks"></tbody>
-            </table>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Task</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Took</th>
+                            <th scope="col">Saved</th>
+                            <th scope="col" class="timeline">Timeline</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasks"></tbody>
+                </table>
+            </div>
             <section id="details" hidden></section>
         </main>
         <script id="run-data" type="application/json">

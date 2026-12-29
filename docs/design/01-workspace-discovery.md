@@ -47,7 +47,7 @@ Later designs add to this: a `formatVersion` at the top, and each package's `kin
 
 Every line is meant to be read by someone who has never seen Axle: each package gets its own block with plain labels, nothing is left blank, the last two lines explain the terms, and the package manager is named the way its makers write it (pnpm, npm, Yarn, Bun, nub, aube).
 
-In a terminal, package names are bold, labels and the explanation lines are dimmed, and `error`, `warning` and `hint` are red, yellow and violet with a ✗, ⚠ or → in front. Colours and symbols are left out when the output goes to a file or another program, when `NO_COLOR` is set, and always for `--json`; `CLICOLOR_FORCE=1` turns them on anyway. The `anstream` and `anstyle` crates handle this, including older Windows consoles.
+In a terminal, package names are bold, labels and the explanation lines are dimmed, and `error` and `warning` are red and yellow and `hint` is bold, with a ✗, ⚠ or → in front. Colours and symbols are left out when the output goes to a file or another program, when `NO_COLOR` is set, and always for `--json`; `CLICOLOR_FORCE=1` turns them on anyway. The `anstream` and `anstyle` crates handle this, including older Windows consoles.
 
 On an error, `axle list` prints one sentence naming the file, line and column and what is wrong, then a `hint:` line that says what to do, and exits with code 1:
 

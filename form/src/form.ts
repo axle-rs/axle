@@ -120,8 +120,8 @@ function grouped(origin: Origin) {
     if (origin.kind === 'repository') return { key: origin.kind, title: 'This repository' }
     if (origin.kind === 'builtIn') return { key: origin.kind, title: 'Built in' }
     return official(origin)
-        ? { key: 'notAdded:official', title: 'Official plugins you can add' }
-        : { key: 'notAdded:community', title: 'Community plugins you can add' }
+        ? { key: 'notAdded:official', title: 'Official plugins to add' }
+        : { key: 'notAdded:community', title: 'Community plugins to add' }
 }
 
 export function groups(generators: Generator[]): Group[] {
@@ -180,7 +180,7 @@ export function problem(variable: Variable, value: string): string | undefined {
         const twice = chosen.find((choice, index) => chosen.indexOf(choice) !== index)
         return twice === undefined ? undefined : `${twice} is chosen twice.`
     }
-    if (value.trim() === '') return 'Fill this in.'
+    if (value.trim() === '') return 'Required.'
     if (variable.kind === 'choice' && !choices.includes(value)) {
         return `Choose one of ${choices.join(', ')}.`
     }
@@ -198,7 +198,7 @@ export function problems(generator: Generator, filled: Filled): Record<string, s
         if (reason !== undefined) found[variable.name] = reason
     }
     if (generator.folder === 'required' && filled.folder.trim() === '') {
-        found['--folder'] = 'Give the folder it goes to.'
+        found['--folder'] = 'Enter a folder.'
     }
     return found
 }

@@ -130,7 +130,7 @@ test('shows a variable only while its conditions hold', () => {
 test('checks a value by the kind of its variable', () => {
     const [route, kind, extras, metadata] = page.variables
     assert.ok(route && kind && extras && metadata)
-    assert.equal(problem(route, ''), 'Fill this in.')
+    assert.equal(problem(route, ''), 'Required.')
     assert.equal(problem(route, 'settings'), "This value doesn't have the form it needs.")
     assert.equal(problem(route, '/settings'), undefined)
     assert.equal(problem(kind, 'edge'), 'Choose one of server, client.')
@@ -144,7 +144,7 @@ test('leaves hidden variables out of the problems and asks for a required folder
     const filled = initial(page)
     filled.values['kind'] = 'client'
     filled.values['metadata'] = 'maybe'
-    assert.deepEqual(problems(page, filled), { route: 'Fill this in.' })
+    assert.deepEqual(problems(page, filled), { route: 'Required.' })
     assert.deepEqual(
         problems(generator({ name: 'move', folder: 'required' }), {
             values: {},
@@ -152,7 +152,7 @@ test('leaves hidden variables out of the problems and asks for a required folder
             starter: '',
         }),
         {
-            '--folder': 'Give the folder it goes to.',
+            '--folder': 'Enter a folder.',
         },
     )
 })
@@ -292,8 +292,8 @@ test('puts the generators of plugins that are not added last, with a command tha
         listed.map((group) => [group.title, group.generators.map((each) => each.name)]),
         [
             ['Built in', ['ci']],
-            ['Official plugins you can add', ['vue:app']],
-            ['Community plugins you can add', ['cobol:program']],
+            ['Official plugins to add', ['vue:app']],
+            ['Community plugins to add', ['cobol:program']],
         ],
     )
     assert.equal(shortName(vue), 'vue:app')

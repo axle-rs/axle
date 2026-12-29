@@ -72,11 +72,9 @@ export function totals(report: Report): string {
         .map((status) => `${counts.get(status)} ${status}`)
     const saved = report.tasks.reduce((sum, task) => sum + (task.savedMs ?? 0), 0)
     const took = duration(report.finishedAt - report.startedAt)
-    return [
-        parts.join(', '),
-        `took ${took}`,
-        ...(saved > 0 ? [`saved ${duration(saved)}`] : []),
-    ].join(' · ')
+    return [...parts, `took ${took}`, ...(saved > 0 ? [`saved ${duration(saved)}`] : [])].join(
+        ' · ',
+    )
 }
 
 export function shown(row: Row, query: string, status: string): boolean {
@@ -94,15 +92,18 @@ export function details(task: Task): [string, string][] {
     const files = Object.keys(inputs.files)
     return [
         ...lines,
-        ['Command', [inputs.command ?? '', ...inputs.arguments].join(' ').trim() || 'its script'],
+        [
+            'Command',
+            [inputs.command ?? '', ...inputs.arguments].join(' ').trim() || "the package's script",
+        ],
         ...(inputs.variant ? [['Variant', inputs.variant] as [string, string]] : []),
         [
-            'Files',
+            'Input files',
             files.length === 0
                 ? 'none'
-                : `${files.length}: ${files.slice(0, 50).join(', ')}${files.length > 50 ? ', …' : ''}`,
+                : `${files.length} ${files.length === 1 ? 'file' : 'files'}: ${files.slice(0, 50).join(', ')}${files.length > 50 ? ', …' : ''}`,
         ],
-        ['Environment', inputs.env.length === 0 ? 'none' : inputs.env.join(', ')],
+        ['Environment variables', inputs.env.length === 0 ? 'none' : inputs.env.join(', ')],
         ['Waits for', Object.keys(inputs.dependencies).join(', ') || 'nothing'],
     ]
 }

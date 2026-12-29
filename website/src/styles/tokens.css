@@ -1,48 +1,38 @@
 :root {
-    color-scheme: light dark;
-    --page: light-dark(hsl(0, 0%, 100%), hsl(240, 6%, 7%));
-    --panel: light-dark(hsl(240, 11%, 98.5%), hsl(240, 5%, 9%));
-    --field: light-dark(hsl(0, 0%, 100%), hsl(240, 5%, 11%));
-    --raised: light-dark(hsl(240, 8%, 95%), hsl(240, 5%, 14%));
-    --selected: light-dark(hsl(252, 70%, 96%), hsl(250, 22%, 17%));
-    --line: light-dark(hsl(240, 6%, 91%), hsl(240, 4%, 15%));
-    --border: light-dark(hsl(240, 6%, 87%), hsl(240, 4%, 20%));
-    --border-strong: light-dark(hsl(240, 5%, 78%), hsl(240, 4%, 28%));
-    --text: light-dark(hsl(240, 8%, 22%), hsl(240, 6%, 84%));
-    --text-strong: light-dark(hsl(240, 12%, 9%), hsl(240, 10%, 97%));
-    --muted: light-dark(hsl(240, 5%, 38%), hsl(240, 4%, 64%));
-    --faint: light-dark(hsl(240, 4%, 45%), hsl(240, 4%, 55%));
-    --accent: light-dark(hsl(258, 72%, 54%), hsl(256, 88%, 70%));
-    --accent-low: light-dark(hsla(258, 72%, 54%, 0.1), hsla(256, 88%, 66%, 0.14));
-    --ring: light-dark(hsla(258, 72%, 54%, 0.25), hsla(256, 88%, 66%, 0.35));
-    --button: light-dark(hsl(258, 72%, 54%), hsl(258, 80%, 60%));
-    --button-hover: light-dark(hsl(258, 72%, 48%), hsl(258, 80%, 65%));
+    color-scheme: light;
+    --page: hsl(240, 5%, 97%);
+    --panel: hsl(0, 0%, 100%);
+    --field: hsl(0, 0%, 100%);
+    --raised: hsl(240, 5%, 96%);
+    --selected: hsl(240, 5%, 94%);
+    --line: hsl(240, 6%, 93%);
+    --border: hsl(240, 6%, 86%);
+    --border-strong: hsl(240, 5%, 74%);
+    --text: hsl(240, 6%, 20%);
+    --text-strong: hsl(240, 6%, 4%);
+    --muted: hsl(240, 5%, 44%);
+    --faint: hsl(240, 5%, 55%);
+    --accent: hsl(240, 6%, 4%);
+    --accent-low: hsla(240, 6%, 4%, 0.05);
+    --ring: hsla(240, 6%, 4%, 0.14);
+    --button: hsl(240, 6%, 4%);
+    --button-hover: hsl(240, 5%, 16%);
     --button-text: hsl(0, 0%, 100%);
-    --track: light-dark(hsl(240, 5%, 82%), hsl(240, 4%, 26%));
-    --shadow-color: light-dark(hsla(240, 10%, 10%, 0.06), hsla(0, 0%, 0%, 0.4));
-    --shadow: 0 1px 2px var(--shadow-color);
-    --success: light-dark(hsl(150, 60%, 34%), hsl(140, 60%, 62%));
-    --info: light-dark(hsl(212, 80%, 44%), hsl(210, 100%, 69%));
-    --warning: light-dark(hsl(32, 90%, 40%), hsl(38, 90%, 62%));
-    --warning-low: light-dark(hsla(38, 92%, 50%, 0.14), hsla(38, 90%, 55%, 0.16));
-    --danger: light-dark(hsl(0, 70%, 46%), hsl(0, 80%, 70%));
-    --danger-low: light-dark(hsla(0, 70%, 50%, 0.07), hsla(0, 80%, 60%, 0.1));
+    --track: hsl(240, 5%, 82%);
+    --success: hsl(142, 72%, 29%);
+    --info: hsl(212, 80%, 46%);
+    --warning: hsl(32, 90%, 40%);
+    --warning-low: hsla(38, 92%, 50%, 0.14);
+    --danger: hsl(0, 70%, 46%);
+    --danger-low: hsla(0, 70%, 50%, 0.07);
     --passed: var(--success);
     --cached: var(--info);
     --failed: var(--danger);
     --stopped: var(--warning);
     --skipped: var(--faint);
-    --radius-small: 4px;
-    --radius: 6px;
-    --radius-large: 8px;
+    --radius-small: 6px;
+    --radius: 10px;
+    --radius-large: 18px;
     --font: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
     --mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-:root[data-theme='light'] {
-    color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-    color-scheme: dark;
 }

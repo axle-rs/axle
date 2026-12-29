@@ -34,9 +34,9 @@ axle graph build --web
 
 - type in the search box to highlight nodes by name, and press Enter to focus on the first one;
 - click a node to focus on it, with everything it depends on and everything that depends on it, or choose to see only one of the two;
-- tick **Hide the rest** to show only what's in focus, and press Escape or click the background to see everything again;
+- turn on **Only connected** to show only what's in focus, and press Escape or click the background to see everything again;
 - zoom with the mouse wheel or trackpad, and drag the background to move around;
-- click **Reset** to clear the search, the focus and the zoom.
+- click **Reset view** to clear the search, the focus and the zoom.
 
 With `--affected`, the page and the SVG keep every node and highlight the affected ones; tick **Only affected** in the page to show only those. `text`, `dot`, `mermaid` and `json` leave out the packages a change doesn't affect.
 

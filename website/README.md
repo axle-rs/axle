@@ -6,7 +6,7 @@ The axlers.dev website, built with Astro and Starlight: the landing page and the
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/content/docs/index.mdx`  | the landing page; its hero is `src/components/Hero.astro`, which replaces Starlight's, and its sections are in `src/components/home` |
 | `src/content/docs/docs/`      | the user docs                                                                                                                        |
-| `src/styles/tokens.css`       | the colors, fonts and radii, for light and dark, that the website, the Generate form, the graph and the run report all use           |
+| `src/styles/tokens.css`       | the colors, fonts and radii that the website, the Generate form, the graph and the run report all use                                |
 | `src/styles/theme.css`        | the landing page and docs' own look, on top of `tokens.css`: light only, in black, white and grey                                    |
 | `src/components/Header.astro` | the header every page shares: the version banner, the logo, Docs, the Plugins menu, search and GitHub                                |
 | `src/icons.ts`                | draws the logo, the Lucide line icons and the tools' logos as inline SVG                                                             |

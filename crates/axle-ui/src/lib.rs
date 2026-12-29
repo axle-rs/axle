@@ -6,16 +6,14 @@ pub mod tui;
 use std::io::Write;
 
 use anstream::{AutoStream, ColorChoice};
-use anstyle::{Ansi256Color, AnsiColor, Style};
+use anstyle::{AnsiColor, Style};
 
 pub const BOLD: Style = Style::new().bold();
 pub const DIM: Style = Style::new().dimmed();
 const ERROR: Style = AnsiColor::Red.on_default().bold();
 const WARNING: Style = AnsiColor::Yellow.on_default().bold();
-const HINT: Style = Ansi256Color(VIOLET).on_default().bold();
+const HINT: Style = BOLD;
 
-pub(crate) const PINK: u8 = 205;
-pub(crate) const VIOLET: u8 = 141;
 pub(crate) const BLUE: u8 = 75;
 
 pub use log::{LogFile, RunLog};

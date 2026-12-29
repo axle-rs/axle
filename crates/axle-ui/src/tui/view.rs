@@ -9,7 +9,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Padding, Paragraph};
 
 use super::app::{App, Mode, PINS, Section, State, Task};
-use crate::{BLUE, PINK, VIOLET};
+use crate::BLUE;
 
 const SPINNER: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const FRAME: u128 = 80;
@@ -23,7 +23,7 @@ const BORDER: Style = Style::new().fg(Color::DarkGray);
 const MUTED: Style = Style::new().fg(Color::DarkGray);
 const TITLE: Style = Style::new().add_modifier(Modifier::BOLD);
 const SELECTED: Style = Style::new().bg(Color::Indexed(236));
-const MATCH: Style = Style::new().bg(Color::Indexed(PINK)).fg(Color::Black);
+const MATCH: Style = Style::new().add_modifier(Modifier::REVERSED);
 
 struct Areas {
     header: Rect,
@@ -182,7 +182,7 @@ fn join(buffer: &mut Buffer, boxes: &[Rect], selected: Option<Rect>) {
             if let Some(cell) = buffer.cell_mut((x, y))
                 && LINES.contains(cell.symbol())
             {
-                cell.set_fg(Color::Indexed(VIOLET));
+                cell.set_fg(Color::Reset);
             }
         }
     }
@@ -199,7 +199,7 @@ fn header(frame: &mut Frame<'_>, app: &App, area: Rect) {
     } else if app.finished {
         Color::Green
     } else {
-        Color::Indexed(VIOLET)
+        Color::Reset
     };
     let mut spans = vec![
         Span::styled("━".repeat(filled), Style::new().fg(bar_colour)),
@@ -234,7 +234,7 @@ fn header(frame: &mut Frame<'_>, app: &App, area: Rect) {
         .unwrap_or((app.title.as_str(), ""));
     frame.render_widget(
         Paragraph::new(Line::from(vec![
-            Span::styled(format!(" {command} "), TITLE.fg(Color::Indexed(VIOLET))),
+            Span::styled(format!(" {command} "), TITLE),
             Span::styled(rest.to_owned(), TITLE),
         ])),
         title,
@@ -309,7 +309,7 @@ fn task_row(frame: &mut Frame<'_>, app: &App, place: usize, area: Rect) {
     let gap = width.saturating_sub(used + name.chars().count()).max(1);
     let selected = place == app.selected;
     let name_style = if selected {
-        TITLE.fg(Color::Indexed(VIOLET))
+        TITLE
     } else if task.state.done() {
         MUTED
     } else {
@@ -317,7 +317,7 @@ fn task_row(frame: &mut Frame<'_>, app: &App, place: usize, area: Rect) {
     };
     let line = Line::from(vec![
         Span::styled(format!(" {icon} "), Style::new().fg(colour)),
-        Span::styled(pin, Style::new().fg(Color::Indexed(PINK))),
+        Span::styled(pin, TITLE),
         Span::styled(name, name_style),
         Span::raw(" ".repeat(gap)),
         Span::styled(status, Style::new().fg(status_colour(task))),
@@ -328,7 +328,7 @@ fn task_row(frame: &mut Frame<'_>, app: &App, place: usize, area: Rect) {
 
 const fn section_colour(section: Section) -> Color {
     match section {
-        Section::Running => Color::Indexed(VIOLET),
+        Section::Running => Color::Reset,
         Section::Failed => Color::Red,
         Section::Done => Color::Green,
         Section::Waiting => Color::DarkGray,
@@ -341,7 +341,7 @@ fn icon(task: &Task, now: Duration) -> (&'static str, Color) {
         State::Running => {
             let tick = now.as_millis() / FRAME;
             let frame = usize::try_from(tick % 10).unwrap_or_default();
-            (SPINNER[frame], Color::Indexed(VIOLET))
+            (SPINNER[frame], Color::Reset)
         }
         State::Cached => ("✓", Color::Indexed(BLUE)),
         State::Passed => ("✓", Color::Green),
@@ -416,7 +416,7 @@ fn pane(frame: &mut Frame<'_>, app: &mut App, place: usize, area: Rect) {
     let selected = place == app.selected;
     let task = &mut app.tasks[place];
     let border = if selected {
-        BORDER.fg(Color::Indexed(VIOLET))
+        BORDER.fg(Color::Reset)
     } else {
         BORDER
     };

@@ -1,19 +1,11 @@
 use std::time::Duration;
 
-use anstyle::{Ansi256Color, AnsiColor, Style};
+use anstyle::{AnsiColor, Style};
 use axle_config::{LogOrder, OutputLogs};
 use axle_run::{CacheSource, Event, Failure, InputProblem, Status, Summary};
 
-use super::{BLUE, BOLD, DIM, Output, PINK, VIOLET, error, line};
+use super::{BOLD, DIM, Output, error, line};
 
-const COLORS: [Ansi256Color; 6] = [
-    Ansi256Color(PINK),
-    Ansi256Color(VIOLET),
-    Ansi256Color(BLUE),
-    Ansi256Color(218),
-    Ansi256Color(183),
-    Ansi256Color(117),
-];
 const PASSED: Style = AnsiColor::Green.on_default().bold();
 const UNDECLARED_INPUT: &str =
     "Add it to the task's inputs in axle.toml, so that changing it runs the task again.";
@@ -36,11 +28,7 @@ impl RunPrinter {
     pub fn new(tasks: &[String], order: LogOrder, logs: OutputLogs) -> Self {
         Self {
             labels: padded(tasks)
-                .zip(COLORS.iter().cycle())
-                .map(|(task, color)| {
-                    let style = color.on_default();
-                    format!("{style}{task}{style:#}  ")
-                })
+                .map(|task| format!("{DIM}{task}{DIM:#}  "))
                 .collect(),
             order,
             logs,

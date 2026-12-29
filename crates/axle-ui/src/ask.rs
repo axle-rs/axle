@@ -1,18 +1,16 @@
 use std::io::{self, IsTerminal, Write};
 
 use anstream::{AutoStream, ColorChoice};
-use anstyle::{Ansi256Color, Style};
+use anstyle::{AnsiColor, Style};
 use ratatui::crossterm::cursor::{Hide, MoveToColumn, MoveUp, Show};
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::crossterm::terminal::{self, Clear, ClearType};
 use ratatui::crossterm::{execute, queue};
 
-use crate::{BLUE, BOLD, DIM, PINK, VIOLET};
+use crate::{BOLD, DIM};
 
-const QUESTION: Style = Ansi256Color(VIOLET).on_default().bold();
-const POINTER: Style = Ansi256Color(PINK).on_default().bold();
-const ANSWER: Style = Ansi256Color(BLUE).on_default();
-const PROBLEM: Style = Ansi256Color(PINK).on_default();
+const ANSWERED: Style = AnsiColor::Green.on_default().bold();
+const PROBLEM: Style = AnsiColor::Red.on_default();
 
 thread_local! {
     static HELP: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
@@ -198,15 +196,15 @@ fn paint(style: Style, text: &str) -> String {
 }
 
 fn asked(question: &str) -> String {
-    format!("{} {}", paint(QUESTION, "?"), paint(BOLD, question))
+    format!("{} {}", paint(BOLD, "?"), paint(BOLD, question))
 }
 
 pub fn answered(question: &str, answer: &str) {
     anstream::eprintln!(
         "{} {} {}",
-        paint(QUESTION, "✔"),
+        paint(ANSWERED, "✔"),
         paint(BOLD, question),
-        paint(ANSWER, answer)
+        paint(DIM, answer)
     );
 }
 
@@ -306,7 +304,7 @@ pub(crate) fn selecting_lines(
             format!("  {}", paint(DIM, &choice.hint))
         };
         if index == state.chosen {
-            format!("{} {}{hint}", paint(POINTER, "❯"), paint(POINTER, &label))
+            format!("{} {}{hint}", paint(BOLD, "❯"), paint(BOLD, &label))
         } else {
             format!("  {label}{hint}")
         }
@@ -350,18 +348,18 @@ pub fn pick(question: &str, choices: &[Choice], picked: &[usize]) -> Option<Vec<
             )];
             lines.extend(choices.iter().enumerate().map(|(index, choice)| {
                 let mark = if state.picked[index] {
-                    paint(POINTER, "◉")
+                    paint(BOLD, "◉")
                 } else {
                     paint(DIM, "◯")
                 };
                 let label = format!("{:width$}", choice.label);
                 let label = if index == state.at {
-                    paint(POINTER, &label)
+                    paint(BOLD, &label)
                 } else {
                     label
                 };
                 let pointer = if index == state.at {
-                    paint(POINTER, "❯")
+                    paint(BOLD, "❯")
                 } else {
                     " ".to_owned()
                 };
@@ -445,7 +443,7 @@ pub fn confirm(question: &str, default: bool) -> Option<bool> {
     let state = std::cell::Cell::new(Confirming { yes: default });
     let choice = |yes: bool, word: &str| {
         if state.get().yes == yes {
-            paint(POINTER, &format!("❯ {word}"))
+            paint(BOLD, &format!("❯ {word}"))
         } else {
             paint(DIM, &format!("  {word}"))
         }
@@ -476,7 +474,7 @@ pub fn note(text: &str) {
 }
 
 pub fn done(text: &str) {
-    anstream::eprintln!("{} {text}", paint(QUESTION, "✔"));
+    anstream::eprintln!("{} {text}", paint(ANSWERED, "✔"));
 }
 
 #[derive(Debug)]

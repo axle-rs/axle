@@ -18,6 +18,7 @@ mod lsp;
 mod mcp;
 mod migrate;
 mod miss;
+mod origin;
 mod output;
 mod page;
 mod plugins;
@@ -119,7 +120,9 @@ fn main() -> ExitCode {
         Some(Command::Plugins { json }) => plugins::run(json),
         Some(Command::Login { url, team }) => remote::run_login(url, team),
         Some(Command::Logout { url }) => remote::run_logout(url),
-        Some(Command::Link { url, team }) => remote::run_link(&url, team.as_deref()),
+        Some(Command::Link { url, team, reports }) => {
+            remote::run_link(&url, team.as_deref(), reports)
+        }
         Some(Command::Unlink) => remote::run_unlink(),
         Some(Command::Docs { search, json }) => docs::run(&search, json),
         Some(Command::Info { json }) => info::run(json),

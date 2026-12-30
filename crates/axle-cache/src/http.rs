@@ -20,9 +20,21 @@ pub enum Access {
     ReadWrite,
 }
 
+#[derive(Debug, Default, Deserialize)]
+pub struct Received {
+    pub url: Option<String>,
+    pub summary: Option<String>,
+}
+
 #[derive(Deserialize)]
 struct Status {
     access: String,
+}
+
+#[derive(Deserialize)]
+struct Issued {
+    #[serde(alias = "value")]
+    token: String,
 }
 
 #[derive(Deserialize)]
@@ -62,6 +74,16 @@ impl Http {
         }
     }
 
+    #[must_use]
+    pub fn exchanged(&self, identity: &str) -> Option<String> {
+        let response = self
+            .agent
+            .post(self.address("token"))
+            .send_json(serde_json::json!({ "token": identity }))
+            .ok()?;
+        issued(response)
+    }
+
     pub fn access(&self) -> Result<Access, Failure> {
         let mut response = self
             .authorized(self.agent.get(self.address("status")))
@@ -82,6 +104,61 @@ impl Http {
             ))),
         }
     }
+
+    pub fn report(&self, report: &serde_json::Value) -> Result<Received, Failure> {
+        let mut response = self
+            .authorized(self.agent.post(self.address("runs")))
+            .send_json(report)
+            .map_err(|error| unreachable(&error, self.timeout))?;
+        match response.status() {
+            status if status.is_success() => {
+                Ok(response.body_mut().read_json().unwrap_or_default())
+            }
+            StatusCode::NOT_FOUND => Err(Failure::Rejected(
+                "the server doesn't keep run reports".to_owned(),
+            )),
+            StatusCode::FORBIDDEN => Err(forbidden(response)),
+            status => Err(refused(status, reason(response))),
+        }
+    }
+}
+
+fn issued(mut response: Response<ureq::Body>) -> Option<String> {
+    if response.status() != StatusCode::OK {
+        return None;
+    }
+    let issued: Issued = response.body_mut().read_json().ok()?;
+    Some(issued.token)
+}
+
+fn encoded(text: &str) -> String {
+    text.bytes()
+        .map(|byte| match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                char::from(byte).to_string()
+            }
+            _ => format!("%{byte:02X}"),
+        })
+        .collect()
+}
+
+#[must_use]
+pub fn identity(
+    audience: &str,
+    variable: impl Fn(&str) -> Option<String>,
+    timeout: Duration,
+) -> Option<String> {
+    if let Some(given) = variable("AXLE_REMOTE_CACHE_ID_TOKEN") {
+        return Some(given);
+    }
+    let (address, bearer) =
+        variable("ACTIONS_ID_TOKEN_REQUEST_URL").zip(variable("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))?;
+    let response = agent(timeout)
+        .get(format!("{address}&audience={}", encoded(audience)))
+        .header("Authorization", format!("Bearer {bearer}"))
+        .call()
+        .ok()?;
+    issued(response)
 }
 
 pub(crate) fn agent(timeout: Duration) -> Agent {

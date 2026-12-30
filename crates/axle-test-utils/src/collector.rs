@@ -20,6 +20,12 @@ pub struct FakeCollector {
 impl FakeCollector {
     #[must_use]
     pub fn start() -> Self {
+        Self::answering("{}")
+    }
+
+    #[must_use]
+    pub fn answering(answer: &str) -> Self {
+        let answer = answer.to_owned();
         let listener = TcpListener::bind("127.0.0.1:0").expect("a port is free");
         let endpoint = format!(
             "http://{}",
@@ -40,7 +46,7 @@ impl FakeCollector {
                         headers: asked.headers,
                         body,
                     });
-                respond(&stream, "200 OK", b"{}");
+                respond(&stream, "200 OK", answer.as_bytes());
             }
         });
         Self { endpoint, received }

@@ -280,6 +280,8 @@ pub struct Remote {
     pub team: Option<Sourced<String>>,
     pub signature: Option<Sourced<bool>>,
     pub encryption: Option<Sourced<bool>>,
+    pub reports: Option<Sourced<bool>>,
+    pub logs: Option<Sourced<bool>>,
     pub timeout: Option<Sourced<Timeout>>,
 }
 

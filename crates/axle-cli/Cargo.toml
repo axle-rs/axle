@@ -34,6 +34,7 @@ axle-proxy.workspace = true
 axle-query.workspace = true
 axle-repository.workspace = true
 axle-run.workspace = true
+axle-scm.workspace = true
 axle-task-graph.workspace = true
 axle-ui.workspace = true
 clap.workspace = true

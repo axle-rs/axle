@@ -65,14 +65,17 @@ With `--json`, a hit says where it came from, `{ "event": "cache-hit", "task", "
 
 The address, the team, the timeout and the secrets can come from variables, so CI needs no change to `axle.toml`. A variable wins over the file. `signature` and `encryption` themselves are only set in `axle.toml`, so every machine agrees on them.
 
-| Variable                           | Setting                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------- |
-| `AXLE_REMOTE_CACHE_URL`            | `url`                                                                     |
-| `AXLE_REMOTE_CACHE_TEAM`           | `team`                                                                    |
-| `AXLE_REMOTE_CACHE_TOKEN`          | the token for an `axle-server`, which wins over one saved by `axle login` |
-| `AXLE_REMOTE_CACHE_SIGNATURE_KEY`  | the secret entries are signed with                                        |
-| `AXLE_REMOTE_CACHE_ENCRYPTION_KEY` | the secret entries are encrypted with                                     |
-| `AXLE_REMOTE_CACHE_TIMEOUT`        | `timeout`                                                                 |
+| Variable                           | Setting                                                                                             |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `AXLE_REMOTE_CACHE_URL`            | `url`                                                                                               |
+| `AXLE_REMOTE_CACHE_TEAM`           | `team`                                                                                              |
+| `AXLE_REMOTE_CACHE_TOKEN`          | the token for an `axle-server`, which wins over one saved by `axle login`                           |
+| `AXLE_REMOTE_CACHE_SIGNATURE_KEY`  | the secret entries are signed with                                                                  |
+| `AXLE_REMOTE_CACHE_ENCRYPTION_KEY` | the secret entries are encrypted with                                                               |
+| `AXLE_REMOTE_CACHE_ID_TOKEN`       | an identity token from the CI, [exchanged for a token](#ci-without-a-stored-token) when none is set |
+| `AXLE_REMOTE_CACHE_REPORTS`        | `reports`                                                                                           |
+| `AXLE_REMOTE_CACHE_LOGS`           | `logs`                                                                                              |
+| `AXLE_REMOTE_CACHE_TIMEOUT`        | `timeout`                                                                                           |
 
 A GitHub Actions job that writes to the team's server, in a repository that uses pnpm; with npm, Yarn, Bun, nub or aube, run `axle` through that package manager instead:
 
@@ -92,7 +95,9 @@ $ axle link https://cache.example.com --team web
 Linked this repository to the remote cache at https://cache.example.com for the team web and saved the address in axle.toml. Log in with axle login, or set AXLE_REMOTE_CACHE_TOKEN in CI.
 ```
 
-`axle unlink` takes `[cache.remote]` out of the root `axle.toml` again, with its `team`, `signature`, `encryption` and `timeout`, and `[cache]` too when nothing else is left in it. A token saved with `axle login` stays until `axle logout`.
+`axle link <url> --reports` also writes `reports = true`, for a server that keeps [run reports](#run-reports).
+
+`axle unlink` takes `[cache.remote]` out of the root `axle.toml` again, with its `team`, `signature`, `encryption`, `reports` and `timeout`, and `[cache]` too when nothing else is left in it. A token saved with `axle login` stays until `axle logout`.
 
 ## Logging in
 
@@ -166,6 +171,62 @@ AXLE_SERVER_TOKENS="ci:rw:$CI_TOKEN,web-ci:rw@web:$WEB_TOKEN,docs:r@docs+guides:
 ```
 
 Here `ci` reads and writes every team, `web-ci` reads and writes only `web`, and `docs` only reads `docs` and `guides`. Asked for another team, the server answers `403` with `{ "error": "the token may not use the team api" }`, and Axle [warns](/docs/messages/remote-cache-unreachable/) once and carries on with the local cache.
+
+## CI without a stored token
+
+A server can trust a repository's CI instead of a token kept in its secrets. When no token is set and none is saved by `axle login`, Axle looks for an identity the CI vouches for:
+
+- `AXLE_REMOTE_CACHE_ID_TOKEN`, an identity token the CI put there. On GitLab CI, name it under `id_tokens` with the server's address as `aud`.
+- On GitHub Actions, a job with `permissions: id-token: write` lets Axle ask for one itself, with the server's address as the audience.
+
+Axle sends it once as `POST /v1/token?team=<team>` with the body `{ "token": "<identity token>" }`. A server that trusts the repository answers `200` with `{ "token": "<token>" }`, which Axle uses for the rest of the run. Any other answer, such as the `404` of `axle-server`, means the run goes on without a token.
+
+```yaml
+permissions:
+    contents: read
+    id-token: write
+```
+
+## Run reports
+
+A server can keep the history of a team's runs: which tasks ran, how long they took, and which came from the cache. `axle-server` only stores cache entries, so this is for a server built for it.
+
+```toml
+[cache.remote]
+url = "https://cache.example.com"
+reports = true
+```
+
+With `reports = true`, or `AXLE_REMOTE_CACHE_REPORTS=true`, Axle sends one request when `axle run` or `axle exec` ends, with the same token and team as the cache. The cache's access doesn't matter: `--cache local:rw,remote:off` still sends the report. A report that [can't be sent](/docs/messages/run-report-not-sent/) is a warning, and the run's results and exit code don't change.
+
+The request is `POST /v1/runs?team=<team>` with a JSON body:
+
+| Field         | Meaning                                                                                                                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `repository`  | the repository's name, such as `acme/shop`: from `GITHUB_REPOSITORY`, `CI_PROJECT_PATH` or `BITBUCKET_REPO_FULL_NAME` in CI, else from the `origin` remote, else the folder's name |
+| `url`         | the repository's web address, such as `https://github.com/acme/shop`, from the CI's variables or the `origin` remote without its credentials; `null` when there is none            |
+| `branch`      | the branch, from the CI's variables or from git; `null` when there is none, as on a detached commit                                                                                |
+| `commit`      | the commit's hash, from the CI's variables or from git                                                                                                                             |
+| `message`     | the subject line of the last commit that isn't a merge, from git                                                                                                                   |
+| `author`      | that commit's author name, from git                                                                                                                                                |
+| `pullRequest` | the pull or merge request's number in CI, else `null`                                                                                                                              |
+| `ci`          | whether `CI` is set                                                                                                                                                                |
+| `report`      | what [`--summarize`](/docs/reference/run/#caching) writes: `formatVersion`, `version`, `title`, `startedAt`, `finishedAt` and `tasks`                                              |
+
+Any `2xx` answer counts as kept. `404` means the server doesn't keep reports, and `401` and `403` mean what they do for the cache.
+
+The answer may be a JSON object with a `url`, the page that shows the run, and a `summary` in Markdown. Axle prints the `url` after the run, and on GitHub Actions it adds the `summary` to the job's summary.
+
+### Task logs
+
+With `logs = true` as well, or `AXLE_REMOTE_CACHE_LOGS=true`, each task in the report also carries what it printed:
+
+| Field       | Meaning                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| `output`    | the task's output, both streams in the order they arrived; the last 32 KB of it when it printed more |
+| `outputCut` | `true` when the start of the output was left out                                                     |
+
+A report carries up to 1 MB of output, failed tasks first; tasks past that go without the two fields. Output can hold secrets that a task prints, so turn this on only for a server you trust with them. It does nothing without `reports`.
 
 ## The HTTP API
 

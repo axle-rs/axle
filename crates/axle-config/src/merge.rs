@@ -608,6 +608,8 @@ pub(crate) fn settings(
                 team: pick!(last, cache.remote.team),
                 signature: pick!(last, cache.remote.signature),
                 encryption: pick!(last, cache.remote.encryption),
+                reports: pick!(last, cache.remote.reports),
+                logs: pick!(last, cache.remote.logs),
                 timeout: pick!(last, cache.remote.timeout),
             },
         },

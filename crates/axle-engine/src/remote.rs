@@ -242,7 +242,7 @@ pub struct Linked {
     pub change: Change,
 }
 
-pub fn link(root: &Path, url: &str, team: Option<&str>) -> Result<Linked, Failed> {
+pub fn link(root: &Path, url: &str, team: Option<&str>, reports: bool) -> Result<Linked, Failed> {
     if url.trim().is_empty() {
         return Err(Failed::new(
             "invalid-value",
@@ -262,6 +262,9 @@ pub fn link(root: &Path, url: &str, team: Option<&str>) -> Result<Linked, Failed
     remote.insert("url", value(key(url)));
     if let Some(team) = team {
         remote.insert("team", value(team));
+    }
+    if reports {
+        remote.insert("reports", value(true));
     }
     Ok(Linked {
         url: key(url).to_owned(),

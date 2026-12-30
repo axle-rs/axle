@@ -123,9 +123,9 @@ fn logout(url: Option<String>) -> Result<String, Failed> {
     Ok(text)
 }
 
-fn link(url: &str, team: Option<&str>) -> Result<String, Failed> {
+fn link(url: &str, team: Option<&str>, reports: bool) -> Result<String, Failed> {
     let workspace = repository::discover()?;
-    let linked = remote::link(&workspace.root, url, team)?;
+    let linked = remote::link(&workspace.root, url, team, reports)?;
     edits::write(&workspace.root, std::slice::from_ref(&linked.change))?;
     let team = linked.team.map_or_else(String::new, |team| {
         format!(" for the team {BOLD}{team}{BOLD:#}")
@@ -135,8 +135,13 @@ fn link(url: &str, team: Option<&str>) -> Result<String, Failed> {
     } else {
         String::new()
     };
+    let sent = if reports {
+        " A report of each run goes there too."
+    } else {
+        ""
+    };
     Ok(format!(
-        "Linked this repository to the remote cache at {BOLD}{}{BOLD:#}{team} and saved the address in axle.toml.{next}",
+        "Linked this repository to the remote cache at {BOLD}{}{BOLD:#}{team} and saved the address in axle.toml.{sent}{next}",
         linked.url
     ))
 }
@@ -169,6 +174,6 @@ pub(crate) fn run_logout(url: Option<String>) -> ExitCode {
     output::finish(logout(url), false)
 }
 
-pub(crate) fn run_link(url: &str, team: Option<&str>) -> ExitCode {
-    output::finish(link(url, team), false)
+pub(crate) fn run_link(url: &str, team: Option<&str>, reports: bool) -> ExitCode {
+    output::finish(link(url, team, reports), false)
 }

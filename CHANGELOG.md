@@ -9,6 +9,10 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **`axle add`:** takes several plugins at once, such as `axle add rsbuild rspack webpack`.
 - **Plugin settings:** a plugin lists its settings in `axle-plugin.toml` with `settings = [...]`, and Axle warns with [`unknown-plugin-setting`](https://axlers.dev/docs/messages/unknown-plugin-setting/) about any other key in its table, such as `lnit` for `lint`, instead of ignoring it without a word. Every official plugin lists its settings.
 - **Generators:** a script generator can return `{ update: "..." }` for a file that's already there, to change it; plain text still never overwrites a file, and `--dry-run` shows the change as a diff.
+- **Run reports:** with `reports = true` under `[cache.remote]`, or `axle link <url> --reports`, Axle sends a report of each run to the server once it ends, for a server that keeps the history of runs. The request is part of the [remote cache's HTTP API](https://axlers.dev/docs/reference/remote-cache/#run-reports), and a report that can't be sent is the warning [`run-report-not-sent`](https://axlers.dev/docs/messages/run-report-not-sent/).
+- **Task logs:** `logs = true` under `[cache.remote]` adds each task's output to the run's report, for a server that shows task logs. It is off by default, because output can hold secrets.
+- **Run report links:** when the server that keeps run reports answers with a link, Axle prints it after the run, and on GitHub Actions it adds the server's summary to the job's summary.
+- **CI without a stored token:** with no token set, Axle exchanges the CI's identity token for a short-lived one at the server, for a server that trusts the repository. GitHub Actions needs `id-token: write`; other CIs set `AXLE_REMOTE_CACHE_ID_TOKEN`. The request is part of the [remote cache's HTTP API](https://axlers.dev/docs/reference/remote-cache/#ci-without-a-stored-token).
 
 ### Fixes
 

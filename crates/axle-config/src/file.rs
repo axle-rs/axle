@@ -399,6 +399,14 @@ pub(crate) struct RemoteFile {
     )]
     pub(crate) encryption: Flag,
     #[schemars(
+        description = "Send a report of each run to the server, for a server that keeps the history of runs. Off by default."
+    )]
+    pub(crate) reports: Flag,
+    #[schemars(
+        description = "Send each task's output with the run's report, for a server that shows task logs. Output can hold secrets. Off by default."
+    )]
+    pub(crate) logs: Flag,
+    #[schemars(
         description = "How long a request to the remote cache may go without progress before Axle gives up on it and carries on with the local cache, such as \"30s\" or \"2m\". \"30s\" by default."
     )]
     pub(crate) timeout: Option<Located<Timeout>>,

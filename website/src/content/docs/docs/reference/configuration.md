@@ -448,6 +448,8 @@ encryption = true
 | `team`       | `AXLE_REMOTE_CACHE_TEAM`    | keeps the entries of different teams or repositories apart; default `"default"`                                                                                   |
 | `signature`  |                             | `true` signs entries with `AXLE_REMOTE_CACHE_SIGNATURE_KEY` and refuses those without a matching signature                                                        |
 | `encryption` |                             | `true` encrypts entries with `AXLE_REMOTE_CACHE_ENCRYPTION_KEY` before they leave the machine                                                                     |
+| `reports`    | `AXLE_REMOTE_CACHE_REPORTS` | `true` sends [a report of each run](/docs/reference/remote-cache/#run-reports) to a server that keeps the history of runs                                         |
+| `logs`       | `AXLE_REMOTE_CACHE_LOGS`    | `true` adds [each task's output](/docs/reference/remote-cache/#task-logs) to the report, for a server that shows task logs                                        |
 | `timeout`    | `AXLE_REMOTE_CACHE_TIMEOUT` | how long a request may go without progress before Axle gives up on the remote cache for the run, in seconds or minutes such as `"30s"` or `"2m"`; default `"30s"` |
 
 Only the root `axle.toml` and its presets have `[cache.remote]`. Tokens never go in the file; [remote cache](/docs/reference/remote-cache/) explains them and every other setting.

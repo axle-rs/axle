@@ -1,6 +1,7 @@
 use std::env;
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 use std::time::Duration;
 
 use axle_cache::{Keys, Limits, Mode};
@@ -20,6 +21,8 @@ pub(crate) const REMOTE_URL: &str = "AXLE_REMOTE_CACHE_URL";
 pub(crate) const REMOTE_TOKEN: &str = "AXLE_REMOTE_CACHE_TOKEN";
 const SIGNATURE_KEY: &str = "AXLE_REMOTE_CACHE_SIGNATURE_KEY";
 const ENCRYPTION_KEY: &str = "AXLE_REMOTE_CACHE_ENCRYPTION_KEY";
+const REPORTS: &str = "AXLE_REMOTE_CACHE_REPORTS";
+const LOGS: &str = "AXLE_REMOTE_CACHE_LOGS";
 
 #[derive(Debug)]
 pub(crate) struct Chosen {
@@ -32,6 +35,8 @@ pub(crate) struct Chosen {
     pub(crate) ui: Ui,
     pub(crate) log_file: Option<PathBuf>,
     pub(crate) caching: Settings,
+    pub(crate) reports: Option<RemoteSettings>,
+    pub(crate) logs: bool,
 }
 
 #[derive(Debug)]
@@ -46,10 +51,10 @@ pub(crate) fn variable(name: &str) -> Option<String> {
 }
 
 pub(crate) fn in_ci() -> bool {
-    env::var_os("CI").is_some_and(|value| ci(&value.to_string_lossy()))
+    env::var_os("CI").is_some_and(|value| on(&value.to_string_lossy()))
 }
 
-fn ci(value: &str) -> bool {
+fn on(value: &str) -> bool {
     !value.is_empty() && value != "0" && !value.eq_ignore_ascii_case("false")
 }
 
@@ -142,6 +147,19 @@ fn remote(config: &Config, access: Access, force: bool) -> Result<Option<RemoteS
     Ok(Some(settings))
 }
 
+fn exchanged(url: &str, team: &str, timeout: Duration) -> Option<String> {
+    static EXCHANGED: OnceLock<Option<String>> = OnceLock::new();
+    if remote::kind(url) != remote::Kind::Server {
+        return None;
+    }
+    EXCHANGED
+        .get_or_init(|| {
+            let identity = axle_cache::identity(url.trim_end_matches('/'), variable, timeout)?;
+            axle_cache::Http::new(url, team, None, timeout).exchanged(&identity)
+        })
+        .clone()
+}
+
 pub(crate) fn place(config: &Config, mode: Mode) -> Result<Option<RemoteSettings>, Failed> {
     let found = &config.cache.remote;
     let url = match variable(REMOTE_URL) {
@@ -152,19 +170,58 @@ pub(crate) fn place(config: &Config, mode: Mode) -> Result<Option<RemoteSettings
         },
     };
     let team = team(None, found.team.as_ref().map(|team| team.value.clone()))?;
-    let token = variable(REMOTE_TOKEN).or_else(|| {
-        remote::Saved::new(variable)
-            .ok()
-            .and_then(|saved| saved.token(&url.value))
-    });
+    let timeout = timeout(found.timeout.as_ref())?;
+    let token = variable(REMOTE_TOKEN)
+        .or_else(|| {
+            remote::Saved::new(variable)
+                .ok()
+                .and_then(|saved| saved.token(&url.value))
+        })
+        .or_else(|| exchanged(&url.value, &team, timeout));
     Ok(Some(RemoteSettings {
         url,
         team,
         mode,
         token,
         keys: Keys::default(),
-        timeout: timeout(found.timeout.as_ref())?,
+        timeout,
     }))
+}
+
+fn logs(config: &Config) -> bool {
+    variable(LOGS).map_or_else(
+        || {
+            config
+                .cache
+                .remote
+                .logs
+                .as_ref()
+                .is_some_and(|logs| logs.value)
+        },
+        |value| on(&value),
+    )
+}
+
+fn reports(config: &Config) -> Result<Option<RemoteSettings>, Failed> {
+    let wanted = variable(REPORTS).map_or_else(
+        || {
+            config
+                .cache
+                .remote
+                .reports
+                .as_ref()
+                .is_some_and(|reports| reports.value)
+        },
+        |value| on(&value),
+    );
+    if !wanted {
+        return Ok(None);
+    }
+    let mode = Mode {
+        read: false,
+        write: true,
+    };
+    Ok(place(config, mode)?.filter(|found| remote::kind(&found.url.value) == remote::Kind::Server))
 }
 
 pub(crate) fn timeout(configured: Option<&Sourced<Timeout>>) -> Result<Duration, Failed> {
@@ -290,6 +347,8 @@ pub(crate) fn run(options: &RunOptions, config: &Config) -> Result<Chosen, Faile
         ui,
         log_file,
         caching: caching(&options.caching, config)?,
+        reports: reports(config)?,
+        logs: logs(config),
     })
 }
 
@@ -383,15 +442,15 @@ pub(crate) fn team(given: Option<String>, configured: Option<String>) -> Result<
 
 #[cfg(test)]
 mod tests {
-    use super::ci;
+    use super::on;
 
     #[test]
     fn counts_ci_as_unset_when_it_is_empty_zero_or_false() {
         for value in ["", "0", "false", "FALSE", "False"] {
-            assert!(!ci(value), "{value}");
+            assert!(!on(value), "{value}");
         }
         for value in ["1", "true", "yes", "woodpecker"] {
-            assert!(ci(value), "{value}");
+            assert!(on(value), "{value}");
         }
     }
 }

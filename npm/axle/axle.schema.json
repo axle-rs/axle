@@ -315,6 +315,14 @@
                     "description": "Encrypt entries before they leave the machine, with the key in AXLE_REMOTE_CACHE_ENCRYPTION_KEY.",
                     "type": "boolean"
                 },
+                "logs": {
+                    "description": "Send each task's output with the run's report, for a server that shows task logs. Output can hold secrets. Off by default.",
+                    "type": "boolean"
+                },
+                "reports": {
+                    "description": "Send a report of each run to the server, for a server that keeps the history of runs. Off by default.",
+                    "type": "boolean"
+                },
                 "signature": {
                     "description": "Sign uploaded entries and refuse downloads without a matching signature, with the key in AXLE_REMOTE_CACHE_SIGNATURE_KEY.",
                     "type": "boolean"

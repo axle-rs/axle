@@ -591,21 +591,10 @@ pub(crate) fn warn(json: bool, notice: &Notice) {
 
 fn summarize(
     workspace: &Workspace,
-    plan: &Plan,
     options: &RunOptions,
-    finish: &Finish<'_>,
-    reporter: &Reporter,
+    report: &serde_json::Value,
 ) -> Option<String> {
-    if !options.records.summarize {
-        return None;
-    }
-    match report::write(
-        workspace,
-        plan,
-        finish.tasks,
-        &reporter.ran,
-        &title(options),
-    ) {
+    match report::write(workspace, report) {
         Ok(name) => {
             if !options.json {
                 axle_ui::line(&format!(
@@ -629,7 +618,19 @@ fn recorded(
     reporter: &Reporter,
     failed: bool,
 ) -> Option<String> {
-    let written = summarize(workspace, plan, options, finish, reporter);
+    let sent = finish.chosen.reports.as_ref();
+    let report = (options.records.summarize || sent.is_some())
+        .then(|| report::built(plan, finish.tasks, &reporter.ran, &title(options)));
+    let written = report
+        .as_ref()
+        .filter(|_| options.records.summarize)
+        .and_then(|report| summarize(workspace, options, report));
+    if let (Some(report), Some(remote)) = (&report, sent) {
+        match report::send(workspace, report, remote) {
+            Ok(received) => report::received(&received, options.json),
+            Err(notice) => warn(options.json, &notice),
+        }
+    }
     if let Some(notice) =
         crate::telemetry::send(plan, finish.tasks, &reporter.ran, &title(options), failed)
     {
@@ -685,7 +686,10 @@ fn execute(
         plugins,
         profile: profile.as_ref().map(|_| Profile::default()),
         log: log.as_ref().map(|log| log.run(names, run_options.terminal)),
-        ran: Ran::new(plan.tasks.len()),
+        ran: Ran::new(
+            plan.tasks.len(),
+            finish.chosen.logs && finish.chosen.reports.is_some(),
+        ),
         mentioned: Mentioned::new(finish.left_out),
     };
     let summary = axle_run::run(plan, &run_options, controls, &mut reporter);

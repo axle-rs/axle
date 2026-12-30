@@ -232,6 +232,11 @@ pub(crate) enum Command {
             help = "Keep this repository's entries apart under this team's name"
         )]
         team: Option<String>,
+        #[arg(
+            long,
+            help = "Send a report of each run to the server, which must keep the history of runs"
+        )]
+        reports: bool,
     },
     #[command(about = "Disconnect this repository from its remote cache in axle.toml")]
     Unlink,

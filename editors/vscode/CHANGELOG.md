@@ -2,6 +2,18 @@
 
 This file lists what changed in each version of the Axle extension for VS Code and the Axle plugin for JetBrains IDEs, newest first, in the sections `axle release` writes: breaking changes, features, fixes and other changes. The two share a version of their own, released apart from Axle's, and work with Axle 0.1.0 and later; the Generate form needs Axle 0.2.0 or later. Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). [Axle's changelog](https://github.com/axle-rs/axle/blob/main/CHANGELOG.md) lists what changed in Axle itself.
 
+## 1.1.0
+
+### Features
+
+- **Look:** the task graph and the Generate form have the website's black-and-white look: white cards on a grey page, with colour only for a task's state. They're light only, in a light or a dark editor.
+- **Logo:** the extensions' icon is Axle's new black-and-white task graph.
+
+### Other changes
+
+- **Generate form:** its labels and messages are shorter.
+- **Marketplaces:** the screenshots are retaken in the new look, and the JetBrains description lists the same features as the VS Code one.
+
 ## 1.0.0
 
 ### Fixes

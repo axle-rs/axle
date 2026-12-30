@@ -5,7 +5,7 @@
 ![The Axle sidebar with the tasks of web and how long each last took](https://raw.githubusercontent.com/axle-rs/axle/main/editors/vscode/images/sidebar.png)
 
 - **The Axle sidebar** lists every package and its tasks, with whether each would come from the cache and when it last ran, such as `cached · 3.1s, 2 h ago`, updated as you save through `axle daemon`. Run a task, run it without its dependencies, or ask why it missed the cache.
-- **Run with Axle** above each script in `package.json`.
+- **A Run with Axle link** above each script in `package.json` runs it with Axle.
 - **Runs are VS Code tasks** of `axle run --summarize`, in a terminal named after the task, so Axle looks exactly as it does when you type the command. The status bar shows how the last run went.
 - **Axle: Show Task Graph** draws the tasks of a run, each after what it waits for.
 - **Axle: Generate…** opens one form with every generator, the repository's, each plugin's and the built-in ones: fill in the options, see the files it would write as you go, then copy the matching `axle generate` command or generate. The generators of plugins you haven't added are listed too, with a button that adds the plugin.

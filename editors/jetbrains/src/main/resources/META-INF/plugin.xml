@@ -5,14 +5,14 @@
     <description><![CDATA[
 <p><a href="https://axlers.dev">Axle</a>, the build tool for monorepos, in IntelliJ IDEA, WebStorm and the other JetBrains IDEs. Fast, cached builds. One binary, zero config.</p>
 <ul>
-<li><b>The Axle tool window</b> lists every package and its tasks, with whether each would come from the cache and when it last ran, updated as you save. Run a task, run it without its dependencies, or ask why it missed the cache.</li>
+<li><b>The Axle tool window</b> lists every package and its tasks, with whether each would come from the cache and when it last ran, such as <code>cached · 3.1s, 2 h ago</code>, updated as you save through <code>axle daemon</code>. Run a task, run it without its dependencies, or ask why it missed the cache.</li>
 <li><b>A gutter icon</b> beside each script in <code>package.json</code> runs it with Axle.</li>
-<li><b>Runs</b> appear in the Run tool window, through an Axle run configuration that you can save and share.</li>
-<li><b>Show Task Graph</b> draws the tasks of a run, each after what it waits for.</li>
-<li><b>Generate…</b> opens one form with every generator, the repository's, each plugin's and the built-in ones, with a live preview of the files it would write. The generators of plugins you haven't added are listed too, with a button that adds the plugin.</li>
+<li><b>Runs</b> appear in the Run tool window, through an Axle run configuration of <code>axle run --summarize</code> that you can save and share.</li>
+<li><b>Show Task Graph</b> draws the tasks of a run, each after what it waits for, in a tab of the tool window.</li>
+<li><b>Generate…</b> opens one form, in an editor tab, with every generator, the repository's, each plugin's and the built-in ones: fill in the options, see the files it would write as you go, then copy the matching <code>axle generate</code> command or generate. The generators of plugins you haven't added are listed too, with a button that adds the plugin.</li>
 <li><b>Show Settings</b> shows the settings of the package you're in.</li>
-<li><b><code>axle.toml</code></b> gets errors as you type, completion, hover and go-to-definition.</li>
-<li><b>Set Up Axle</b> adds Axle to a repository without it.</li>
+<li><b><code>axle.toml</code></b> gets errors as you type, completion, hover and go-to-definition from <code>axle lsp</code>.</li>
+<li><b>Set Up Axle</b> runs <code>axle init</code> in a repository without Axle.</li>
 </ul>
 <p>Needs Axle in the repository: see <a href="https://axlers.dev/docs/getting-started/installation/">Installation</a>.</p>
 ]]></description>

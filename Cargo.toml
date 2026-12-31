@@ -45,7 +45,7 @@ axle-ui = { path = "crates/axle-ui" }
 axum = { version = "0.8.9", default-features = false }
 http-body-util = "0.1.5"
 hyper = { version = "1.13.0", default-features = false }
-hyper-util = { version = "0.1.21", default-features = false }
+hyper-util = { version = "0.1.22", default-features = false }
 anstream = "1.0.1"
 anstyle = "1.0.15"
 base64 = "0.23.1"
@@ -77,16 +77,16 @@ rpassword = "7.5.5"
 rayon = "1.12.0"
 regex = "1.13.2"
 rustix = { version = "1.1.6", features = ["process"] }
-rustls = { version = "0.23.48", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
 schemars = "1.2.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 serde-saphyr = "3.0.0"
 sha1 = "0.11.0"
 sha2 = "0.11.3"
-similar = "3.2.1"
+similar = "3.3.0"
 tar = "0.4.46"
-tokio = "1.54.1"
+tokio = "1.54.2"
 tempfile = "3.27.0"
 toml = "1.2.3"
 toml_edit = "0.25.21"

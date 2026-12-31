@@ -48,7 +48,7 @@ export default defineConfig([
 ${rules.map((rule) => `    ${rule},`).join('\n')}
 ])
 `
-    const tools: Record<string, string> = { '@eslint/js': '^10.0.1', eslint: '^10.16.0' }
+    const tools: Record<string, string> = { '@eslint/js': '^10.0.1', eslint: '^10.17.0' }
     if (typescript) {
         tools['typescript'] = '~6.0.3'
         tools['typescript-eslint'] = '^8.75.0'

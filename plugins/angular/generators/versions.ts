@@ -8,7 +8,7 @@ const VERSIONS = {
     '@angular/forms': '^22.3.2',
     '@angular/platform-browser': '^22.3.2',
     '@angular/router': '^22.3.2',
-    jsdom: '^31.0.1',
+    jsdom: '^31.3.0',
     'ng-packagr': '^22.3.0',
     rxjs: '^7.8.2',
     sass: '^1.109.0',

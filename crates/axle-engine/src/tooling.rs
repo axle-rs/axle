@@ -336,11 +336,11 @@ const PRETTIER_PLUGINS: [(&str, &str, &str); 2] = [
 ];
 
 pub(crate) const VERSIONS: [(&str, &str); 6] = [
-    ("@biomejs/biome", "^2.6.10"),
-    ("prettier", "^3.10.2"),
+    ("@biomejs/biome", "^2.6.11"),
+    ("prettier", "^3.10.3"),
     ("prettier-plugin-astro", "^1.1.2"),
     ("prettier-plugin-svelte", "^4.2.0"),
-    ("oxfmt", "^0.82.0"),
+    ("oxfmt", "^0.83.0"),
     ("typescript", "~6.0.3"),
 ];
 
@@ -986,7 +986,7 @@ fn added_package(root: &Path, tool: Tool) -> Result<(), Failed> {
                 (
                     "biome.json",
                     pretty(&json!({
-                        "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+                        "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
                         "files": { "includes": BIOME_INCLUDES },
                         "formatter": { "indentStyle": "space", "indentWidth": 4, "lineWidth": 100 },
                         "javascript": {

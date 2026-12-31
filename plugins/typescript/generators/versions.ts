@@ -7,10 +7,10 @@ const VERSIONS = {
     rollup: '4.70.1',
     'rollup-plugin-esbuild': '6.2.1',
     supertest: '7.3.2',
-    tsdown: '0.23.9',
-    tsx: '4.23.15',
+    tsdown: '0.23.11',
+    tsx: '4.23.16',
     typescript: '6.0.3',
-    vite: '8.4.2',
+    vite: '8.4.4',
     vitest: '5.1.2',
 }
 

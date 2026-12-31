@@ -8,7 +8,7 @@ export const JEST = {
     '@testing-library/react-native': '^14.1.1',
     '@types/jest': '^30.0.0',
     jest: '^30.5.2',
-    'jest-expo': '^58.0.16',
+    'jest-expo': '^58.0.17',
 }
 
 export const inside = (

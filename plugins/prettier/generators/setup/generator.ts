@@ -7,7 +7,7 @@ export default function generate() {
         'package.json': {
             json: {
                 scripts: { format: 'prettier --write .', 'format:check': 'prettier --check .' },
-                devDependencies: { prettier: '^3.10.2' },
+                devDependencies: { prettier: '^3.10.3' },
             },
         },
     }

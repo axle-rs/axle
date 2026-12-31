@@ -32,7 +32,7 @@ export default function generate({
             },
         },
         'package.json': {
-            json: { scripts: { [script]: 'oxlint' }, devDependencies: { oxlint: '^1.97.0' } },
+            json: { scripts: { [script]: 'oxlint' }, devDependencies: { oxlint: '^1.98.0' } },
         },
     }
 }

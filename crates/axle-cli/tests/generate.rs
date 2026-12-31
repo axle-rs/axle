@@ -278,7 +278,7 @@ fn writes_typescript_when_the_repository_uses_it() {
         ),
         (
             "apps/web/package.json",
-            r#"{ "name": "web", "devDependencies": { "@repo/eslint-config": "*", "eslint": "^10.16.0", "oxlint": "^1.96.0", "prettier": "^3.10.2", "typescript": "~6.0.3" } }"#,
+            r#"{ "name": "web", "devDependencies": { "@repo/eslint-config": "*", "eslint": "^10.17.0", "oxlint": "^1.96.0", "prettier": "^3.10.3", "typescript": "~6.0.3" } }"#,
         ),
         (
             "packages/eslint-config/package.json",
@@ -308,9 +308,9 @@ fn writes_typescript_when_the_repository_uses_it() {
         "prettier --write . --ignore-path ../../.gitignore --ignore-path .gitignore --ignore-path .prettierignore"
     );
     let development = &manifest["devDependencies"];
-    assert_eq!(development["eslint"], "^10.16.0");
+    assert_eq!(development["eslint"], "^10.17.0");
     assert_eq!(development["oxlint"], "^1.96.0");
-    assert_eq!(development["prettier"], "^3.10.2");
+    assert_eq!(development["prettier"], "^3.10.3");
     assert_eq!(development["typescript"], "~6.0.3");
     for config in ["eslint", "oxlint", "prettier", "typescript"] {
         assert_eq!(development[format!("@repo/{config}-config")], "*");

@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 const VERSIONS = {
     '@nestjs/cli': '12.0.15',
-    '@nestjs/common': '12.6.3',
-    '@nestjs/core': '12.6.3',
-    '@nestjs/platform-express': '12.6.3',
+    '@nestjs/common': '12.7.3',
+    '@nestjs/core': '12.7.3',
+    '@nestjs/platform-express': '12.7.3',
     '@nestjs/schematics': '12.0.17',
-    '@nestjs/testing': '12.6.3',
+    '@nestjs/testing': '12.7.3',
     '@types/express': '5.0.6',
     '@types/jest': '30.0.0',
     '@types/node': '26.6.12',

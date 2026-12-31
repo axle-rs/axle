@@ -1,6 +1,6 @@
 import type { GeneratedFiles, GeneratorInput } from '@axle-rs/plugin/generators'
 
-const VERSIONS = { vitest: '^5.1.2', jsdom: '^31.0.1', 'happy-dom': '^21.0.4' }
+const VERSIONS = { vitest: '^5.1.2', jsdom: '^31.3.0', 'happy-dom': '^21.0.4' }
 
 export default function generate({
     variables,

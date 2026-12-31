@@ -270,7 +270,7 @@ fn keeps_both_linters_and_adds_the_formatter() {
         app["devDependencies"]["@repo/prettier-config"],
         "workspace:*"
     );
-    assert_eq!(app["devDependencies"]["prettier"], "^3.10.2");
+    assert_eq!(app["devDependencies"]["prettier"], "^3.10.3");
     assert_eq!(
         read(&web, "prettier.config.mjs"),
         "export { default } from '@repo/prettier-config'\n"
@@ -348,7 +348,7 @@ fn uses_biome_for_both_or_no_linter_at_all() {
     let app = manifest(&web);
     assert_eq!(app["scripts"]["lint"], "biome lint");
     assert_eq!(app["scripts"]["format"], "biome format --write");
-    assert_eq!(app["devDependencies"]["@biomejs/biome"], "^2.6.10");
+    assert_eq!(app["devDependencies"]["@biomejs/biome"], "^2.6.11");
     assert!(app["devDependencies"].get("prettier").is_none());
     assert!(read(&web, "biome.json").contains("@repo/biome-config/biome"));
     assert!(shop.join("packages/biome-config/biome.json").is_file());

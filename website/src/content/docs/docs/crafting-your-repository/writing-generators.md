@@ -200,7 +200,7 @@ export default function (): GeneratedFiles {
         'package.json': {
             json: {
                 scripts: { lint: 'eslint .' },
-                devDependencies: { eslint: '^10.16.0' },
+                devDependencies: { eslint: '^10.17.0' },
             },
         },
     }

@@ -240,6 +240,10 @@ pub(crate) enum Command {
     },
     #[command(about = "Disconnect this repository from its remote cache in axle.toml")]
     Unlink,
+    #[command(
+        about = "Run the tasks of a build that axle run --distributed started in another CI job"
+    )]
+    Agent(AgentOptions),
     #[command(about = "List the official and community plugins, and the ones this repository uses")]
     Plugins {
         #[arg(long, help = "Print the list as JSON, for other tools to read")]
@@ -514,6 +518,60 @@ pub(crate) struct Compare {
 }
 
 #[derive(Args)]
+pub(crate) struct BuildOptions {
+    #[arg(
+        long,
+        conflicts_with = "shard",
+        help = "Hand the tasks out to axle agent jobs through the server, instead of running them here"
+    )]
+    pub(crate) distributed: bool,
+    #[arg(
+        long,
+        value_name = "KEY",
+        requires = "distributed",
+        help = "The name agents find this build by; defaults to the CI run's id"
+    )]
+    pub(crate) build_key: Option<String>,
+    #[arg(
+        long,
+        value_name = "COUNT",
+        requires = "distributed",
+        value_parser = clap::value_parser!(u32).range(2..=256),
+        help = "Cut each requested task with split = true into this many pieces, so several agents share its test files"
+    )]
+    pub(crate) split: Option<u32>,
+}
+
+#[derive(Args)]
+pub(crate) struct AgentOptions {
+    #[arg(
+        long,
+        value_name = "KEY",
+        help = "The build's key; defaults to the CI run's id"
+    )]
+    pub(crate) key: Option<String>,
+    #[arg(
+        long,
+        help = "The name this agent's tasks are listed under; defaults to the runner's name"
+    )]
+    pub(crate) name: Option<String>,
+    #[arg(
+        long,
+        value_name = "COUNT",
+        default_value = "1",
+        help = "How many tasks this agent runs at once"
+    )]
+    pub(crate) parallel: NonZeroUsize,
+    #[arg(
+        long,
+        value_name = "SECONDS",
+        default_value = "600",
+        help = "How long to wait for the build to start"
+    )]
+    pub(crate) wait: u64,
+}
+
+#[derive(Args)]
 pub(crate) struct RunOptions {
     #[arg(
         required = true,
@@ -549,6 +607,8 @@ pub(crate) struct RunOptions {
         help = "Run only this share of the tasks, such as 2/4 in the second of four CI jobs, splitting tasks with split = true by their test files"
     )]
     pub(crate) shard: Option<Shard>,
+    #[command(flatten)]
+    pub(crate) build: BuildOptions,
     #[arg(long, value_name = "COUNT", value_parser = concurrency, help = "How many tasks run at once, such as 4 or 50%")]
     pub(crate) concurrency: Option<Concurrency>,
     #[arg(long = "continue", value_name = "MODE", num_args = 0..=1, require_equals = true, default_missing_value = "always", help = "Keep going after a failure")]
@@ -746,6 +806,11 @@ impl RunOptions {
             only: false,
             variant: None,
             shard: None,
+            build: BuildOptions {
+                distributed: false,
+                build_key: None,
+                split: None,
+            },
             concurrency: None,
             continue_mode: None,
             log_order: None,

@@ -30,6 +30,7 @@ use axle_ui::{BOLD, DIM, LogFile, Output, RunLog, RunPrinter};
 use serde_json::json;
 
 use crate::arguments::{DryFormat, RunOptions};
+use crate::builds;
 use crate::output::{counted, joined_or};
 use crate::report::{self, Ran};
 use crate::repository::{self, Plugins};
@@ -287,6 +288,7 @@ fn prepare(options: &RunOptions) -> Result<ExitCode, Failed> {
     }
     let launcher = launcher(&workspace, &plan)?;
     let (stop, controls) = listen()?;
+    let build = distributed(&workspace, &config, &plan, options, &chosen)?;
     let ui = shows_ui(&chosen, options, &plan)
         .then(|| shown(&plan))
         .and_then(|shown| tui::size(&shown).ok().map(|size| (shown, size)));
@@ -319,6 +321,7 @@ fn prepare(options: &RunOptions) -> Result<ExitCode, Failed> {
         stop,
         proxy: crate::proxy::start(&config.proxy, &plan, options.json),
         names: &names,
+        build,
     };
     execute(
         &workspace,
@@ -329,6 +332,31 @@ fn prepare(options: &RunOptions) -> Result<ExitCode, Failed> {
         &finish,
         running,
     )
+}
+
+fn distributed(
+    workspace: &Workspace,
+    config: &Config,
+    plan: &Plan,
+    options: &RunOptions,
+    chosen: &Chosen,
+) -> Result<Option<builds::Build>, Failed> {
+    if !options.build.distributed {
+        return Ok(None);
+    }
+    let (build, url) = builds::start(
+        workspace,
+        config,
+        plan,
+        &title(options),
+        options.build.build_key.as_deref(),
+        options.build.split.map_or(1, |count| count as usize),
+        chosen.continue_mode,
+    )?;
+    if let (Some(url), false) = (url, options.json) {
+        axle_ui::ask::note(&format!("Build: {url}"));
+    }
+    Ok(Some(build))
 }
 
 pub(crate) fn inherited(workspace: &Workspace, plan: &Plan) -> Result<Vec<String>, Failed> {
@@ -461,6 +489,7 @@ fn shows_ui(chosen: &Chosen, options: &RunOptions, plan: &Plan) -> bool {
             .any(|task| task.kind == TaskKind::LongRunning || task.config.interactive());
     chosen.ui == Ui::Tui
         && !options.json
+        && !options.build.distributed
         && chosen.output_logs != OutputLogs::None
         && io::stdout().is_terminal()
         && !settings::in_ci()
@@ -571,6 +600,7 @@ struct Finish<'a> {
     stop: Sender<Control>,
     proxy: Option<axle_proxy::Proxy>,
     names: &'a [String],
+    build: Option<builds::Build>,
 }
 
 pub(crate) fn warn(json: bool, notice: &Notice) {
@@ -626,7 +656,8 @@ fn recorded(
         .filter(|_| options.records.summarize)
         .and_then(|report| summarize(workspace, options, report));
     if let (Some(report), Some(remote)) = (&report, sent) {
-        match report::send(workspace, report, remote) {
+        let build = finish.build.as_ref().map(builds::Build::id);
+        match report::send(workspace, report, remote, build) {
             Ok(received) => report::received(&received, options.json),
             Err(notice) => warn(options.json, &notice),
         }
@@ -666,10 +697,8 @@ fn execute(
         .filter_map(|file| counted_as_input(&workspace.root, file))
         .for_each(|notice| warn(options.json, &notice));
     if !options.json {
-        axle_ui::line(&format!(
-            "{}\n",
-            header(workspace, plan, run_options.concurrency)
-        ));
+        let at_once = finish.build.is_none().then_some(run_options.concurrency);
+        axle_ui::line(&format!("{}\n", header(workspace, plan, at_once)));
     }
     let names = finish.names;
     let report = report(options, finish, names);
@@ -692,7 +721,10 @@ fn execute(
         ),
         mentioned: Mentioned::new(finish.left_out),
     };
-    let summary = axle_run::run(plan, &run_options, controls, &mut reporter);
+    let summary = match &finish.build {
+        Some(build) => build.run(plan, controls, &mut reporter)?,
+        None => axle_run::run(plan, &run_options, controls, &mut reporter),
+    };
     reporter.idle();
     let printer = RunPrinter::new(names, LogOrder::Grouped, OutputLogs::Full);
     if let Report::Tui(tui) = std::mem::replace(&mut reporter.report, Report::Text(printer)) {
@@ -780,7 +812,11 @@ pub(crate) fn colours() -> Vec<(String, String)> {
     }
 }
 
-pub(crate) fn header(workspace: &Workspace, plan: &Plan, concurrency: NonZeroUsize) -> String {
+pub(crate) fn header(
+    workspace: &Workspace,
+    plan: &Plan,
+    concurrency: Option<NonZeroUsize>,
+) -> String {
     let mut packages: HashSet<&str> = plan
         .tasks
         .iter()
@@ -806,10 +842,12 @@ pub(crate) fn header(workspace: &Workspace, plan: &Plan, concurrency: NonZeroUsi
         .collect();
     scripts.sort_unstable();
     scripts.dedup();
-    let at_once = if plan.tasks.len() > 1 {
-        format!(", up to {} at once", counted(concurrency.get(), "task"))
-    } else {
-        String::new()
+    let at_once = match concurrency {
+        Some(concurrency) if plan.tasks.len() > 1 => {
+            format!(", up to {} at once", counted(concurrency.get(), "task"))
+        }
+        Some(_) => String::new(),
+        None => ", on the build's agents".to_owned(),
     };
     let through = if plan.tasks.iter().any(|task| task.config.command.is_none()) {
         format!(" with {}", workspace.package_manager)

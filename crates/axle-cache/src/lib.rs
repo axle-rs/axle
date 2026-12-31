@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 pub use azure::{Azure, Container, SCHEME as AZURE_SCHEME};
 pub use entry::{Entry, Meta};
 pub use error::Error;
-pub use http::{Access, Http, READ_ONLY, Received, TIMEOUT, identity, tls};
+pub use http::{Access, Answer, Http, READ_ONLY, Received, TIMEOUT, identity, tls};
 pub use remote::{
     DEFAULT_TEAM, ENTRY, Failure, Folder, PART, Remote, Store, clean_folder, entry_path,
     entry_refused, valid_team, write_entry,

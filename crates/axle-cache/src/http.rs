@@ -26,6 +26,26 @@ pub struct Received {
     pub summary: Option<String>,
 }
 
+#[derive(Debug)]
+pub struct Answer {
+    pub status: u16,
+    pub body: serde_json::Value,
+}
+
+impl Answer {
+    #[must_use]
+    pub fn error(&self) -> Option<&str> {
+        self.body["error"].as_str()
+    }
+
+    fn of(mut response: Response<ureq::Body>) -> Self {
+        Self {
+            status: response.status().as_u16(),
+            body: response.body_mut().read_json().unwrap_or_default(),
+        }
+    }
+}
+
 #[derive(Deserialize)]
 struct Status {
     access: String,
@@ -103,6 +123,24 @@ impl Http {
                 "the server answered with the access \"{other}\", which Axle doesn't know"
             ))),
         }
+    }
+
+    pub fn send_json(&self, path: &str, body: &serde_json::Value) -> Result<Answer, Failure> {
+        self.authorized(self.agent.post(self.address(path)))
+            .send_json(body)
+            .map(Answer::of)
+            .map_err(|error| unreachable(&error, self.timeout))
+    }
+
+    pub fn read_json(&self, path: &str, query: &[(&str, String)]) -> Result<Answer, Failure> {
+        let mut request = self.authorized(self.agent.get(self.address(path)));
+        for (name, value) in query {
+            request = request.query(*name, value);
+        }
+        request
+            .call()
+            .map(Answer::of)
+            .map_err(|error| unreachable(&error, self.timeout))
     }
 
     pub fn report(&self, report: &serde_json::Value) -> Result<Received, Failure> {

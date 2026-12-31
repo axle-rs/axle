@@ -1,7 +1,9 @@
 mod add;
 mod affected;
+mod agent;
 mod arguments;
 mod boundaries;
+mod builds;
 mod cache;
 mod create;
 mod daemon;
@@ -124,6 +126,7 @@ fn main() -> ExitCode {
             remote::run_link(&url, team.as_deref(), reports)
         }
         Some(Command::Unlink) => remote::run_unlink(),
+        Some(Command::Agent(options)) => agent::run(&options),
         Some(Command::Docs { search, json }) => docs::run(&search, json),
         Some(Command::Info { json }) => info::run(json),
         Some(Command::Completion { shell }) => {

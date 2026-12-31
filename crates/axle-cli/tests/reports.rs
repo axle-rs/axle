@@ -90,6 +90,7 @@ fn sends_a_report_of_each_run_to_the_server() {
         git(dir.path(), &["log", "-1", "--format=%an"]).trim()
     );
     assert_eq!(body["pullRequest"], serde_json::Value::Null);
+    assert_eq!(body["build"], serde_json::Value::Null);
     assert_eq!(body["ci"], false);
     assert_eq!(body["report"]["title"], "axle run build");
     let tasks = body["report"]["tasks"].as_array().expect("a list of tasks");

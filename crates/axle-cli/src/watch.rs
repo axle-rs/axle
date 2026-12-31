@@ -290,7 +290,7 @@ impl Session<'_> {
         if !self.json {
             axle_ui::line(&format!(
                 "{}\n",
-                run::header(workspace, &plan, chosen.concurrency)
+                run::header(workspace, &plan, Some(chosen.concurrency))
             ));
         }
         let persistent = plan

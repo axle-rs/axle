@@ -168,8 +168,10 @@ pub(crate) fn send(
     workspace: &Workspace,
     report: &Value,
     remote: &RemoteSettings,
+    build: Option<i64>,
 ) -> Result<Received, Notice> {
     let mut body = origin::find(&workspace.root, settings::variable, settings::in_ci());
+    body["build"] = json!(build);
     body["report"] = report.clone();
     let server = Http::new(
         &remote.url.value,

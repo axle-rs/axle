@@ -21,7 +21,7 @@ pub(crate) const REMOTE_URL: &str = "AXLE_REMOTE_CACHE_URL";
 pub(crate) const REMOTE_TOKEN: &str = "AXLE_REMOTE_CACHE_TOKEN";
 const SIGNATURE_KEY: &str = "AXLE_REMOTE_CACHE_SIGNATURE_KEY";
 const ENCRYPTION_KEY: &str = "AXLE_REMOTE_CACHE_ENCRYPTION_KEY";
-const REPORTS: &str = "AXLE_REMOTE_CACHE_REPORTS";
+pub(crate) const REPORTS: &str = "AXLE_REMOTE_CACHE_REPORTS";
 const LOGS: &str = "AXLE_REMOTE_CACHE_LOGS";
 
 #[derive(Debug)]
@@ -270,11 +270,13 @@ pub(crate) fn caching(caching: &Caching, config: &Config) -> Result<Settings, Fa
     })
 }
 
+pub(crate) const SHARD: &str = "AXLE_SHARD";
+
 pub(crate) fn shard(flag: Option<Shard>) -> Result<Option<Shard>, Failed> {
     Ok(pick(
         flag,
         "--shard",
-        "AXLE_SHARD",
+        SHARD,
         Shard::parse,
         "the shard's number and how many there are, such as 2/4, with the number from 1 up to the count",
         None,

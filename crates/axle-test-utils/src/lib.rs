@@ -21,7 +21,7 @@ pub use server::{Server, Silent, tarball};
 pub use tempfile::TempDir;
 pub use terminal::{Finished, Terminal};
 
-const SETTINGS: [&str; 77] = [
+const SETTINGS: [&str; 94] = [
     "NO_COLOR",
     "CLICOLOR",
     "CLICOLOR_FORCE",
@@ -75,6 +75,23 @@ const SETTINGS: [&str; 77] = [
     "BITBUCKET_BRANCH",
     "BITBUCKET_COMMIT",
     "BITBUCKET_PR_ID",
+    "BUILD_REPOSITORY_URI",
+    "BUILD_SOURCEBRANCH",
+    "BUILD_SOURCEVERSION",
+    "SYSTEM_PULLREQUEST_SOURCEBRANCH",
+    "SYSTEM_PULLREQUEST_PULLREQUESTID",
+    "GITHUB_RUN_ID",
+    "GITHUB_RUN_ATTEMPT",
+    "CI_PIPELINE_ID",
+    "CI_PIPELINE_URL",
+    "BITBUCKET_PIPELINE_UUID",
+    "BUILD_BUILDID",
+    "SYSTEM_COLLECTIONURI",
+    "SYSTEM_TEAMPROJECT",
+    "BUILDKITE_BUILD_ID",
+    "BUILDKITE_BUILD_URL",
+    "CIRCLE_WORKFLOW_ID",
+    "CIRCLE_BUILD_URL",
     "AXLE_CONFIG_DIR",
     "AZURE_STORAGE_ENDPOINT",
     "AZURE_STORAGE_KEY",

@@ -7,7 +7,7 @@ sidebar:
 
 ```text
 error: the build has no key for the agents to find it by
-hint: Give the same --build-key to axle run --distributed and to axle agent, or set AXLE_BUILD_KEY. On GitHub Actions, GitLab CI, Bitbucket Pipelines, Buildkite and CircleCI, Axle uses the run's own id.
+hint: Give the same --build-key to axle run --distributed and to axle agent, or set AXLE_BUILD_KEY. On GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, Buildkite and CircleCI, Axle uses the run's own id.
 ```
 
 ## Why it happens

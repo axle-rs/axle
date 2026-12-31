@@ -62,7 +62,7 @@ Each task runs as `axle run <package>#<task>` in the agent's checkout, with `--s
 
 ## The build's key
 
-The starting job and its agents find each other by a key. On GitHub Actions, GitLab CI, Bitbucket Pipelines, Buildkite and CircleCI, Axle uses the id of the CI run, so jobs of one workflow run join the same build without any setup. A re-run gets a new key on GitHub Actions, where the attempt's number is part of it.
+The starting job and its agents find each other by a key. On GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, Buildkite and CircleCI, Axle uses the id of the CI run, so jobs of one workflow run join the same build without any setup. A re-run gets a new key on GitHub Actions, where the attempt's number is part of it.
 
 Elsewhere, give every job the same `--build-key` and `--key`, or set `AXLE_BUILD_KEY`. A key names one build: starting a second build with a key that was used [is refused](/docs/messages/build-not-started/).
 

@@ -114,6 +114,7 @@ pub(crate) fn key(given: Option<&str>) -> Result<String, Failed> {
         github
             .or_else(|| variable("CI_PIPELINE_ID").map(|pipeline| format!("gitlab-{pipeline}")))
             .or_else(|| variable("BITBUCKET_PIPELINE_UUID").map(|id| format!("bitbucket-{id}")))
+            .or_else(|| variable("BUILD_BUILDID").map(|id| format!("azure-{id}")))
             .or_else(|| variable("BUILDKITE_BUILD_ID").map(|id| format!("buildkite-{id}")))
             .or_else(|| variable("CIRCLE_WORKFLOW_ID").map(|id| format!("circleci-{id}")))
     };
@@ -125,7 +126,7 @@ pub(crate) fn key(given: Option<&str>) -> Result<String, Failed> {
             Failed::new(
                 "build-key-missing",
                 &"the build has no key for the agents to find it by",
-                format!("Give the same --build-key to axle run --distributed and to axle agent, or set {KEY}. On GitHub Actions, GitLab CI, Bitbucket Pipelines, Buildkite and CircleCI, Axle uses the run's own id."),
+                format!("Give the same --build-key to axle run --distributed and to axle agent, or set {KEY}. On GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, Buildkite and CircleCI, Axle uses the run's own id."),
             )
         })
 }
@@ -139,11 +140,21 @@ fn ci_run() -> Option<String> {
             variable("GITHUB_RUN_ID")?
         ))
     };
-    github().or_else(|| {
-        ["CI_PIPELINE_URL", "BUILDKITE_BUILD_URL", "CIRCLE_BUILD_URL"]
-            .into_iter()
-            .find_map(variable)
-    })
+    let azure = || {
+        Some(format!(
+            "{}{}/_build/results?buildId={}",
+            variable("SYSTEM_COLLECTIONURI")?,
+            variable("SYSTEM_TEAMPROJECT")?,
+            variable("BUILD_BUILDID")?
+        ))
+    };
+    github()
+        .or_else(|| {
+            ["CI_PIPELINE_URL", "BUILDKITE_BUILD_URL", "CIRCLE_BUILD_URL"]
+                .into_iter()
+                .find_map(variable)
+        })
+        .or_else(azure)
 }
 
 pub(crate) fn server(config: &Config) -> Result<Http, Failed> {

@@ -238,6 +238,34 @@ fn an_agent_gives_up_when_no_build_starts_in_time() {
 }
 
 #[test]
+fn an_azure_pipelines_run_is_the_build_s_key_and_page() {
+    let server = build_that(json!({ "status": "passed", "agents": 1, "tasks": [] }));
+    let dir = shop(&server.endpoint);
+    let mut variables = local(dir.path()).to_vec();
+    variables.extend([
+        ("BUILD_BUILDID", "481".to_owned()),
+        (
+            "SYSTEM_COLLECTIONURI",
+            "https://dev.azure.com/acme/".to_owned(),
+        ),
+        ("SYSTEM_TEAMPROJECT", "shop".to_owned()),
+    ]);
+    let variables: Vec<(&str, &str)> = variables
+        .iter()
+        .map(|(name, value)| (*name, value.as_str()))
+        .collect();
+    let run = axle!(dir.path(), &["run", "build", "--distributed"], &variables);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    let body = &asked(&received, "POST", "/v1/builds?")[0].body;
+    assert_eq!(body["key"], "azure-481");
+    assert_eq!(
+        body["ciUrl"],
+        "https://dev.azure.com/acme/shop/_build/results?buildId=481"
+    );
+}
+
+#[test]
 fn a_build_needs_a_key_and_a_server_that_runs_builds() {
     let server = FakeCollector::routed(|_| ("404 Not Found", String::new()));
     let dir = shop(&server.endpoint);

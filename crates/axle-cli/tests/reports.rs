@@ -155,6 +155,40 @@ fn takes_the_repository_branch_and_pull_request_from_ci() {
 }
 
 #[test]
+fn takes_the_repository_branch_and_pull_request_from_azure_pipelines() {
+    let server = FakeCollector::start();
+    let dir = shop("");
+    let cache = dir.path().join(".axle/cache").display().to_string();
+    let variables = [
+        ("AXLE_CACHE", "local:rw,remote:off"),
+        ("AXLE_CACHE_DIR", cache.as_str()),
+        ("AXLE_REMOTE_CACHE_URL", server.endpoint.as_str()),
+        ("AXLE_REMOTE_CACHE_REPORTS", "true"),
+        ("CI", "true"),
+        (
+            "BUILD_REPOSITORY_URI",
+            "https://acme@dev.azure.com/acme/shop/_git/storefront",
+        ),
+        ("BUILD_SOURCEBRANCH", "refs/pull/12/merge"),
+        ("SYSTEM_PULLREQUEST_SOURCEBRANCH", "refs/heads/fix/cart"),
+        ("SYSTEM_PULLREQUEST_PULLREQUESTID", "12"),
+        ("BUILD_SOURCEVERSION", "0123456789abcdef"),
+    ];
+    let run = axle!(dir.path(), &["run", "build"], &variables);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    let body = &received[0].body;
+    assert_eq!(body["repository"], "shop/storefront");
+    assert_eq!(
+        body["url"],
+        "https://dev.azure.com/acme/shop/_git/storefront"
+    );
+    assert_eq!(body["branch"], "fix/cart");
+    assert_eq!(body["commit"], "0123456789abcdef");
+    assert_eq!(body["pullRequest"], 12);
+}
+
+#[test]
 fn leaves_the_credentials_of_the_remote_out_of_the_report() {
     let server = FakeCollector::start();
     let dir = linked(&server);

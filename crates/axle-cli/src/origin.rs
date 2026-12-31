@@ -13,7 +13,7 @@ fn named(address: &str) -> Option<String> {
     let address = address.strip_suffix(".git").unwrap_or(address);
     let parts: Vec<&str> = address
         .split(['/', ':', '\\'])
-        .filter(|part| !part.is_empty())
+        .filter(|part| !part.is_empty() && *part != "_git")
         .collect();
     match parts.as_slice() {
         [.., owner, name] => Some(format!("{owner}/{name}")),
@@ -46,6 +46,27 @@ fn first(variable: &impl Fn(&str) -> Option<String>, names: &[&str]) -> Option<S
     names.iter().find_map(|name| variable(name))
 }
 
+fn branch(variable: &impl Fn(&str) -> Option<String>) -> Option<String> {
+    first(
+        variable,
+        &[
+            "GITHUB_HEAD_REF",
+            "GITHUB_REF_NAME",
+            "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME",
+            "CI_COMMIT_BRANCH",
+            "BITBUCKET_BRANCH",
+        ],
+    )
+    .or_else(|| {
+        first(
+            variable,
+            &["SYSTEM_PULLREQUEST_SOURCEBRANCH", "BUILD_SOURCEBRANCH"],
+        )?
+        .strip_prefix("refs/heads/")
+        .map(str::to_owned)
+    })
+}
+
 fn pull_request(variable: &impl Fn(&str) -> Option<String>) -> Option<u64> {
     variable("GITHUB_REF")
         .and_then(|reference| {
@@ -57,9 +78,16 @@ fn pull_request(variable: &impl Fn(&str) -> Option<String>) -> Option<u64> {
                 .ok()
         })
         .or_else(|| {
-            first(variable, &["CI_MERGE_REQUEST_IID", "BITBUCKET_PR_ID"])?
-                .parse()
-                .ok()
+            first(
+                variable,
+                &[
+                    "CI_MERGE_REQUEST_IID",
+                    "BITBUCKET_PR_ID",
+                    "SYSTEM_PULLREQUEST_PULLREQUESTID",
+                ],
+            )?
+            .parse()
+            .ok()
         })
 }
 
@@ -72,27 +100,24 @@ pub(crate) fn find(root: &Path, variable: impl Fn(&str) -> Option<String>, ci: b
             "BITBUCKET_REPO_FULL_NAME",
         ],
     )
+    .or_else(|| named(&variable("BUILD_REPOSITORY_URI")?))
     .or_else(|| named(&git(root, &["remote", "get-url", "origin"])?))
     .or_else(|| Some(root.file_name()?.to_string_lossy().into_owned()));
     let url = variable("GITHUB_SERVER_URL")
         .zip(variable("GITHUB_REPOSITORY"))
         .map(|(server, repository)| format!("{server}/{repository}"))
         .or_else(|| first(&variable, &["CI_PROJECT_URL", "BITBUCKET_GIT_HTTP_ORIGIN"]))
+        .or_else(|| web(&variable("BUILD_REPOSITORY_URI")?))
         .or_else(|| web(&git(root, &["remote", "get-url", "origin"])?));
-    let branch = first(
-        &variable,
-        &[
-            "GITHUB_HEAD_REF",
-            "GITHUB_REF_NAME",
-            "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME",
-            "CI_COMMIT_BRANCH",
-            "BITBUCKET_BRANCH",
-        ],
-    )
-    .or_else(|| git(root, &["symbolic-ref", "--short", "HEAD"]));
+    let branch = branch(&variable).or_else(|| git(root, &["symbolic-ref", "--short", "HEAD"]));
     let commit = first(
         &variable,
-        &["GITHUB_SHA", "CI_COMMIT_SHA", "BITBUCKET_COMMIT"],
+        &[
+            "GITHUB_SHA",
+            "CI_COMMIT_SHA",
+            "BITBUCKET_COMMIT",
+            "BUILD_SOURCEVERSION",
+        ],
     )
     .or_else(|| git(root, &["rev-parse", "HEAD"]));
     let last = |format: &str| git(root, &["log", "-1", "--no-merges", format]);

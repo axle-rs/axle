@@ -1,7 +1,8 @@
 ---
-import { Check, Copy } from 'lucide-static'
 import { Code, TabItem, Tabs } from '@astrojs/starlight/components'
+import { Check, Copy } from 'lucide-static'
 import { siBun, siNpm, siPnpm, siYarn } from 'simple-icons'
+
 import { line, logo } from '../icons.ts'
 import { type Action, command, MANAGERS } from '../package-managers.ts'
 
@@ -20,45 +21,45 @@ const commands = Object.fromEntries(
 )
 ---
 
-{
-    variant === 'tabs' ? (
-        <Tabs syncKey="package-manager">
-            {MANAGERS.map(([label, key]) => (
-                <TabItem label={label}>
-                    <Code code={command(key, action, name, args)} lang="sh" />
-                </TabItem>
-            ))}
-        </Tabs>
-    ) : variant === 'text' ? (
-        <axle-command data-commands={JSON.stringify(commands)}>
-            <code class="text">{commands.pnpm}</code>
-        </axle-command>
-    ) : (
-        <axle-command class="inline" data-commands={JSON.stringify(commands)}>
-            <div class="row">
-                <div class="command">
-                    <span class="prompt" aria-hidden="true">$</span>
-                    <code>{commands.pnpm}</code>
-                    <button type="button" class="copy" aria-label="Copy">
-                        <Fragment set:html={line(Copy, 16)} />
-                        <Fragment set:html={line(Check, 16)} />
-                    </button>
-                </div>
-                <slot />
+{variant === 'tabs' ? (
+    <Tabs syncKey="package-manager">
+        {MANAGERS.map(([label, key]) => (
+            <TabItem label={label}>
+                <Code code={command(key, action, name, args)} lang="sh" />
+            </TabItem>
+        ))}
+    </Tabs>
+) : variant === 'text' ? (
+    <axle-command data-commands={JSON.stringify(commands)}>
+        <code class="text">{commands.pnpm}</code>
+    </axle-command>
+) : (
+    <axle-command class="inline" data-commands={JSON.stringify(commands)}>
+        <div class="row">
+            <div class="command">
+                <span class="prompt" aria-hidden="true">
+                    $
+                </span>
+                <code>{commands.pnpm}</code>
+                <button type="button" class="copy" aria-label="Copy">
+                    <Fragment set:html={line(Copy, 16)} />
+                    <Fragment set:html={line(Check, 16)} />
+                </button>
             </div>
-            {choose && (
-                <div class="managers" role="group" aria-label="Package manager">
-                    {MANAGERS.map(([label, key]) => (
-                        <button type="button" data-label={label} aria-pressed="false">
-                            <Fragment set:html={logo(LOGOS[key], 14, true)} />
-                            {label}
-                        </button>
-                    ))}
-                </div>
-            )}
-        </axle-command>
-    )
-}
+            <slot />
+        </div>
+        {choose && (
+            <div class="managers" role="group" aria-label="Package manager">
+                {MANAGERS.map(([label, key]) => (
+                    <button type="button" data-label={label} aria-pressed="false">
+                        <Fragment set:html={logo(LOGOS[key], 14, true)} />
+                        {label}
+                    </button>
+                ))}
+            </div>
+        )}
+    </axle-command>
+)}
 
 <script>
     const KEY = 'starlight-synced-tabs__package-manager'

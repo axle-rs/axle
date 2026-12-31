@@ -1,5 +1,6 @@
 ---
 import { File, Folder } from 'lucide-static'
+
 import axle from '../../../../npm/axle/package.json'
 import { line } from '../../icons.ts'
 import PackageManagerCommand from '../PackageManagerCommand.astro'
@@ -21,20 +22,25 @@ const tree = [
 <Section title="Drops into the repository you already have">
     <div class="setup">
         <ul class="tree" aria-label="Files in the repository">
-            {
-                tree.map((entry) => (
-                    <li class:list={[`depth-${entry.depth}`, entry.note]}>
-                        <Fragment set:html={line(entry.folder ? Folder : File, 15)} />
-                        {entry.name}
-                        {entry.note && <em>{entry.note}</em>}
-                    </li>
-                ))
-            }
+            {tree.map((entry) => (
+                <li class:list={[`depth-${entry.depth}`, entry.note]}>
+                    <Fragment set:html={line(entry.folder ? Folder : File, 15)} />
+                    {entry.name}
+                    {entry.note && <em>{entry.note}</em>}
+                </li>
+            ))}
         </ul>
         <div class="code">
             <div class="head">
-                <span class="prompt" aria-hidden="true">$</span>
-                <PackageManagerCommand action="dlx" name="@axle-rs/axle" args="init" variant="text" />
+                <span class="prompt" aria-hidden="true">
+                    $
+                </span>
+                <PackageManagerCommand
+                    action="dlx"
+                    name="@axle-rs/axle"
+                    args="init"
+                    variant="text"
+                />
             </div>
             <div class="body">
                 <div>Created axle.toml</div>

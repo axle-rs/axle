@@ -1,5 +1,6 @@
 ---
 import { ArrowRight } from 'lucide-static'
+
 import { line } from '../../icons.ts'
 import PackageManagerCommand from '../PackageManagerCommand.astro'
 ---
@@ -23,8 +24,8 @@ import PackageManagerCommand from '../PackageManagerCommand.astro'
         overflow: hidden;
         border: 1px solid var(--home-line);
         border-radius: var(--home-radius);
-        background: var(--home-bg)
-            radial-gradient(var(--home-line-strong) 1px, transparent 1px) 0 0 / 22px 22px;
+        background: var(--home-bg) radial-gradient(var(--home-line-strong) 1px, transparent 1px) 0
+            0 / 22px 22px;
         text-align: center;
     }
 
@@ -32,11 +33,7 @@ import PackageManagerCommand from '../PackageManagerCommand.astro'
         content: '';
         position: absolute;
         inset: 0;
-        background: radial-gradient(
-            ellipse 50% 60% at 50% 50%,
-            var(--home-bg) 30%,
-            transparent
-        );
+        background: radial-gradient(ellipse 50% 60% at 50% 50%, var(--home-bg) 30%, transparent);
     }
 
     .closing > :global(*) {

@@ -20,6 +20,7 @@ import {
     siVuedotjs,
     siWebpack,
 } from 'simple-icons'
+
 import { line, logo } from '../../icons.ts'
 import { plugins } from '../../plugins.ts'
 import Section from './Section.astro'
@@ -50,13 +51,11 @@ const links = new Map(official.map((plugin) => [plugin.name, plugin.link]))
 
 <Section title="Plugins for the tools you already use">
     <ul class="tools">
-        {
-            Object.entries(shown).map(([name, icon]) => (
-                <li>
-                    <a href={links.get(name)} set:html={logo(icon, 30)} />
-                </li>
-            ))
-        }
+        {Object.entries(shown).map(([name, icon]) => (
+            <li>
+                <a href={links.get(name)} set:html={logo(icon, 30)} />
+            </li>
+        ))}
     </ul>
     <p class="more">
         <a class="home-link" href="/docs/plugins/">

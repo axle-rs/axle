@@ -1,5 +1,6 @@
 ---
 import { siGithub, siNpm } from 'simple-icons'
+
 import { logo, mark } from '../../icons.ts'
 
 const columns = [
@@ -33,25 +34,26 @@ const columns = [
 <footer class="not-content">
     <div class="top">
         <div class="brand">
-            <a class="home-wordmark" href="/"><Fragment set:html={mark(22)} />axle</a>
+            <a class="home-wordmark" href="/">
+                <Fragment set:html={mark(22)} />
+                axle
+            </a>
             <p>The build tool for monorepos.</p>
         </div>
-        {
-            columns.map((column) => (
-                <nav aria-label={column.title}>
-                    <h2>{column.title}</h2>
-                    <ul>
-                        {column.links.map(([text, href]) => (
-                            <li>
-                                <a class="home-link" href={href}>
-                                    {text}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </nav>
-            ))
-        }
+        {columns.map((column) => (
+            <nav aria-label={column.title}>
+                <h2>{column.title}</h2>
+                <ul>
+                    {column.links.map(([text, href]) => (
+                        <li>
+                            <a class="home-link" href={href}>
+                                {text}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+        ))}
     </div>
     <div class="bottom">
         <p>© 2026 Axle. Released under MIT or Apache-2.0.</p>

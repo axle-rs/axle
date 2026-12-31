@@ -1,5 +1,6 @@
 ---
 import { ArrowRight, Check } from 'lucide-static'
+
 import { line } from '../icons.ts'
 import PackageManagerCommand from './PackageManagerCommand.astro'
 
@@ -30,19 +31,19 @@ const cached = nodes.filter((node) => node.cached).length
         <span class="title">{title}</span>
     </h1>
     <PackageManagerCommand action="dlx" name="@axle-rs/axle" args="init" variant="inline" choose>
-        {
-            start && (
-                <a class="home-button" href={start.link}>
-                    {start.text}
-                    <Fragment set:html={line(ArrowRight, 17)} />
-                </a>
-            )
-        }
+        {start && (
+            <a class="home-button" href={start.link}>
+                {start.text}
+                <Fragment set:html={line(ArrowRight, 17)} />
+            </a>
+        )}
     </PackageManagerCommand>
     <div class="stage">
         <div class="window">
             <div class="bar">
-                <span class="prompt" aria-hidden="true">$</span>
+                <span class="prompt" aria-hidden="true">
+                    $
+                </span>
                 <b>axle run build</b>
                 <span class="status">
                     <Fragment set:html={line(Check, 14)} />
@@ -55,22 +56,28 @@ const cached = nodes.filter((node) => node.cached).length
                 role="img"
                 aria-label={`A task graph: config, utils and types are cached, and a change in ui rebuilds ui, web and docs`}
             >
-                <g class="edges">{edges.map((d) => <path d={d} />)}</g>
-                {
-                    nodes.map((node, i) => (
-                        <g class:list={['node', node.cached ? 'cached' : 'ran']} style={`--i: ${i}`}>
-                            <rect x={node.x} y={node.y} width={node.w} height="34" rx="8" />
-                            <text x={node.x + node.w / 2} y={node.y + 22} text-anchor="middle">
-                                {node.label}
-                            </text>
-                        </g>
-                    ))
-                }
+                <g class="edges">
+                    {edges.map((d) => (
+                        <path d={d} />
+                    ))}
+                </g>
+                {nodes.map((node, i) => (
+                    <g class:list={['node', node.cached ? 'cached' : 'ran']} style={`--i: ${i}`}>
+                        <rect x={node.x} y={node.y} width={node.w} height="34" rx="8" />
+                        <text x={node.x + node.w / 2} y={node.y + 22} text-anchor="middle">
+                            {node.label}
+                        </text>
+                    </g>
+                ))}
                 <g class="legend">
                     <circle cx="166" cy="240" r="4" class="dot-cached" />
-                    <text x="176" y="244">cached</text>
+                    <text x="176" y="244">
+                        cached
+                    </text>
                     <circle cx="240" cy="240" r="4" class="dot-ran" />
-                    <text x="250" y="244">rebuilt</text>
+                    <text x="250" y="244">
+                        rebuilt
+                    </text>
                 </g>
             </svg>
         </div>

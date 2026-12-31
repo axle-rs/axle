@@ -1,26 +1,25 @@
 ---
 import { LinkButton } from '@astrojs/starlight/components'
+
 import logo from '../assets/logo.svg'
 import { STORES } from '../editors.ts'
 ---
 
 <div class="editor-install not-content">
-    {
-        STORES.map(({ editors, store, href }) => (
-            <div class="editor-install-card">
-                <div class="editor-install-header">
-                    <img src={logo.src} alt="Axle" width="36" height="36" />
-                    <div>
-                        <p class="editor-install-name">{editors}</p>
-                        <p class="editor-install-store">{store} · Free</p>
-                    </div>
+    {STORES.map(({ editors, store, href }) => (
+        <div class="editor-install-card">
+            <div class="editor-install-header">
+                <img src={logo.src} alt="Axle" width="36" height="36" />
+                <div>
+                    <p class="editor-install-name">{editors}</p>
+                    <p class="editor-install-store">{store} · Free</p>
                 </div>
-                <LinkButton href={href} icon="external">
-                    Install
-                </LinkButton>
             </div>
-        ))
-    }
+            <LinkButton href={href} icon="external">
+                Install
+            </LinkButton>
+        </div>
+    ))}
 </div>
 
 <style>

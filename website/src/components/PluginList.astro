@@ -8,29 +8,30 @@ interface Props {
 const shown = await plugins(Astro.props.kind)
 ---
 
-{
-    shown.length > 0 ? (
-        <ul class="not-content">
-            {shown.map((plugin) => (
-                <li>
-                    <a href={plugin.link}>{plugin.title}</a>
-                    <code>axle add {plugin.name}</code>
-                    <p>{plugin.description}</p>
-                    {plugin.generators.length > 0 && (
-                        <p class="generators">
-                            Generators: {plugin.generators.map((name) => <code>{name}</code>)}
-                        </p>
-                    )}
-                </li>
-            ))}
-        </ul>
-    ) : (
-        <div class="empty not-content">
-            <p>No community plugins are listed yet.</p>
-            <a href="#add-yours">Add yours</a>
-        </div>
-    )
-}
+{shown.length > 0 ? (
+    <ul class="not-content">
+        {shown.map((plugin) => (
+            <li>
+                <a href={plugin.link}>{plugin.title}</a>
+                <code>axle add {plugin.name}</code>
+                <p>{plugin.description}</p>
+                {plugin.generators.length > 0 && (
+                    <p class="generators">
+                        Generators:{' '}
+                        {plugin.generators.map((name) => (
+                            <code>{name}</code>
+                        ))}
+                    </p>
+                )}
+            </li>
+        ))}
+    </ul>
+) : (
+    <div class="empty not-content">
+        <p>No community plugins are listed yet.</p>
+        <a href="#add-yours">Add yours</a>
+    </div>
+)}
 
 <style>
     ul {

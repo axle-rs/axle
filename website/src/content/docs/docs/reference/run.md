@@ -37,6 +37,9 @@ Scripts named `dev`, `start`, `serve`, `preview` or `watch`, and tasks with `per
 | `--base <ref>`, `--head <ref>`           | what `--affected` compares; see [axle affected](/docs/reference/affected/)                                                       |
 | `--only`                                 | runs the named tasks without their dependencies                                                                                  |
 | `--variant <name>`                       | runs the [variant](/docs/reference/configuration/#variants) with this name of each task that has one                             |
+| `--distributed`                          | hands the tasks out to [`axle agent`](/docs/reference/distributed-builds/) jobs through a server, instead of running them here   |
+| `--build-key <key>`                      | the key agents find a `--distributed` build by, by default the CI run's id                                                       |
+| `--split <count>`                        | with `--distributed`, cuts each requested task with `split = true` into this many pieces for the agents to share                 |
 | `--shard <index>/<count>`                | runs only this CI job's share of the tasks, such as `2/4`; see [splitting a run across CI jobs](#splitting-a-run-across-ci-jobs) |
 | `--concurrency <count>`                  | how many tasks run at once: a number, or a share of the CPU cores such as `50%`                                                  |
 | `--continue`, `--continue=always`        | runs everything even after a failure                                                                                             |
@@ -140,6 +143,8 @@ steps:
 ```
 
 `AXLE_SHARD`, such as `2/4`, does the same when `--shard` isn't given. [`axle generate ci --set jobs=4`](/docs/reference/generate/#ci-workflows) writes a workflow that splits its run this way on GitHub Actions, GitLab CI or Bitbucket Pipelines.
+
+Shares are fixed before anything runs, so one job can end up with the slow tasks. With a server that hands out tasks, a [distributed build](/docs/reference/distributed-builds/) gives each task to whichever job is free instead.
 
 ## Caching
 

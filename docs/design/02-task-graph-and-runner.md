@@ -94,6 +94,15 @@ Packages sometimes depend on each other in a circle, often through `devDependenc
 - A task with `split = true` whose `arguments` hold `{testFiles}` stays in every job instead, with its share of the test files: the largest file goes to the job with the least so far, which keeps the shares close by size without timing data. A job left with no files for the task leaves it out.
 - `axle generate ci --set jobs=4` writes the matrix, `parallel` or parallel steps that give each job its `AXLE_SHARD`.
 
+### Distributed builds
+
+`axle run --distributed` plans the run as usual, then sends the task list to the server under `[cache.remote]` instead of starting the scheduler, and `axle agent` jobs pull tasks from it one at a time:
+
+- The starting job keeps the reporter. It polls the server for finished tasks and replays their events into the same observer the scheduler feeds, so output, the summary, `--summarize`, run reports and the exit code need no second code path.
+- An agent runs each task as a child `axle run <package>#<task> --json` and sends back that task's events. The task's dependencies are restored from the remote cache by the child, which is why a build needs the cache readable and writable.
+- `--split <count>` lists each requested `split = true` task as that many pieces, named by the task's ID and a shard such as `web#test 2/4`. An agent runs a piece as the same child with `--shard 2/4`, so the files are shared out by the code `--shard` already uses, and the starting job replays the pieces as one task once the last one is in.
+- The server owns the order: a task is handed out once what it waits for has passed, and a task whose agent stops sending beats goes to another. The requests are in the website's distributed builds reference, and `axle-server` doesn't answer them.
+
 ### Running a task
 
 - Axle runs the script with the repository's package manager, in the package's folder, with no standard input unless the task is `interactive`.

@@ -154,6 +154,7 @@ export default defineConfig({
                         'docs/reference/affected',
                         'docs/reference/cache',
                         'docs/reference/remote-cache',
+                        'docs/reference/distributed-builds',
                         'docs/reference/generate',
                         'docs/reference/sync',
                         'docs/reference/boundaries',

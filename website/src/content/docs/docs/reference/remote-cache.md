@@ -210,6 +210,7 @@ The request is `POST /v1/runs?team=<team>` with a JSON body:
 | `message`     | the subject line of the last commit that isn't a merge, from git                                                                                                                   |
 | `author`      | that commit's author name, from git                                                                                                                                                |
 | `pullRequest` | the pull or merge request's number in CI, else `null`                                                                                                                              |
+| `build`       | the id of the [distributed build](/docs/reference/distributed-builds/) the run started, else `null`                                                                                |
 | `ci`          | whether `CI` is set                                                                                                                                                                |
 | `report`      | what [`--summarize`](/docs/reference/run/#caching) writes: `formatVersion`, `version`, `title`, `startedAt`, `finishedAt` and `tasks`                                              |
 

@@ -18,7 +18,7 @@ Open Repositories and choose Add repository. The panel shows these steps with yo
 1. Link the repository. Run this once in the repository and commit the change to `axle.toml`:
 
     ```sh
-    axle link https://cloud.example.com/o/acme --reports
+    axle link https://cloud.axlers.dev/o/acme --reports
     ```
 
 2. Give Axle a token. Create one in the panel, or under [Access tokens](/docs/cloud/tokens/). On your machine, save it once:

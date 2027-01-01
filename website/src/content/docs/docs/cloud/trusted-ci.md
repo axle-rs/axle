@@ -12,7 +12,7 @@ An owner or admin does this once per repository, under Trusted CI:
 1. Link the repository with the organization's address, which names the organization:
 
     ```sh
-    axle link https://cloud.example.com/o/acme --reports
+    axle link https://cloud.axlers.dev/o/acme --reports
     ```
 
 2. Give the CI job its identity, as shown below.
@@ -33,7 +33,7 @@ GitLab CI, with the organization's address as the audience:
 ```yaml
 id_tokens:
     AXLE_REMOTE_CACHE_ID_TOKEN:
-        aud: https://cloud.example.com/o/acme
+        aud: https://cloud.axlers.dev/o/acme
 ```
 
 Bitbucket Pipelines:
@@ -42,7 +42,7 @@ Bitbucket Pipelines:
 - step:
       oidc:
           audiences:
-              - https://cloud.example.com/o/acme
+              - https://cloud.axlers.dev/o/acme
       script:
           - export AXLE_REMOTE_CACHE_ID_TOKEN=$BITBUCKET_STEP_OIDC_TOKEN
           - axle run build

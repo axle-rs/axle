@@ -12,7 +12,7 @@ An owner sets it up on the Single sign-on page:
 1. In your identity provider, register an application with the redirect address the page shows:
 
     ```text
-    https://cloud.example.com/auth/sso/acme/callback
+    https://cloud.axlers.dev/auth/sso/acme/callback
     ```
 
 2. Enter the provider's issuer address, the client ID and the client secret.

@@ -12,6 +12,8 @@ A distributed build spreads one run over several CI jobs. One job starts the bui
 
 Unlike [`--shard`](/docs/reference/run/#splitting-a-run-across-ci-jobs), nothing is divided up front. A task goes to whichever agent is free, tasks that others wait for run once, and the job that started the build shows the whole run and exits with its result.
 
+[Axle Cloud](/docs/cloud/builds/) is a hosted server for distributed builds, with a page for each build and its logs.
+
 ## What it needs
 
 - A server that hands out tasks, set as `url` under [`[cache.remote]`](/docs/reference/remote-cache/). `axle-server` stores cache entries only, so this is for a server built for it. A bucket or a folder can't do it.

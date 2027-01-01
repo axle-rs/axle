@@ -24,6 +24,8 @@ With `[cache.remote]` in the root `axle.toml`, `axle run` and `axle watch` look 
 @acme/web#build  cached remotely, replaying output (6c0d5e93)
 ```
 
+[Axle Cloud](/docs/cloud/) is a hosted remote cache with a history of every run, for teams that would rather not run one themselves.
+
 ## Where the cache lives
 
 `url` says where the entries are kept:

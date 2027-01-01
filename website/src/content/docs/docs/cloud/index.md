@@ -6,7 +6,7 @@ description: A hosted remote cache, a history of every run and distributed build
 Axle Cloud is the hosted home for what Axle shares between machines. It keeps your team's [remote cache](/docs/reference/remote-cache/), a report of every run, and hands out the tasks of [distributed builds](/docs/reference/distributed-builds/), so there is no server to run.
 
 ```sh
-axle link https://cloud.example.com/o/acme --reports
+axle link https://cloud.axlers.dev/o/acme --reports
 axle login
 ```
 

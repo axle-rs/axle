@@ -94,6 +94,7 @@ This file lists what changed in each version of Axle, newest first, in the secti
 - **Look:** the graph page, the run report, the Generate form, the VS Code and JetBrains graph views and the terminal output share the website's black-and-white look: white cards on a grey page, with colour only for a task's state. They're light only, and the terminal no longer gives each task's label a colour of its own. The labels and messages on those pages are shorter, and both editors' Marketplace pictures and descriptions are redone to match.
 - **Logo:** Axle has a new black-and-white logo, a task graph of two cached tasks feeding a third, on the website, its favicon, the README and the editor extensions' icons.
 - **Website:** axlers.dev has a new homepage and a light, black-and-white look across the docs, with a version banner, a Plugins menu for official and community plugins, and package manager commands that remember your choice.
+- **Axle Cloud docs:** the docs have an Axle Cloud section: getting started, runs and insights, builds, the cache, access tokens, trusted CI, members and roles, single sign-on, alerts, billing and your account.
 
 ## 1.0.0
 

@@ -133,6 +133,23 @@ export default defineConfig({
                     ],
                 },
                 {
+                    label: 'Axle Cloud',
+                    items: [
+                        'docs/cloud',
+                        'docs/cloud/getting-started',
+                        'docs/cloud/runs',
+                        'docs/cloud/builds',
+                        'docs/cloud/cache',
+                        'docs/cloud/tokens',
+                        'docs/cloud/trusted-ci',
+                        'docs/cloud/members',
+                        'docs/cloud/single-sign-on',
+                        'docs/cloud/alerts',
+                        'docs/cloud/billing',
+                        'docs/cloud/account',
+                    ],
+                },
+                {
                     label: 'Extending Axle',
                     items: ['docs/extending-axle/writing-a-plugin'],
                 },

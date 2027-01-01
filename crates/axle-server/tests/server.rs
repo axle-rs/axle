@@ -363,6 +363,21 @@ fn evicts_only_cache_entries_from_its_folder() {
 }
 
 #[test]
+fn removes_one_entry_and_leaves_the_rest() {
+    let dir = repo(&[]);
+    let folder = Folder::new(dir.path()).expect("the folder exists");
+    for which in ['a', 'b'] {
+        folder.put("web", &hash(which), b"entry").expect("stored");
+    }
+    folder.put("docs", &hash('a'), b"docs").expect("stored");
+    folder.remove("web", &hash('a')).expect("removed");
+    assert_eq!(folder.exists("web", &hash('a')).ok(), Some(false));
+    assert_eq!(folder.exists("web", &hash('b')).ok(), Some(true));
+    assert_eq!(folder.exists("docs", &hash('a')).ok(), Some(true));
+    assert_eq!(folder.remove("web", &hash('a')).ok(), Some(()));
+}
+
+#[test]
 fn cleans_a_teams_entries_only_for_a_token_that_may_write() {
     let (storage, running) = server(&[]);
     let writer = Http::new(&running.url(), "web", Some(WRITER.to_owned()), TIMEOUT);

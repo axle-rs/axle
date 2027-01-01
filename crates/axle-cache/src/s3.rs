@@ -182,6 +182,10 @@ impl Bucket {
         }
     }
 
+    pub fn remove(&self, team: &str, hash: &Hash) -> Result<(), Failure> {
+        self.delete(&self.key(team, hash))
+    }
+
     fn delete(&self, key: &str) -> Result<(), Failure> {
         let url = self
             .place

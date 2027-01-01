@@ -17,6 +17,8 @@ pub trait Storage: Send + Sync + std::fmt::Debug {
 
     fn put(&self, team: &str, hash: &Hash, bytes: &[u8]) -> io::Result<()>;
 
+    fn remove(&self, team: &str, hash: &Hash) -> io::Result<()>;
+
     fn evict(&self, max_age: Duration, max_size: u64) -> io::Result<Evicted>;
 
     fn clean(&self, team: &str, older_than: Option<Duration>) -> io::Result<Removed>;
@@ -75,6 +77,13 @@ impl Storage for Folder {
 
     fn put(&self, team: &str, hash: &Hash, bytes: &[u8]) -> io::Result<()> {
         write_entry(&self.path(team, hash), bytes)
+    }
+
+    fn remove(&self, team: &str, hash: &Hash) -> io::Result<()> {
+        match fs::remove_file(self.path(team, hash)) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        }
     }
 
     fn evict(&self, max_age: Duration, max_size: u64) -> io::Result<Evicted> {
@@ -180,6 +189,12 @@ impl Storage for InBucket {
     fn put(&self, team: &str, hash: &Hash, bytes: &[u8]) -> io::Result<()> {
         self.bucket
             .put(team, hash, bytes)
+            .map_err(|failure| failed(&failure))
+    }
+
+    fn remove(&self, team: &str, hash: &Hash) -> io::Result<()> {
+        self.bucket
+            .remove(team, hash)
             .map_err(|failure| failed(&failure))
     }
 

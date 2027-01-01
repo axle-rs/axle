@@ -1,0 +1,57 @@
+---
+import Motion, { type Step } from './Motion.astro'
+
+const TASKS = [
+    { name: 'config' },
+    { name: 'utils' },
+    { name: 'types' },
+    { name: 'ui', long: 1.5 },
+    { name: 'web', long: 1.6 },
+    { name: 'docs', long: 1.9 },
+]
+
+const STEPS: Step[] = [
+    [0.5, 'config', 'cached'],
+    [0.7, 'utils', 'cached'],
+    [0.9, 'types', 'cached'],
+    [1.2, 'ui', 'run'],
+    [2.7, 'ui', 'passed'],
+    [2.7, 'web', 'run'],
+    [2.7, 'docs', 'run'],
+    [4.3, 'web', 'passed'],
+    [4.6, 'docs', 'passed'],
+    [4.9, 'total', 'on'],
+]
+---
+
+<Motion long={8} steps={STEPS}>
+    <div class="run">
+        <header>
+            <span class="text large mono">axle run build</span>
+            <span class="dots">
+                <i></i>
+                <i></i>
+                <i></i>
+            </span>
+        </header>
+        <ul>
+            {TASKS.map(({ name, long }) => (
+                <li data-part={name} style={long ? `--long:${long}s` : undefined}>
+                    <span class="text mono">{name}</span>
+                    <span class="bar">
+                        <i></i>
+                    </span>
+                    <span class="chip"></span>
+                </li>
+            ))}
+        </ul>
+        <footer data-part="total">
+            <span class="text large">
+                <b>6 tasks passed</b>
+            </span>
+            <span class="text large">
+                <b>3</b> from the cache
+            </span>
+        </footer>
+    </div>
+</Motion>

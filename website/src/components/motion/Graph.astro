@@ -1,0 +1,59 @@
+---
+import Motion, { type Step } from './Motion.astro'
+
+const NODES = [
+    { name: 'config', x: 40, y: 40 },
+    { name: 'utils', x: 40, y: 132 },
+    { name: 'types', x: 40, y: 224 },
+    { name: 'ui', x: 232, y: 132 },
+    { name: 'web', x: 424, y: 70 },
+    { name: 'docs', x: 424, y: 194 },
+]
+
+const WIRES = ['M136 58C184 58 184 150 232 150', 'M136 150H232', 'M136 242C184 242 184 150 232 150']
+
+const BEAMS = [
+    { part: 'to-web', path: 'M328 150C376 150 376 88 424 88' },
+    { part: 'to-docs', path: 'M328 150C376 150 376 212 424 212' },
+]
+
+const STEPS: Step[] = [
+    [0.5, 'note', 'on'],
+    [0.8, 'config', 'cached'],
+    [0.9, 'utils', 'cached'],
+    [1, 'types', 'cached'],
+    [1.2, 'ui', 'run'],
+    [2.4, 'ui', 'passed'],
+    [2.5, 'to-web', 'go'],
+    [2.5, 'to-docs', 'go'],
+    [3.5, 'web', 'run'],
+    [3.5, 'docs', 'run'],
+    [4.7, 'web', 'passed'],
+    [5, 'docs', 'passed'],
+    [5.3, 'sum', 'on'],
+]
+---
+
+<Motion long={8.5} steps={STEPS}>
+    <svg viewBox="0 0 560 300">
+        {[...WIRES, ...BEAMS.map((beam) => beam.path)].map((path) => (
+            <path class="wire" d={path} />
+        ))}
+        {BEAMS.map(({ part, path }) => (
+            <path class="beam" data-part={part} pathLength="100" d={path} />
+        ))}
+    </svg>
+    <div class="note" data-part="note">
+        <span class="text small mono">button.tsx changed</span>
+    </div>
+    {NODES.map(({ name, x, y }) => (
+        <div class="node" data-part={name} style={`--x:${x};--y:${y}`}>
+            <span class="text mono">{name}</span>
+        </div>
+    ))}
+    <p class="sum" data-part="sum">
+        <span class="text">
+            <b>6</b> tasks passed, <b>3</b> from the cache
+        </span>
+    </p>
+</Motion>

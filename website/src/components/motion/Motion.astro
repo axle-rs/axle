@@ -1,0 +1,57 @@
+---
+export type Step = [at: number, part: string, state: string]
+
+interface Props {
+    long: number
+    steps: Step[]
+}
+
+const { long, steps } = Astro.props
+---
+
+<figure class="motion" data-motion={JSON.stringify(steps)} data-long={long} aria-hidden="true">
+    <div class="motion-board">
+        <slot />
+    </div>
+</figure>
+
+<script>
+    type Step = [at: number, part: string, state: string]
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    for (const figure of document.querySelectorAll<HTMLElement>('[data-motion]')) {
+        const steps: Step[] = JSON.parse(figure.dataset.motion ?? '[]')
+        const long = Number(figure.dataset.long) * 1000
+        const parts = new Map(
+            [...figure.querySelectorAll<HTMLElement>('[data-part]')].map((part) => [
+                part.dataset.part,
+                part,
+            ]),
+        )
+        const set = (part: string, state: string) => {
+            const target = parts.get(part)
+            if (target) target.dataset.state = state
+        }
+        let timers: number[] = []
+        const stop = () => {
+            for (const timer of timers) clearTimeout(timer)
+            timers = []
+        }
+        const run = () => {
+            stop()
+            for (const part of parts.keys()) set(part ?? '', '')
+            timers = steps.map(([at, part, state]) =>
+                window.setTimeout(() => set(part, state), at * 1000),
+            )
+            timers.push(window.setTimeout(run, long))
+        }
+        if (still) {
+            for (const [, part, state] of steps) set(part, state)
+        } else {
+            new IntersectionObserver(([entry]) => (entry?.isIntersecting ? run() : stop()), {
+                threshold: 0.25,
+            }).observe(figure)
+        }
+    }
+</script>

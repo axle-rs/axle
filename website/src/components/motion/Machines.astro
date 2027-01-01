@@ -1,0 +1,63 @@
+---
+import { Server } from 'lucide-static'
+
+import { line } from '../../icons.ts'
+import Motion, { type Step } from './Motion.astro'
+
+const AGENTS = [
+    { x: 40, beam: 'M280 40C280 76 118 68 118 104', tasks: ['config', 'web'] },
+    { x: 202, beam: 'M280 40V104', tasks: ['utils', 'ui'] },
+    { x: 364, beam: 'M280 40C280 76 442 68 442 104', tasks: ['types', 'docs'] },
+]
+
+const STEPS: Step[] = [
+    [0.5, 'beam-0', 'go'],
+    [0.65, 'beam-1', 'go'],
+    [0.8, 'beam-2', 'go'],
+    [1.5, 'config', 'run'],
+    [1.65, 'utils', 'run'],
+    [1.8, 'types', 'run'],
+    [2.6, 'config', 'done'],
+    [2.9, 'utils', 'done'],
+    [3.1, 'types', 'done'],
+    [3.15, 'beam-1', ''],
+    [3.2, 'beam-1', 'go'],
+    [4.1, 'ui', 'run'],
+    [5.2, 'ui', 'done'],
+    [5.25, 'beam-0', ''],
+    [5.3, 'beam-0', 'go'],
+    [5.35, 'beam-2', ''],
+    [5.4, 'beam-2', 'go'],
+    [6.2, 'web', 'run'],
+    [6.3, 'docs', 'run'],
+    [7.3, 'web', 'done'],
+    [7.5, 'docs', 'done'],
+    [7.8, 'build', 'done'],
+]
+---
+
+<Motion long={10.5} steps={STEPS}>
+    <svg viewBox="0 0 560 300">
+        {AGENTS.map(({ beam }) => (
+            <path class="wire" d={beam} />
+        ))}
+        {AGENTS.map(({ beam }, index) => (
+            <path class="beam" data-part={`beam-${index}`} pathLength="100" d={beam} />
+        ))}
+    </svg>
+    <div class="pill" data-part="build"></div>
+    {AGENTS.map(({ x, tasks }, index) => (
+        <div class="machine" style={`--x:${x};--y:104`}>
+            <header>
+                <Fragment set:html={line(Server, 14)} />
+                <span class="text">Agent {index + 1}</span>
+            </header>
+            {tasks.map((task) => (
+                <div class="task" data-part={task}>
+                    <span class="text small mono">{task}#build</span>
+                    <i></i>
+                </div>
+            ))}
+        </div>
+    ))}
+</Motion>

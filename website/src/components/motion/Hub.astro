@@ -1,0 +1,53 @@
+---
+import { GitBranch, Laptop, Server, Users } from 'lucide-static'
+
+import { line, mark } from '../../icons.ts'
+import Motion, { type Step } from './Motion.astro'
+
+const TILES = [
+    { part: 'you', name: 'You', icon: Laptop, x: 40, y: 42 },
+    { part: 'mate', name: 'A teammate', icon: Users, x: 40, y: 202 },
+    { part: 'ci', name: 'CI', icon: GitBranch, x: 464, y: 42 },
+    { part: 'machines', name: 'Agents', icon: Server, x: 464, y: 202 },
+]
+
+const BEAMS = [
+    { part: 'from-you', tone: 'passed', path: 'M96 70C170 70 170 150 236 150' },
+    { part: 'to-mate', tone: 'cached', path: 'M96 230C170 230 170 150 236 150' },
+    { part: 'to-ci', tone: 'cached', path: 'M324 150C390 150 390 70 464 70' },
+    { part: 'to-machines', tone: 'cached', path: 'M324 150C390 150 390 230 464 230' },
+]
+
+const STEPS: Step[] = [
+    [0.5, 'you', 'passed'],
+    [0.7, 'from-you', 'go'],
+    [1.7, 'cloud', 'cached'],
+    [2.3, 'to-ci', 'go'],
+    [3, 'to-machines', 'go'],
+    [3.3, 'ci', 'cached'],
+    [3.9, 'to-mate', 'back'],
+    [4, 'machines', 'cached'],
+    [4.9, 'mate', 'cached'],
+]
+---
+
+<Motion long={8} steps={STEPS}>
+    <svg viewBox="0 0 560 300">
+        {BEAMS.map(({ path }) => (
+            <path class="wire" d={path} />
+        ))}
+        {BEAMS.map(({ part, tone, path }) => (
+            <path class:list={['beam', tone]} data-part={part} pathLength="100" d={path} />
+        ))}
+    </svg>
+    {TILES.map(({ part, name, icon, x, y }) => (
+        <div class="tile" data-part={part} style={`--x:${x};--y:${y}`}>
+            <Fragment set:html={line(icon, 22)} />
+            <small class="text">{name}</small>
+        </div>
+    ))}
+    <div class="tile hub" data-part="cloud" style="--x: 236; --y: 106">
+        <Fragment set:html={mark(40)} />
+        <small class="text">Axle Cloud</small>
+    </div>
+</Motion>

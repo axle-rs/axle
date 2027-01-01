@@ -73,7 +73,7 @@ jobs:
     build:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@v7
             - run: pnpm install --frozen-lockfile
             - run: pnpm axle run build test --affected --distributed
     agents:
@@ -82,7 +82,7 @@ jobs:
             matrix:
                 agent: [1, 2, 3, 4]
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@v7
             - run: pnpm install --frozen-lockfile
             - run: pnpm axle agent
 ```

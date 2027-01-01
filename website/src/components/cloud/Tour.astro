@@ -1,0 +1,108 @@
+---
+import { ArrowRight, Bell, History, KeyRound, Timer } from 'lucide-static'
+
+import { CLOUD } from '../../cloud.ts'
+import { line } from '../../icons.ts'
+import Machines from '../motion/Machines.astro'
+
+const MORE = [
+    {
+        icon: History,
+        title: 'Run history',
+        text: 'Every run is kept with its tasks, timings and cache hits.',
+    },
+    {
+        icon: Timer,
+        title: 'Slow and flaky tasks',
+        text: 'Found from your real runs, ranked by the time they cost.',
+    },
+    {
+        icon: Bell,
+        title: 'Alerts',
+        text: 'An email or a webhook when CI fails or stops taking from the cache.',
+    },
+    {
+        icon: KeyRound,
+        title: 'CI without tokens',
+        text: 'Your CI proves who it is on every run. No secret to store or rotate.',
+    },
+]
+
+const FIGURES = [
+    {
+        figure: '500',
+        text: 'CI runs a month on the Free plan. Runs on your own machine never count.',
+    },
+    { figure: '5 GB', text: 'of cache included' },
+    { figure: '$10', text: 'per 1,000 CI runs on the Team plan' },
+]
+
+const STEPS = [
+    {
+        command: `axle link ${CLOUD}/o/acme --reports`,
+        text: 'Point the repository at your organization.',
+    },
+    { command: 'axle login', text: 'Save a token on your machine.' },
+    { command: 'axle run build', text: 'Run as usual. The cache and the history fill in.' },
+]
+---
+
+<div class="cloud not-content">
+    <section class="home-panel">
+        <header class="home-panel-head">
+            <h2>One build, shared between machines</h2>
+            <p>Each agent takes the next task that's ready, so nothing runs twice.</p>
+        </header>
+        <div class="home-panel-body motion-backdrop">
+            <Machines />
+        </div>
+    </section>
+    <section class="home-panel">
+        <header class="home-panel-head">
+            <h2>Free until you outgrow it</h2>
+            <a href="/pricing/">
+                See pricing
+                <Fragment set:html={line(ArrowRight, 14)} />
+            </a>
+        </header>
+        <dl class="home-panel-body flush figures">
+            {FIGURES.map(({ figure, text }) => (
+                <div>
+                    <dt>{figure}</dt>
+                    <dd>{text}</dd>
+                </div>
+            ))}
+        </dl>
+    </section>
+    <section class="features" aria-label="Also included">
+        {MORE.map(({ icon, title, text }) => (
+            <article>
+                <Fragment set:html={line(icon, 18)} />
+                <h2>{title}</h2>
+                <p>{text}</p>
+            </article>
+        ))}
+    </section>
+    <section class="home-panel">
+        <header class="home-panel-head">
+            <h2>Three commands to connect a repository</h2>
+        </header>
+        <ol class="home-panel-body start">
+            {STEPS.map((step, index) => (
+                <li>
+                    <span class="start-number">{index + 1}</span>
+                    <code>{step.command}</code>
+                    <p>{step.text}</p>
+                </li>
+            ))}
+        </ol>
+    </section>
+    <section class="closing">
+        <h2>Connect your first repository</h2>
+        <p>Sign in, link a repository and run a build. It takes a few minutes.</p>
+        <a class="home-button" href={`${CLOUD}/sign-up`}>
+            Get started
+            <Fragment set:html={line(ArrowRight, 14)} />
+        </a>
+    </section>
+</div>

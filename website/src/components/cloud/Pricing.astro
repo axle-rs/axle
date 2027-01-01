@@ -1,0 +1,119 @@
+---
+import { ArrowRight, Check } from 'lucide-static'
+
+import { CLOUD } from '../../cloud.ts'
+import { line } from '../../icons.ts'
+import Section from '../home/Section.astro'
+
+const PLANS = [
+    {
+        name: 'Free',
+        price: '$0',
+        unit: 'a month',
+        points: [
+            '500 CI runs a month',
+            '500 agent minutes a month',
+            '5 GB of cache',
+            'Every page of the dashboard',
+        ],
+    },
+    {
+        name: 'Team',
+        price: '$10',
+        unit: 'per 1,000 CI runs',
+        points: [
+            '$5 per 1,000 agent minutes',
+            'The first 500 CI runs and 500 agent minutes of each month stay free',
+            'No limit on runs, builds or cache',
+            'A monthly spending limit that you set',
+        ],
+    },
+]
+
+const ANSWERS = [
+    {
+        question: 'What is a CI run?',
+        answer: 'One axle command that runs in CI and reports to Axle Cloud. A run on your own machine is never counted.',
+    },
+    {
+        question: 'What is an agent minute?',
+        answer: 'One minute that one machine spends working on a distributed build.',
+    },
+    {
+        question: 'What happens when the free amount runs out?',
+        answer: 'CI runs are refused until the month ends, or until you move to the Team plan.',
+    },
+    {
+        question: 'When do I pay?',
+        answer: 'Each month is invoiced when it ends, for what CI used in that month.',
+    },
+    {
+        question: 'Can I cap what I spend?',
+        answer: 'Yes. Set a monthly limit on the Billing page and nothing is charged past it.',
+    },
+    {
+        question: 'Can I host the cache myself?',
+        answer: 'Yes. The cache server is open source and free to run on your own machine.',
+    },
+]
+---
+
+<header class="pricing-head not-content">
+    <h1>Pay for the CI runs you use</h1>
+    <p>Start for free. Runs on your own machine are never counted.</p>
+</header>
+<div class="plans not-content">
+    {PLANS.map((plan) => (
+        <article class="plan">
+            <h2>{plan.name}</h2>
+            <p class="plan-price">
+                <strong>{plan.price}</strong>
+                {plan.unit}
+            </p>
+            <ul>
+                {plan.points.map((point) => (
+                    <li>
+                        <Fragment set:html={line(Check, 16)} />
+                        {point}
+                    </li>
+                ))}
+            </ul>
+            <a class="home-button" href={`${CLOUD}/sign-up`}>
+                Get started
+                <Fragment set:html={line(ArrowRight, 14)} />
+            </a>
+        </article>
+    ))}
+</div>
+<Section title="Questions">
+    <dl class="answers">
+        {ANSWERS.map((one) => (
+            <div>
+                <dt>{one.question}</dt>
+                <dd>{one.answer}</dd>
+            </div>
+        ))}
+    </dl>
+</Section>
+
+<style>
+    .pricing-head {
+        inline-size: var(--home-inline);
+        margin: 2.5rem auto 0;
+    }
+
+    h1 {
+        margin: 0;
+        color: var(--text-strong);
+        font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+    }
+
+    .pricing-head p {
+        margin: 1.25rem 0 0.75rem;
+        color: var(--muted);
+        font-size: 1rem;
+    }
+</style>

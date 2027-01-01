@@ -12,6 +12,8 @@ export default defineConfig({
                 '@fontsource-variable/jetbrains-mono',
                 './src/styles/tokens.css',
                 './src/styles/theme.css',
+                './src/styles/cloud.css',
+                './src/styles/motion.css',
             ],
             components: {
                 Header: './src/components/Header.astro',
@@ -22,17 +24,19 @@ export default defineConfig({
             },
             expressiveCode: {
                 styleOverrides: {
-                    borderRadius: '0.625rem',
-                    borderColor: 'hsl(240, 6%, 93%)',
-                    codeBackground: 'hsl(0, 0%, 98%)',
+                    borderRadius: '6px',
+                    borderColor: 'hsl(95, 28%, 83%)',
+                    codeBackground: 'hsl(95, 28%, 94%)',
                     frames: {
                         shadowColor: 'transparent',
-                        terminalBackground: 'hsl(0, 0%, 98%)',
-                        terminalTitlebarBackground: 'hsl(0, 0%, 100%)',
-                        terminalTitlebarBorderBottomColor: 'hsl(240, 6%, 93%)',
+                        tooltipSuccessBackground: 'hsl(0, 0%, 4%)',
+                        tooltipSuccessForeground: 'hsl(95, 22%, 97%)',
+                        terminalBackground: 'hsl(95, 28%, 94%)',
+                        terminalTitlebarBackground: 'hsl(95, 22%, 97%)',
+                        terminalTitlebarBorderBottomColor: 'hsl(95, 28%, 83%)',
                         terminalTitlebarDotsOpacity: '0',
-                        editorTabBarBackground: 'hsl(0, 0%, 100%)',
-                        editorActiveTabBackground: 'hsl(0, 0%, 98%)',
+                        editorTabBarBackground: 'hsl(95, 22%, 97%)',
+                        editorActiveTabBackground: 'hsl(95, 28%, 94%)',
                         editorActiveTabIndicatorTopColor: 'transparent',
                     },
                 },
@@ -68,6 +72,7 @@ export default defineConfig({
                 'docs',
                 {
                     label: 'Getting started',
+                    collapsed: true,
                     items: [
                         'docs/getting-started/installation',
                         'docs/getting-started/templates',
@@ -78,10 +83,12 @@ export default defineConfig({
                 },
                 {
                     label: 'Core concepts',
+                    collapsed: true,
                     items: ['docs/core-concepts/packages-and-dependencies'],
                 },
                 {
                     label: 'Crafting your repository',
+                    collapsed: true,
                     items: [
                         'docs/crafting-your-repository/structuring-a-repository',
                         'docs/crafting-your-repository/writing-generators',
@@ -90,6 +97,7 @@ export default defineConfig({
                 },
                 {
                     label: 'Plugins',
+                    collapsed: true,
                     items: [
                         { slug: 'docs/plugins', label: 'All plugins' },
                         'docs/official-plugins/python',
@@ -134,6 +142,7 @@ export default defineConfig({
                 },
                 {
                     label: 'Axle Cloud',
+                    collapsed: true,
                     items: [
                         'docs/cloud',
                         'docs/cloud/getting-started',
@@ -151,14 +160,17 @@ export default defineConfig({
                 },
                 {
                     label: 'Extending Axle',
+                    collapsed: true,
                     items: ['docs/extending-axle/writing-a-plugin'],
                 },
                 {
                     label: 'Messages',
+                    collapsed: true,
                     items: ['docs/messages', { autogenerate: { directory: 'docs/messages' } }],
                 },
                 {
                     label: 'Reference',
+                    collapsed: true,
                     items: [
                         'docs/reference',
                         'docs/reference/create',

@@ -4,19 +4,23 @@ import { ArrowRight, ChevronDown, X } from 'lucide-static'
 import { siGithub } from 'simple-icons'
 
 import axle from '../../../npm/axle/package.json'
+import { CLOUD } from '../cloud.ts'
 import { line, logo, mark } from '../icons.ts'
 
 const { id } = Astro.locals.starlightRoute
 const [major, minor] = axle.version.split('.')
 const plugins = id.startsWith('docs/plugins') || id.startsWith('docs/official-plugins/')
 const docs = id.startsWith('docs') && !plugins
+const cloud = id === 'cloud'
+const pricing = id === 'pricing'
+const paid = cloud || pricing || id.startsWith('docs/cloud')
 const kinds = [
     { text: 'Official', href: '/docs/plugins/#official' },
     { text: 'Community', href: '/docs/plugins/#community' },
 ]
 ---
 
-<div class:list={['axle-header', { home: id === '' }]}>
+<div class="axle-header">
     <div class="strip" data-version={axle.version} hidden>
         <a href={`https://github.com/axle-rs/axle/releases/tag/v${axle.version}`}>
             Axle {major}.{minor} is out
@@ -55,12 +59,27 @@ const kinds = [
                     ))}
                 </ul>
             </div>
+            <a class="home-link" href="/cloud/" aria-current={cloud ? 'page' : undefined}>
+                Axle Cloud
+            </a>
+            {paid && (
+                <a class="home-link" href="/pricing/" aria-current={pricing ? 'page' : undefined}>
+                    Pricing
+                </a>
+            )}
         </nav>
         <div class="end">
             <Search />
+            {paid && (
+                <a class="home-button sign-in" href={`${CLOUD}/sign-in`}>
+                    Sign in
+                </a>
+            )}
             <a
                 class="home-icon-button"
                 href="https://github.com/axle-rs/axle"
+                target="_blank"
+                rel="noreferrer"
                 aria-label="GitHub"
                 set:html={logo(siGithub, 18)}
             />
@@ -103,6 +122,19 @@ const kinds = [
     })()
 </script>
 
+<script>
+    const groups = [...document.querySelectorAll<HTMLDetailsElement>('.sidebar-content details')]
+    for (const group of groups) {
+        group.open = group.querySelector('[aria-current="page"]') !== null
+        group.addEventListener('toggle', () => {
+            if (!group.open) return
+            for (const other of groups) {
+                if (other !== group && !other.contains(group)) other.open = false
+            }
+        })
+    }
+</script>
+
 <style>
     .axle-header {
         display: flex;
@@ -118,8 +150,9 @@ const kinds = [
         justify-content: center;
         align-items: center;
         block-size: var(--home-strip);
-        background: var(--home-text);
-        color: var(--home-bg);
+        border-block-end: 1px solid var(--line);
+        background: var(--raised);
+        color: var(--text-strong);
         font-size: var(--home-size-small);
     }
 
@@ -140,12 +173,12 @@ const kinds = [
         display: inline-flex;
         align-items: center;
         gap: 0.25rem;
-        color: var(--home-faint);
+        color: var(--muted);
         transition: color var(--home-speed);
     }
 
     .strip a:hover span {
-        color: var(--home-bg);
+        color: var(--text-strong);
     }
 
     .strip button {
@@ -158,13 +191,16 @@ const kinds = [
         border: 0;
         border-radius: var(--home-radius-xs);
         background: none;
-        color: var(--home-faint);
+        color: var(--muted);
         cursor: pointer;
+        transition:
+            background var(--home-speed),
+            color var(--home-speed);
     }
 
     .strip button:hover {
-        background: var(--home-strip-hover);
-        color: var(--home-bg);
+        background: var(--selected);
+        color: var(--text-strong);
     }
 
     .bar {
@@ -175,8 +211,8 @@ const kinds = [
         padding-inline: var(--sl-nav-pad-x);
     }
 
-    .home .bar {
-        padding-inline: max(var(--sl-nav-pad-x), calc((100% - var(--home-width)) / 2));
+    .bar > .home-wordmark {
+        justify-self: start;
     }
 
     nav [aria-current='page'] {
@@ -218,10 +254,9 @@ const kinds = [
         inline-size: 10rem;
         margin: 0;
         padding: 0.375rem;
-        border: 1px solid var(--home-line);
-        border-radius: var(--home-radius-sm);
-        background: var(--home-bg);
-        box-shadow: 0 12px 32px -12px hsla(0, 0%, 0%, 0.16);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-small);
+        background: var(--panel);
         list-style: none;
         translate: -50% 0;
     }
@@ -238,16 +273,19 @@ const kinds = [
         display: block;
         padding: 0.5rem 0.75rem;
         border-radius: var(--home-radius-xs);
-        color: var(--home-text);
+        color: var(--home-muted);
         font-size: var(--home-size-body);
         font-weight: 500;
         text-decoration: none;
-        transition: background var(--home-speed);
+        transition:
+            background var(--home-speed),
+            color var(--home-speed);
     }
 
     .menu li a:hover,
     .menu li a:focus-visible {
-        background: var(--home-page);
+        background: var(--raised);
+        color: var(--home-text);
     }
 
     nav {
@@ -256,6 +294,7 @@ const kinds = [
         gap: 2rem;
         font-size: var(--home-size-body);
         font-weight: 500;
+        white-space: nowrap;
     }
 
     .end {
@@ -265,17 +304,27 @@ const kinds = [
         gap: 0.75rem;
     }
 
-    .home .strip button {
-        inset-inline-end: max(var(--sl-nav-pad-x), calc((100% - var(--home-width)) / 2));
+    .sign-in {
+        white-space: nowrap;
     }
 
     @media (max-width: 50rem) {
+        .sign-in {
+            display: none;
+        }
+
         :global([data-has-sidebar]) .strip {
             margin-inline-end: calc(-1 * (var(--sl-nav-gap) + var(--sl-menu-button-size)));
         }
 
+        .bar {
+            grid-template-columns: auto 1fr auto;
+            gap: 0.75rem;
+        }
+
         nav {
-            gap: 1.25rem;
+            justify-self: center;
+            gap: 1rem;
         }
 
         :global([data-has-sidebar]) nav {
@@ -284,6 +333,20 @@ const kinds = [
 
         :global([data-has-sidebar]) .bar {
             grid-template-columns: 1fr auto;
+        }
+    }
+
+    @media (max-width: 30rem) {
+        nav {
+            gap: 0.75rem;
+        }
+
+        nav [href='/pricing/'] {
+            display: none;
+        }
+
+        :global(:not([data-has-sidebar])) .end .home-icon-button {
+            display: none;
         }
     }
 </style>

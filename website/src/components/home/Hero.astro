@@ -1,0 +1,36 @@
+---
+import { ArrowRight } from 'lucide-static'
+
+import { line } from '../../icons.ts'
+import Graph from '../motion/Graph.astro'
+import PackageManagerCommand from '../PackageManagerCommand.astro'
+
+const { title, tagline, actions } = Astro.locals.starlightRoute.entry.data.hero ?? {}
+const start = actions?.[0]
+---
+
+<div class="cloud">
+    <header class="hero">
+        <div class="motion-backdrop">
+            <Graph />
+        </div>
+        <div class="hero-text">
+            <h1>{title}</h1>
+            <p>{tagline}</p>
+            <PackageManagerCommand
+                action="dlx"
+                name="@axle-rs/axle"
+                args="init"
+                variant="inline"
+                choose
+            >
+                {start && (
+                    <a class="home-button" href={start.link}>
+                        {start.text}
+                        <Fragment set:html={line(ArrowRight, 14)} />
+                    </a>
+                )}
+            </PackageManagerCommand>
+        </div>
+    </header>
+</div>

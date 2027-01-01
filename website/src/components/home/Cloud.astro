@@ -1,0 +1,79 @@
+---
+import { ArrowRight, HardDrive, History, Workflow } from 'lucide-static'
+
+import { line } from '../../icons.ts'
+import Section from './Section.astro'
+
+const points = [
+    { icon: HardDrive, title: 'A shared cache', text: 'Built once on CI, reused by everyone.' },
+    {
+        icon: History,
+        title: 'A history of every run',
+        text: 'What ran, how long it took, and why.',
+    },
+    { icon: Workflow, title: 'Distributed builds', text: 'Split one run across several CI jobs.' },
+]
+---
+
+<Section title="One cache for the whole team" flush>
+    <a slot="link" href="/cloud/">
+        Meet Axle Cloud
+        <Fragment set:html={line(ArrowRight, 14)} />
+    </a>
+    <div>
+        <ul>
+            {points.map(({ icon, title, text }) => (
+                <li>
+                    <Fragment set:html={line(icon, 18)} />
+                    <strong>{title}</strong>
+                    <span>{text}</span>
+                </li>
+            ))}
+        </ul>
+    </div>
+</Section>
+
+<style>
+    ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        margin: 0;
+        padding: 1.25rem 1.5rem;
+        color: var(--home-muted);
+        font-size: var(--home-size-body);
+    }
+
+    li + li {
+        border-inline-start: 1px solid var(--home-line);
+    }
+
+    li :global(.icon) {
+        margin-block-end: 0.5rem;
+        color: var(--home-text);
+    }
+
+    strong {
+        color: var(--home-text);
+        font-weight: 600;
+    }
+
+    @media (max-width: 50rem) {
+        ul {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        li + li {
+            border-block-start: 1px solid var(--home-line);
+            border-inline-start: 0;
+        }
+    }
+</style>

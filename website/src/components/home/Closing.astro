@@ -10,47 +10,29 @@ import PackageManagerCommand from '../PackageManagerCommand.astro'
     <PackageManagerCommand action="dlx" name="@axle-rs/axle" args="init" variant="inline">
         <a class="home-button" href="/docs/getting-started/installation/">
             Get started
-            <Fragment set:html={line(ArrowRight, 17)} />
+            <Fragment set:html={line(ArrowRight, 14)} />
         </a>
     </PackageManagerCommand>
 </section>
 
 <style>
     .closing {
-        position: relative;
-        max-inline-size: var(--home-width);
-        margin: var(--home-space) auto;
-        padding: 5.5rem 1.75rem;
-        overflow: hidden;
-        border: 1px solid var(--home-line);
+        inline-size: var(--home-inline);
+        margin: 1.25rem auto 4rem;
+        padding: 3.5rem 1.5rem;
+        border: 1px solid var(--border);
         border-radius: var(--home-radius);
-        background: var(--home-bg) radial-gradient(var(--home-line-strong) 1px, transparent 1px) 0
-            0 / 22px 22px;
+        background: var(--home-bg);
         text-align: center;
     }
 
-    .closing::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(ellipse 50% 60% at 50% 50%, var(--home-bg) 30%, transparent);
-    }
-
-    .closing > :global(*) {
-        position: relative;
-    }
-
-    .closing :global(.command) {
-        background: var(--home-page);
-    }
-
     h2 {
-        margin: 0 0 2.5rem;
+        margin: 0 0 1.5rem;
         color: var(--home-text);
         font-size: var(--home-size-title);
-        font-weight: 700;
+        font-weight: 600;
         line-height: 1.1;
-        letter-spacing: -0.045em;
+        letter-spacing: -0.025em;
     }
 
     @media (max-width: 50rem) {

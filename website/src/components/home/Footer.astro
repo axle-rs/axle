@@ -21,6 +21,14 @@ const columns = [
         ],
     },
     {
+        title: 'Cloud',
+        links: [
+            ['Axle Cloud', '/cloud/'],
+            ['Pricing', '/pricing/'],
+            ['Docs', '/docs/cloud/'],
+        ],
+    },
+    {
         title: 'Project',
         links: [
             ['Changelog', 'https://github.com/axle-rs/axle/blob/main/CHANGELOG.md'],
@@ -61,12 +69,16 @@ const columns = [
             <a
                 class="home-icon-button"
                 href="https://github.com/axle-rs/axle"
+                target="_blank"
+                rel="noreferrer"
                 aria-label="GitHub"
                 set:html={logo(siGithub, 16, true)}
             />
             <a
                 class="home-icon-button"
                 href="https://www.npmjs.com/package/@axle-rs/axle"
+                target="_blank"
+                rel="noreferrer"
                 aria-label="npm"
                 set:html={logo(siNpm, 16, true)}
             />
@@ -76,7 +88,7 @@ const columns = [
 
 <style>
     footer {
-        max-inline-size: var(--home-width);
+        inline-size: var(--home-inline);
         margin-inline: auto;
         border-block-start: 1px solid var(--home-line);
         color: var(--home-muted);
@@ -85,7 +97,7 @@ const columns = [
 
     .top {
         display: grid;
-        grid-template-columns: 2fr repeat(3, 1fr);
+        grid-template-columns: 2fr repeat(4, 1fr);
         gap: 2rem;
         padding-block: 3rem;
     }
@@ -137,7 +149,7 @@ const columns = [
 
     @media (max-width: 50rem) {
         .top {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .brand {

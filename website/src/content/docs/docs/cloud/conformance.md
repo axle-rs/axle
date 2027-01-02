@@ -80,7 +80,9 @@ Each rule on the Rules page shows how many problems it has and in how many repos
 
 An owner is the team behind a set of projects. Owners and admins add them under Conformance, Owners: a name, what it owns and, if you like, the people in it. What it owns is a list of tags, project names or repositories, the same way a rule picks its projects. `*` is everything nobody else owns, so one catch-all owner can sit beside the specific ones.
 
-Each owner shows how many projects it has across the organization. A project's owner is also named in its details on the repository graph, so the person looking at a problem knows who to ask.
+Each owner shows how many projects it has across the organization. A project's owner is also named in its details on the repository graph, and beside each of its problems on the Conformance results, so the person looking at a problem knows who to ask.
+
+The people in an owner are notified when one of its projects starts having problems in a repository.
 
 ## Notifications
 

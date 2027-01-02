@@ -113,6 +113,13 @@
                     "minimum": 0,
                     "type": "integer"
                 },
+                "pools": {
+                    "additionalProperties": {
+                        "$ref": "#/definitions/CiPoolFile"
+                    },
+                    "description": "More machines of another kind, by name: how many, their size and image, and the tasks they take.",
+                    "type": "object"
+                },
                 "prepare": {
                     "default": [],
                     "description": "Commands every machine runs at the same time after checking the code out, before setup, such as installing two toolchains.",
@@ -146,6 +153,34 @@
                 }
             },
             "required": ["tasks"],
+            "type": "object"
+        },
+        "CiPoolFile": {
+            "additionalProperties": false,
+            "properties": {
+                "image": {
+                    "description": "The name of the image the pool's hosted machines start from. The image of [ci] by default.",
+                    "type": "string"
+                },
+                "machines": {
+                    "description": "How many machines the pool adds to a build. 1 by default.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "size": {
+                    "description": "How large the pool's hosted machines are: small, medium, large or xlarge. The size of [ci] by default.",
+                    "type": "string"
+                },
+                "tasks": {
+                    "default": [],
+                    "description": "The tasks the pool's machines take, by name, such as build. Without it, they take any task.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
             "type": "object"
         },
         "Concurrency": {

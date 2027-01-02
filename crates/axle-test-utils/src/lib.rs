@@ -21,7 +21,7 @@ pub use server::{Server, Silent, tarball};
 pub use tempfile::TempDir;
 pub use terminal::{Finished, Terminal};
 
-const SETTINGS: [&str; 94] = [
+const SETTINGS: [&str; 95] = [
     "NO_COLOR",
     "CLICOLOR",
     "CLICOLOR_FORCE",
@@ -58,6 +58,7 @@ const SETTINGS: [&str; 94] = [
     "AXLE_REMOTE_CACHE_ID_TOKEN",
     "ACTIONS_ID_TOKEN_REQUEST_URL",
     "ACTIONS_ID_TOKEN_REQUEST_TOKEN",
+    "AXLE_REPOSITORY",
     "GITHUB_REPOSITORY",
     "GITHUB_SERVER_URL",
     "CI_PROJECT_URL",

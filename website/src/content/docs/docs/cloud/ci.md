@@ -45,7 +45,7 @@ It builds one job at a time until it's stopped, each in a fresh folder that it d
 
 ## Build on Axle Cloud's machines
 
-Where Axle Cloud has machines of its own, a repository's settings have a switch for them. Each build then gets fresh machines that are thrown away when it ends, and their time counts as [machine minutes](/docs/cloud/billing/).
+Where Axle Cloud has machines of its own, a repository's settings have a switch for them. Each build then gets fresh machines that are thrown away when it ends, and their time counts as [machine minutes](/docs/cloud/billing/). `size` in `[ci]` picks how large they are, and [a pool](/docs/reference/configuration/#ci) adds machines of another size for the tasks that need them.
 
 ## Connect GitHub
 

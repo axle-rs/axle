@@ -497,7 +497,25 @@ pullRequests = true
 | `branches`     | The branches whose pushes start a build. One `*` stands for any text. Without it, every branch does.  |
 | `pullRequests` | Whether pull requests start a build. On by default.                                                   |
 
-`prepare`, `setup` and `after` run through the shell at the repository root with `CI=true` and what `env` sets. The commands of `prepare` all start together, so use it for steps that don't need each other, and keep in `setup` what must come after them. A build that goes quiet for longer than `silence` [fails](/docs/messages/build-went-silent/). `size` and `image` only matter to a server that starts the machines itself, and take effect from the build after the one that first has them. The section is read from the root `axle.toml` alone, before `setup` runs, so a preset can't provide it. A build of a repository without it [fails and says so](/docs/messages/no-ci-section/).
+`prepare`, `setup` and `after` run through the shell at the repository root with `CI=true` and what `env` sets. The commands of `prepare` all start together, so use it for steps that don't need each other, and keep in `setup` what must come after them. A build that goes quiet for longer than `silence` [fails](/docs/messages/build-went-silent/). `size` and `image` only matter to a server that starts the machines itself, and take effect from the build after the one that first has them.
+
+A pool adds machines of another kind to the build:
+
+```toml
+[ci.pools.heavy]
+machines = 2
+size = "xlarge"
+tasks = ["build"]
+```
+
+| Setting    | What it means                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| `machines` | How many machines the pool adds. `1` by default. A build has 16 at most, pools included. |
+| `size`     | How large the pool's hosted machines are. The `size` of `[ci]` by default.               |
+| `image`    | The image the pool's hosted machines start from. The `image` of `[ci]` by default.       |
+| `tasks`    | The tasks the pool's machines take, by name. Without it, they take any task.             |
+
+The machines that `[ci]` itself counts take any task, so a task no pool names still runs. The section is read from the root `axle.toml` alone, before `setup` runs, so a preset can't provide it. A build of a repository without it [fails and says so](/docs/messages/no-ci-section/).
 
 ## Watch settings
 

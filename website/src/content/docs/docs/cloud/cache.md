@@ -7,7 +7,7 @@ The Cache page shows how much the organization stores, how often runs find what 
 
 ## Storage areas
 
-Runs on a repository's main branch store into the organization's shared cache. A run on any other branch or pull request reads the shared cache and stores into an area of its own, so it can't replace what the main branch stored. The page lists each area with its size.
+Runs on a repository's main branch store into the organization's shared cache. A run on any other branch or pull request reads the shared cache and stores into an area of its own, so it can't replace what the main branch stored. A pull request built by Axle CI gets the same, on Axle Cloud's machines and on your own. The page lists each area with its size.
 
 The main branch is `main` unless the repository's entry under [Trusted CI](/docs/cloud/trusted-ci/) names another.
 

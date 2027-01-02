@@ -332,6 +332,16 @@ pub struct Ci {
     pub machines: u32,
     pub branches: Vec<String>,
     pub pull_requests: bool,
+    pub pools: Vec<Pool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pool {
+    pub name: String,
+    pub machines: u32,
+    pub size: Option<String>,
+    pub image: Option<String>,
+    pub tasks: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

@@ -8,6 +8,8 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
     (output.status.success() && !text.is_empty()).then_some(text)
 }
 
+pub(crate) const REPOSITORY: &str = "AXLE_REPOSITORY";
+
 fn named(address: &str) -> Option<String> {
     let address = address.trim_end_matches('/');
     let address = address.strip_suffix(".git").unwrap_or(address);
@@ -95,6 +97,7 @@ pub(crate) fn find(root: &Path, variable: impl Fn(&str) -> Option<String>, ci: b
     let repository = first(
         &variable,
         &[
+            REPOSITORY,
             "GITHUB_REPOSITORY",
             "CI_PROJECT_PATH",
             "BITBUCKET_REPO_FULL_NAME",

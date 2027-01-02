@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use axle_config::{
     Access, Affected, Age, CacheMode, Check, Ci, Concurrency, Config, Continue, Contributed, Error,
-    Expanded, Pattern, PluginEntry, Project, ReleaseGroup, ReleaseMode, Scope, Size, Source,
+    Expanded, Pattern, PluginEntry, Pool, Project, ReleaseGroup, ReleaseMode, Scope, Size, Source,
     Timeout, VersionSource, read_ci, read_projects, read_root, schema,
 };
 use axle_test_utils::repo;
@@ -83,6 +83,13 @@ after = ["node publish.mjs"]
 machines = 3
 branches = ["main", "release/*"]
 pullRequests = false
+
+[ci.pools.heavy]
+machines = 2
+size = "xlarge"
+tasks = ["build"]
+
+[ci.pools.spare]
 "#;
 
 fn read(root: &Path, folders: &[&str]) -> Result<Config, Error> {
@@ -1076,6 +1083,22 @@ fn reads_the_ci_section_of_the_root_file_alone() {
             machines: 3,
             branches: vec!["main".to_owned(), "release/*".to_owned()],
             pull_requests: false,
+            pools: vec![
+                Pool {
+                    name: "heavy".to_owned(),
+                    machines: 2,
+                    size: Some("xlarge".to_owned()),
+                    image: None,
+                    tasks: vec!["build".to_owned()],
+                },
+                Pool {
+                    name: "spare".to_owned(),
+                    machines: 1,
+                    size: None,
+                    image: None,
+                    tasks: Vec::new(),
+                },
+            ],
         })
     );
     let short = repo(&[(
@@ -1096,6 +1119,7 @@ fn reads_the_ci_section_of_the_root_file_alone() {
             machines: 1,
             branches: Vec::new(),
             pull_requests: true,
+            pools: Vec::new(),
         })
     );
     let none = repo(&[("axle.toml", "[hooks]\nbefore = []\n")]);

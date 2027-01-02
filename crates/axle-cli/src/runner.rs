@@ -21,6 +21,7 @@ use sysinfo::System;
 
 use crate::arguments::RunnerOptions;
 use crate::builds::{self, TRIES};
+use crate::origin;
 use crate::output::counted;
 use crate::settings::{self, variable};
 
@@ -39,6 +40,9 @@ struct Job {
     key: String,
     clone: Option<String>,
     token: Option<String>,
+    cache: Option<String>,
+    repository: Option<String>,
+    only: Vec<String>,
     target: String,
     first: bool,
 }
@@ -107,6 +111,14 @@ impl Job {
             key: text(&body["key"])?,
             clone: text(&body["clone"]["url"]),
             token: text(&body["clone"]["token"]),
+            cache: text(&body["cacheToken"]),
+            repository: text(&body["repository"]),
+            only: body["only"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(text)
+                .collect(),
             target: text(&body["commit"])
                 .or_else(|| text(&body["branch"]))
                 .unwrap_or_else(|| "HEAD".to_owned()),
@@ -307,7 +319,13 @@ impl Runner<'_> {
             .env(builds::KEY, &job.key)
             .env(settings::REMOTE_URL, self.url)
             .env(settings::REMOTE_TEAM, self.team)
-            .env("CI", "true");
+            .env("CI", "true")
+            .envs(
+                job.cache
+                    .iter()
+                    .map(|token| (settings::REMOTE_TOKEN, token)),
+            )
+            .envs(job.repository.iter().map(|name| (origin::REPOSITORY, name)));
         Some(command)
     }
 
@@ -369,6 +387,13 @@ impl Runner<'_> {
             "tasks": ci.tasks.join(" "),
             "after": ci.after,
             "machines": ci.machines,
+            "pools": ci.pools.iter().map(|pool| json!({
+                "name": pool.name,
+                "machines": pool.machines,
+                "size": pool.size,
+                "image": pool.image,
+                "tasks": pool.tasks,
+            })).collect::<Vec<_>>(),
             "branches": ci.branches,
             "pullRequests": ci.pull_requests,
         });
@@ -433,7 +458,16 @@ impl Runner<'_> {
         );
         let shell = |line: &str| {
             let mut command = axle_run::shell(line, &[]);
-            command.current_dir(folder).env("CI", "true").envs(&ci.env);
+            command
+                .current_dir(folder)
+                .env("CI", "true")
+                .envs(
+                    job.cache
+                        .iter()
+                        .map(|token| (settings::REMOTE_TOKEN, token)),
+                )
+                .envs(job.repository.iter().map(|name| (origin::REPOSITORY, name)))
+                .envs(&ci.env);
             command
         };
         let command = |line: &str| log.ran(line, &mut shell(line));
@@ -459,7 +493,11 @@ impl Runner<'_> {
     }
 
     fn built(&self, job: &Job, folder: &Path, ci: &Ci, log: &Arc<Log>) -> bool {
-        let Some(mut agent) = self.axle(job, folder, &["agent"]) else {
+        let takes: Vec<&str> = ["agent", "--name", self.name]
+            .into_iter()
+            .chain(job.only.iter().flat_map(|task| ["--only", task.as_str()]))
+            .collect();
+        let Some(mut agent) = self.axle(job, folder, &takes) else {
             return false;
         };
         let Some(agent) = log.begin("axle agent", agent.envs(&ci.env)) else {

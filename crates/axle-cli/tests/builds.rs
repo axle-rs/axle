@@ -186,7 +186,17 @@ fn an_agent_runs_the_tasks_it_is_given_and_sends_their_results() {
     let dir = shop(&server.endpoint);
     let run = run(
         dir.path(),
-        &["agent", "--key", "nightly-3", "--name", "agent-one"],
+        &[
+            "agent",
+            "--key",
+            "nightly-3",
+            "--name",
+            "agent-one",
+            "--only",
+            "build",
+            "--only",
+            "test",
+        ],
     );
     assert!(run.status.success(), "{}", stderr(&run));
     let printed = stdout(&run);
@@ -200,7 +210,9 @@ fn an_agent_runs_the_tasks_it_is_given_and_sends_their_results() {
     assert_eq!(claimed.len(), 2);
     assert_eq!(
         claimed[0].body,
-        json!({ "protocol": 1, "key": "nightly-3", "agent": "agent-one" })
+        json!({
+            "protocol": 1, "key": "nightly-3", "agent": "agent-one", "only": ["build", "test"],
+        })
     );
     let finished = asked(&received, "POST", "/v1/builds/7/finished");
     assert_eq!(finished.len(), 1);

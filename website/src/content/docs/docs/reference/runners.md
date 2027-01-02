@@ -42,7 +42,7 @@ The runner keeps going until it's stopped, one job at a time. Start several on o
 4. It runs `axle agent`. On the build's first job it also runs `axle run <tasks> --distributed`, which hands the tasks to every machine's agent, and then each `after` command in order.
 5. It deletes the folder.
 
-The Axle commands get the build's key in `AXLE_BUILD_KEY`, the server's address and team and the runner's own token, and every command gets `CI=true`. A job passes when every step exits with `0`. Each job runs as the user who started the runner, so only run code you trust on a machine that holds anything else.
+The Axle commands get the build's key in `AXLE_BUILD_KEY` and the server's address and team, and every command gets `CI=true`, the runner's own token and the repository's name as the server knows it in `AXLE_REPOSITORY`. A job passes when every step exits with `0`. Each job runs as the user who started the runner, so only run code you trust on a machine that holds anything else.
 
 ## The protocol
 
@@ -77,11 +77,13 @@ A `404` with no error means the server doesn't hand out jobs.
     "commit": "9f2c1e7",
     "branch": "main",
     "pullRequest": null,
-    "first": true
+    "first": true,
+    "cacheToken": null,
+    "only": []
 }
 ```
 
-`clone.token`, when set, signs the clone in as `x-access-token`. Without it the runner clones with the machine's own Git credentials. `first` is `true` on the build's first job, whose machine sends the plan and starts the build, and `false` on the others. A new build has one job; the plan tells the server how many more to queue.
+`clone.token`, when set, signs the clone in as `x-access-token`. Without it the runner clones with the machine's own Git credentials. `first` is `true` on the build's first job, whose machine sends the plan and starts the build, and `false` on the others. A new build has one job; the plan tells the server how many more to queue. `cacheToken`, when set, is a token for this job alone: the runner gives it to the job's commands and tasks in place of its own, which lets a server keep what a pull request stores in the cache apart from the rest. `only` names the tasks this job's machine takes, as [`axle agent --only`](/docs/reference/distributed-builds/#running-agents) does, and is empty for a machine that takes any.
 
 ### Planning
 
@@ -97,12 +99,15 @@ The first job's runner sends what `[ci]` says before it runs anything from it:
     "tasks": "build test",
     "after": ["./scripts/publish-preview.sh"],
     "machines": 3,
+    "pools": [
+        { "name": "heavy", "machines": 2, "size": "xlarge", "image": null, "tasks": ["build"] }
+    ],
     "branches": ["main", "release/*"],
     "pullRequests": true
 }
 ```
 
-The answer is `{ "run": true }`, after which the server queues a job for each further machine, or `{ "run": false, "reason": "…" }` when the build shouldn't go on, such as a push to a branch that `branches` leaves out. The runner then prints the reason and finishes the job as `stopped`. A `400` means the server won't take the plan, and the job fails.
+The answer is `{ "run": true }`, after which the server queues a job for each further machine and for each machine of each pool, or `{ "run": false, "reason": "…" }` when the build shouldn't go on, such as a push to a branch that `branches` leaves out. The runner then prints the reason and finishes the job as `stopped`. A `400` means the server won't take the plan, and the job fails.
 
 ### Surveying
 

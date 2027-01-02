@@ -472,6 +472,31 @@ pub(crate) struct CiFile {
     pub(crate) branches: Vec<String>,
     #[schemars(description = "Whether pull requests start a build. On by default.")]
     pub(crate) pull_requests: Option<bool>,
+    #[serde(default)]
+    #[schemars(
+        description = "More machines of another kind, by name: how many, their size and image, and the tasks they take."
+    )]
+    pub(crate) pools: BTreeMap<String, CiPoolFile>,
+}
+
+#[derive(Debug, Default, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct CiPoolFile {
+    #[schemars(description = "How many machines the pool adds to a build. 1 by default.")]
+    pub(crate) machines: Option<u32>,
+    #[schemars(
+        description = "How large the pool's hosted machines are: small, medium, large or xlarge. The size of [ci] by default."
+    )]
+    pub(crate) size: Option<String>,
+    #[schemars(
+        description = "The name of the image the pool's hosted machines start from. The image of [ci] by default."
+    )]
+    pub(crate) image: Option<String>,
+    #[serde(default)]
+    #[schemars(
+        description = "The tasks the pool's machines take, by name, such as build. Without it, they take any task."
+    )]
+    pub(crate) tasks: Vec<String>,
 }
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]

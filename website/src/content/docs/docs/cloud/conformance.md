@@ -106,4 +106,4 @@ Click a project to open its details: its folder, its tags, what it depends on, w
 - Pick another project under **Path to**, which lights the shortest chain of dependencies between the two.
 - **Hide** it. A button above the picture brings hidden projects back.
 
-Group, next to the repository filter, switches between one box for each repository and one for each top folder in it, such as `apps` and `packages`.
+Group, next to the repository filter, switches between one box for each repository and one for each top folder in it, such as `apps` and `packages`. The download button saves what the picture shows as an SVG file.

@@ -32,6 +32,7 @@ struct Agent<'a> {
     key: &'a str,
     name: &'a str,
     wait: Duration,
+    only: &'a [String],
 }
 
 struct Ran {
@@ -256,7 +257,9 @@ impl Agent<'_> {
 
     fn work(&self) -> Result<(usize, String), Failed> {
         let began = Instant::now();
-        let claim = json!({ "protocol": PROTOCOL, "key": self.key, "agent": self.name });
+        let claim = json!({
+            "protocol": PROTOCOL, "key": self.key, "agent": self.name, "only": self.only,
+        });
         let (mut ran, mut failures) = (0, 0);
         loop {
             let answer = match self.server.send_json("builds/claim", &claim) {
@@ -324,6 +327,7 @@ fn joined(options: &AgentOptions) -> Result<String, Failed> {
         key: &key,
         name: &name,
         wait: Duration::from_secs(options.wait),
+        only: &options.only,
     };
     axle_ui::line(&format!(
         "Agent {BOLD}{name}{BOLD:#} is waiting for the build {BOLD}{key}{BOLD:#}."

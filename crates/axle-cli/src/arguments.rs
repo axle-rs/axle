@@ -573,6 +573,12 @@ pub(crate) struct AgentOptions {
         help = "How long to wait for the build to start"
     )]
     pub(crate) wait: u64,
+    #[arg(
+        long,
+        value_name = "TASK",
+        help = "Take only tasks with this name, such as build; repeat it for more. Any task by default"
+    )]
+    pub(crate) only: Vec<String>,
 }
 
 #[derive(Args)]

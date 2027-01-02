@@ -5,7 +5,7 @@ description: Spread one run over several CI jobs that pull tasks from a server o
 
 ```sh
 axle run <task>... --distributed [--build-key <key>] [--split <count>] [options]
-axle agent [--key <key>] [--name <name>] [--parallel <count>] [--wait <seconds>]
+axle agent [--key <key>] [--name <name>] [--parallel <count>] [--wait <seconds>] [--only <task>]...
 ```
 
 A distributed build spreads one run over several CI jobs. One job starts the build with `axle run --distributed`: it works out the tasks, sends the list to a server, and prints each task's output as it comes in. The other jobs run `axle agent`: each asks the server for a task that's ready, runs it, and asks again until none are left.
@@ -59,6 +59,7 @@ An agent waits for the build to start, for 10 minutes unless `--wait` gives anot
 | `--name <name>`      | the name its tasks are listed under, by default the CI runner's name |
 | `--parallel <count>` | how many tasks it runs at once, `1` by default                       |
 | `--wait <seconds>`   | how long it waits for the build to start, `600` by default           |
+| `--only <task>`      | take only tasks with this name, such as `build`; repeat it for more  |
 
 Each task runs as `axle run <package>#<task>` in the agent's checkout, with `--shard` for a piece of a split task, so its inputs, environment and caching are what they'd be in any run. An agent that stops answering, such as a CI job that was cancelled, loses its task after 90 seconds, and another agent runs it.
 

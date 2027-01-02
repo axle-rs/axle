@@ -162,6 +162,7 @@ fn a_runner_checks_the_code_out_sets_it_up_and_runs_the_build() {
     assert_eq!(started.len(), 1);
     assert_eq!(started[0].body["key"], "ci-0a1b");
     assert_eq!(started[0].body["command"], "axle run build");
+    assert_eq!(started[0].body["repository"], "acme/shop");
     assert_eq!(
         asked(&received, "/v1/builds/claim")[0].body["key"],
         "ci-0a1b"
@@ -207,6 +208,7 @@ fn a_runner_checks_the_code_out_sets_it_up_and_runs_the_build() {
             "tasks": "build",
             "after": ["node -e \"console.log('published')\""],
             "machines": 2,
+            "pools": [],
             "branches": ["main"],
             "pullRequests": true,
         })
@@ -466,4 +468,50 @@ fn a_runner_needs_a_server_that_takes_its_token() {
         "{}",
         stderr(&refused)
     );
+}
+
+#[test]
+fn a_job_with_a_token_of_its_own_uses_it_for_the_cache() {
+    let source = shop(&ci(
+        "node -e \"console.log('token: ' + process.env.AXLE_REMOTE_CACHE_TOKEN)\"",
+        "node -e \"console.log('published')\"",
+    ));
+    let mut job = job(source.path(), true);
+    job["cacheToken"] = json!("only for this job");
+    let server = pipeline(job, json!({ "stop": false }));
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    let printed = printed(&received);
+    assert!(
+        printed.contains(&"token: only for this job".to_owned()),
+        "{printed:?}"
+    );
+    let started = asked(&received, "/v1/builds?");
+    let sent = |request: &Received| {
+        request.headers.iter().any(|(name, value)| {
+            name.eq_ignore_ascii_case("authorization") && value == "Bearer only for this job"
+        })
+    };
+    assert!(sent(started[0]), "{:?}", started[0].headers);
+    assert!(!sent(asked(&received, "/v1/jobs/5/finished")[0]));
+}
+
+#[test]
+fn a_job_of_a_pool_takes_only_the_tasks_its_pool_names() {
+    let source = shop(&ci(
+        "node -e \"console.log('set up')\"",
+        "node -e \"console.log('published')\"",
+    ));
+    let mut job = job(source.path(), true);
+    job["only"] = json!(["build"]);
+    let server = pipeline(job, json!({ "stop": false }));
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    let claimed = asked(&received, "/v1/builds/claim");
+    assert_eq!(claimed[0].body["agent"], "box-1");
+    assert_eq!(claimed[0].body["only"], json!(["build"]));
 }

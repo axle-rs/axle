@@ -14,6 +14,8 @@ Axle Cloud charges per CI run and machine minute, never per person. Runs on your
 
 The Billing page shows the allowance and both prices. On the free plan, CI reports stop being taken once the month's runs are used and builds stop starting once its machine minutes are used. The cache keeps working throughout.
 
+A minute on a hosted machine counts by the machine's size: half a minute on a small one, one on a medium one, two on a large one and four on an extra large one. A machine of your own always counts one.
+
 ## Upgrade
 
 An owner picks Upgrade to Team and saves a card on Stripe's page. Nothing is charged then. The Team plan starts once Stripe confirms the card, usually within a minute.

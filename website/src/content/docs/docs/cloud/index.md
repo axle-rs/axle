@@ -20,6 +20,7 @@ After those two commands every `axle run` reads and writes the shared cache, and
 | [Runs and insights](/docs/cloud/runs/)          | Every run with its tasks, logs and timings, and how the cache does over time  |
 | [Builds](/docs/cloud/builds/)                   | Distributed builds: start one, watch its logs, stop it or run it again        |
 | [Cache](/docs/cloud/cache/)                     | What is stored, how often it is used, and how to clear it                     |
+| [Footprints](/docs/cloud/footprints/)           | Hash each task from the files it reads on CI                                  |
 | [Access tokens](/docs/cloud/tokens/)            | What machines and CI use to reach the cache                                   |
 | [Trusted CI](/docs/cloud/trusted-ci/)           | CI that proves who it is, so no token sits in its secrets                     |
 | [Members and roles](/docs/cloud/members/)       | Who can open the organization, and what each person can change                |

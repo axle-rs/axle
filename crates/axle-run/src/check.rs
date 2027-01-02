@@ -21,6 +21,10 @@ pub trait Inputs: Send + Sync + fmt::Debug {
     fn trial(&self, place: usize) -> Option<Box<dyn Trial + '_>>;
 }
 
+pub trait Reads: Send + Sync + fmt::Debug {
+    fn seen(&self, place: usize, read: &BTreeSet<PathBuf>, since: SystemTime);
+}
+
 pub trait Trial {
     fn copy(&mut self) -> io::Result<PathBuf>;
 

@@ -8,6 +8,7 @@ mod cache;
 mod create;
 mod daemon;
 mod docs;
+mod footprints;
 mod generate;
 mod graph;
 #[cfg(windows)]

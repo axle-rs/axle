@@ -268,6 +268,7 @@ pub(crate) fn caching(caching: &Caching, config: &Config) -> Result<Settings, Fa
                 .map_or_else(|| Limits::default().size, |found| found.size.value.0),
         },
         folder: folder.map(|found| found.folder),
+        footprints: None,
     })
 }
 

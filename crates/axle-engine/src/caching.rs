@@ -1,20 +1,23 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
 
 use axle_cache::{Cache, Entry, Keys, Limits, Mode, Outputs, Remote, Snapshot, Stored, Watch};
 use axle_config::{Config, FROM_ROOT, Source, Sourced};
 use axle_frameworks::Framework;
-use axle_hash::{Context, Extra, Hash, Inputs, Lockfile, Pending, Reader, Runtime};
+use axle_hash::{
+    Context, Extra, Files, Footprint, Hash, Inputs, Lockfile, Pending, Reader, Runtime,
+};
 use axle_repository::Workspace;
 use axle_run::{CacheSource, Checked, Line, Notice, Saved};
 use axle_task_graph::{Plan, ROOT, Request, Task, TaskKind};
 
 use crate::edits::GITIGNORE;
 use crate::failed::Failed;
+use crate::footprints::Footprints;
 use crate::{commands, compare};
 
 const PATIENCE: Duration = Duration::from_secs(30);
@@ -74,6 +77,7 @@ pub struct Settings {
     pub folder: Option<Sourced<PathBuf>>,
     pub limits: Limits,
     pub remote: Option<RemoteSettings>,
+    pub footprints: Option<BTreeMap<String, Footprint>>,
 }
 
 #[derive(Debug, Clone)]
@@ -94,6 +98,7 @@ pub struct Prepared {
     pub environments: Option<Vec<Vec<(String, String)>>>,
     pub left_out: Vec<Vec<String>>,
     pub warnings: Vec<Notice>,
+    pub footprints: Option<Arc<Footprints>>,
     pub(crate) known: HashMap<String, Hash>,
     pub(crate) reader: Option<Reader>,
 }
@@ -120,6 +125,7 @@ pub struct Hook {
     snapshots: Mutex<Vec<Option<Snapshot>>>,
     known: Mutex<HashMap<String, Hash>>,
     reader: Option<Reader>,
+    footprints: Option<Arc<Footprints>>,
 }
 
 pub fn open(settings: &Settings) -> Result<Option<Cache>, Notice> {
@@ -443,9 +449,16 @@ pub fn prepare(
         }),
         runtime: &runtime,
         arguments,
+        footprints: settings.footprints.as_ref(),
     };
     let extras = sources.extras(hashed_plan, settings.strict)?;
-    let found = axle_hash::inputs(&context, hashed_plan, &extras).map_err(Failed::from)?;
+    let found = axle_hash::footprinted(&context, hashed_plan, &extras).map_err(Failed::from)?;
+    let mut declared = by_id(hashed_plan, found.declared);
+    let found = found.inputs;
+    let mut footprints = settings
+        .footprints
+        .as_ref()
+        .map(|_| Footprints::new(&workspace.root, hashable(&files, &context)));
     let mut pending = by_id(hashed_plan, axle_hash::pending(hashed_plan));
     prepared.reader = Some(files.reader());
     let mut by_task = by_id(hashed_plan, found);
@@ -475,6 +488,9 @@ pub fn prepare(
                 .collect(),
         );
         environments.push(passed);
+        if let Some(footprints) = &mut footprints {
+            footprints.follow(&id, by_task.get(&id).zip(declared.remove(&id)));
+        }
         let found = (by_task.remove(&id), pending.remove(&id));
         prepared
             .tasks
@@ -486,7 +502,29 @@ pub fn prepare(
         _ => None,
     };
     prepared.cache = cache;
+    prepared.footprints = footprints.map(Arc::new);
     Ok(prepared)
+}
+
+fn hashable(files: &Files, context: &Context<'_>) -> HashSet<String> {
+    let read = context
+        .lockfile
+        .filter(|lockfile| lockfile.uses.is_some())
+        .map(|lockfile| lockfile.file);
+    files
+        .entries()
+        .iter()
+        .map(|(path, _)| path.as_str())
+        .filter(|path| {
+            Some(*path) != read
+                && !context
+                    .workspace
+                    .plugin_lockfiles
+                    .iter()
+                    .any(|lockfile| lockfile.file == *path)
+        })
+        .map(str::to_owned)
+        .collect()
 }
 
 fn environment() -> Vec<(String, String)> {
@@ -608,6 +646,7 @@ impl Hook {
             snapshots: Mutex::new((0..count).map(|_| None).collect()),
             known: Mutex::new(std::mem::take(&mut prepared.known)),
             reader: prepared.reader,
+            footprints: prepared.footprints.clone(),
         }
     }
 
@@ -624,6 +663,10 @@ impl Hook {
 
     pub const fn cache(&self) -> Option<&Cache> {
         self.cache.as_ref()
+    }
+
+    pub fn footprints(&self) -> Option<&Footprints> {
+        self.footprints.as_deref()
     }
 
     pub fn finish(&self) -> Vec<Notice> {
@@ -758,6 +801,13 @@ impl axle_run::Cache for Hook {
         let Some(cache) = &self.cache else {
             return Saved::default();
         };
+        if self
+            .footprints
+            .as_ref()
+            .is_some_and(|footprints| !footprints.stores(place))
+        {
+            return Saved::default();
+        }
         let task = &self.tasks[place];
         let Some(inputs) = task.inputs() else {
             return Saved::default();

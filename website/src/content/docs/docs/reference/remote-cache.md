@@ -231,6 +231,26 @@ With `logs = true` as well, or `AXLE_REMOTE_CACHE_LOGS=true`, each task in the r
 
 A report carries up to 1 MB of output, failed tasks first; tasks past that go without the two fields. Output can hold secrets that a task prints, so turn this on only for a server you trust with them. It does nothing without `reports`.
 
+## Footprints
+
+A server can keep each task's footprint: the files of the repository the task read when it ran. Axle then hashes the task from that list instead of from all its declared [inputs](/docs/reference/configuration/#inputs). `axle-server` doesn't keep footprints; [Axle Cloud](/docs/cloud/footprints/) does, for repositories that switch them on.
+
+This happens only in CI on Linux, where Axle can follow the files a task opens, and only with a remote cache at an `http://` or `https://` address that runs may read.
+
+Before hashing, Axle sends `POST /v1/footprints/wanted?team=<team>` with the `repository`'s name and the ids of the `tasks` it is about to run. A `200` answer holds `footprints`, an object from task id to:
+
+| Field   | Meaning                                                                             |
+| ------- | ----------------------------------------------------------------------------------- |
+| `key`   | which command the footprint belongs to: a hash of the command, arguments and system |
+| `read`  | the files the task read, from the repository's root                                 |
+| `known` | the files the task declared when it was followed, read or not                       |
+
+Any other answer means no footprints, and Axle hashes every task from its declared inputs.
+
+With a `200` answer, a task whose `key` matches is hashed from its declared files that are in `read` or missing from `known`, every `package.json` and `axle.toml` among them, and the other files in `read`. Each task that really runs is followed, and when the run ends Axle sends `POST /v1/footprints?team=<team>` with the `repository` and the `footprints` it recorded, in the same shape. That needs a token that may write. Lists that [can't be sent](/docs/messages/footprints-not-sent/) are a warning.
+
+A followed task that read a file its hash didn't cover isn't stored in the cache on that run.
+
 ## The HTTP API
 
 Any server that answers these requests works as a remote cache. Every request but `health` carries `Authorization: Bearer <token>`, and `team` defaults to `default`.

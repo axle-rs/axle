@@ -151,6 +151,7 @@ export default defineConfig({
                         'docs/cloud/ci',
                         'docs/cloud/conformance',
                         'docs/cloud/cache',
+                        'docs/cloud/footprints',
                         'docs/cloud/tokens',
                         'docs/cloud/trusted-ci',
                         'docs/cloud/members',

@@ -11,7 +11,7 @@ use axle_task_graph::{Plan, TaskKind};
 
 use super::batch::{self, Job, Member};
 use super::cache::{Cache, Notice};
-use super::check::{self, Again, CheckInputs};
+use super::check::{self, Again, CheckInputs, Reads};
 use super::event::{InputProblem, Skipped};
 use super::launcher;
 use super::process::{self, INTERRUPTED, KILLED, Log, Lookup, Message, RUNNING, TERMINATED, Way};
@@ -416,11 +416,12 @@ impl<'a> Scheduler<'a, '_> {
             limit: task.config.timeout().filter(|_| ends),
             interactive: task.config.interactive(),
             #[cfg(target_os = "linux")]
-            trace: self
-                .options
-                .check_inputs
-                .as_ref()
-                .is_some_and(|check| !check.sandbox),
+            trace: self.options.reads.is_some()
+                || self
+                    .options
+                    .check_inputs
+                    .as_ref()
+                    .is_some_and(|check| !check.sandbox),
             terminal: self.consoles.get(place).cloned(),
             strict: self.options.strict_environment.is_some(),
             #[cfg(windows)]
@@ -445,6 +446,7 @@ impl<'a> Scheduler<'a, '_> {
             commands,
             way,
             again,
+            reads: self.options.reads.clone(),
         };
         thread::spawn(move || {
             work(
@@ -691,6 +693,7 @@ struct Launched {
     commands: Vec<Command>,
     way: Way,
     again: Option<Again>,
+    reads: Option<Arc<dyn Reads>>,
 }
 
 fn attempts(
@@ -782,6 +785,7 @@ fn work(
         commands,
         way,
         again,
+        reads,
     } = launched;
     let trial = again
         .zip(check)
@@ -808,6 +812,9 @@ fn work(
     }
     if report_inputs(place, check, exit_code, found, messages) {
         exit_code = 1;
+    }
+    if let (Some(reads), Some(read), 0) = (reads, &ended.read, exit_code) {
+        reads.seen(place, read, since);
     }
     if exit_code == 0
         && stop.load(Ordering::Relaxed) == RUNNING

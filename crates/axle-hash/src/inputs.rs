@@ -17,6 +17,8 @@ use crate::files::{FileId, Files, Reader, hex, produced};
 #[serde(try_from = "String", into = "String")]
 pub struct Hash(String);
 
+const ALWAYS: [&str; 2] = ["package.json", "axle.toml"];
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Runtime {
@@ -63,6 +65,19 @@ pub struct Extra {
     pub commands: BTreeMap<String, String>,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Footprint {
+    pub key: String,
+    pub read: BTreeSet<String>,
+    pub known: BTreeSet<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Declared {
+    pub files: BTreeSet<String>,
+    pub narrowed: bool,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Context<'a> {
     pub workspace: &'a Workspace,
@@ -70,6 +85,7 @@ pub struct Context<'a> {
     pub lockfile: Option<Lockfile<'a>>,
     pub runtime: &'a Runtime,
     pub arguments: &'a [String],
+    pub footprints: Option<&'a BTreeMap<String, Footprint>>,
 }
 
 impl Hash {
@@ -275,6 +291,34 @@ impl<'a> Sources<'a> {
         }
         (collect(chosen), used)
     }
+
+    fn narrow(&self, footprint: &Footprint, files: &mut BTreeMap<String, FileId>) {
+        files.retain(|path, _| {
+            footprint.read.contains(path)
+                || !footprint.known.contains(path)
+                || ALWAYS.contains(&path.rsplit('/').next().unwrap_or(path))
+        });
+        for (position, (path, id)) in self.context.files.entries().iter().enumerate() {
+            if footprint.read.contains(path.as_str()) && !self.lockfiles.contains(&position) {
+                files
+                    .entry(path.as_str().to_owned())
+                    .or_insert_with(|| id.clone());
+            }
+        }
+    }
+}
+
+#[must_use]
+pub fn footprint_key(inputs: &Inputs) -> String {
+    digest(
+        &serde_json::json!([
+            inputs.command,
+            inputs.variant,
+            inputs.arguments,
+            inputs.runtime.os
+        ])
+        .to_string(),
+    )
 }
 
 pub fn inputs(
@@ -282,18 +326,55 @@ pub fn inputs(
     plan: &Plan,
     extras: &[Extra],
 ) -> Result<Vec<Option<Inputs>>, Error> {
+    footprinted(context, plan, extras).map(|found| found.inputs)
+}
+
+#[derive(Debug)]
+pub struct Footprinted {
+    pub inputs: Vec<Option<Inputs>>,
+    pub declared: Vec<Option<Declared>>,
+}
+
+pub fn footprinted(
+    context: &Context<'_>,
+    plan: &Plan,
+    extras: &[Extra],
+) -> Result<Footprinted, Error> {
     let sources = Sources::new(context, plan.global.as_ref());
     let pending = pending(plan);
     let reader = context.files.reader();
     let mut found: Vec<Option<Inputs>> = Vec::with_capacity(plan.tasks.len());
     let mut hashes: Vec<Option<Hash>> = Vec::with_capacity(plan.tasks.len());
+    let mut declared: Vec<Option<Declared>> = Vec::with_capacity(plan.tasks.len());
     for (place, task) in plan.tasks.iter().enumerate() {
         if task.kind == TaskKind::LongRunning {
             found.push(None);
             hashes.push(None);
+            declared.push(None);
             continue;
         }
         let (mut files, uses) = sources.gather(task);
+        let recorded = context
+            .footprints
+            .and_then(|footprints| footprints.get(&task.id.to_string()))
+            .filter(|_| pending[place].is_none())
+            .filter(|footprint| {
+                let shape = task_inputs(
+                    context,
+                    task,
+                    &Extra::default(),
+                    (BTreeMap::new(), BTreeSet::new()),
+                    BTreeMap::new(),
+                );
+                footprint.key == footprint_key(&shape)
+            });
+        declared.push(context.footprints.map(|_| Declared {
+            files: files.keys().cloned().collect(),
+            narrowed: recorded.is_some(),
+        }));
+        if let Some(footprint) = recorded {
+            sources.narrow(footprint, &mut files);
+        }
         leave_out_outputs(context.files, task, &mut files);
         let extra = extras.get(place).cloned().unwrap_or_default();
         for path in &extra.files {
@@ -317,7 +398,10 @@ pub fn inputs(
         hashes.push(pending[place].is_none().then(|| inputs.hash()));
         found.push(Some(inputs));
     }
-    Ok(found)
+    Ok(Footprinted {
+        inputs: found,
+        declared,
+    })
 }
 
 fn leave_out_outputs(files: &Files, task: &Task, chosen: &mut BTreeMap<String, FileId>) {

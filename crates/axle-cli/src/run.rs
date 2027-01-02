@@ -31,6 +31,7 @@ use serde_json::json;
 
 use crate::arguments::{DryFormat, RunOptions};
 use crate::builds;
+use crate::footprints;
 use crate::output::{counted, joined_or};
 use crate::report::{self, Ran};
 use crate::repository::{self, Plugins};
@@ -253,7 +254,9 @@ fn prepare(options: &RunOptions) -> Result<ExitCode, Failed> {
     let (workspace, config) = repository::configured(Plugins::Required)?;
     let json = options.json || matches!(options.dry, Some(DryFormat::Json));
     let (request, plan) = planned(options, &workspace, &config, json, None)?;
-    let chosen = settings::run(options, &config)?;
+    let mut chosen = settings::run(options, &config)?;
+    chosen.caching.footprints =
+        footprints::wanted(&workspace, &plan, chosen.caching.remote.as_ref());
     let mut prepared = caching::prepare(
         &workspace,
         &config,
@@ -410,6 +413,10 @@ pub(crate) fn run_options(
         strict_environment: prepared.environments.take(),
         cache: Some(Arc::<Hook>::clone(&hook)),
         check_inputs,
+        reads: prepared
+            .footprints
+            .clone()
+            .map(|footprints| footprints as Arc<dyn axle_run::Reads>),
         terminal: None,
         inherited_tasks: launch.inherited,
         batchers: launch.batchers,
@@ -730,7 +737,7 @@ fn execute(
     if let Report::Tui(tui) = std::mem::replace(&mut reporter.report, Report::Text(printer)) {
         closed(tui, &mut reporter.report);
     }
-    for notice in cache_notices(finish) {
+    for notice in cache_notices(workspace, finish) {
         warn(options.json, &notice);
     }
     let hint = hint(options, &reporter.mentioned.found, names);
@@ -793,8 +800,15 @@ fn saved(
     profiled.into_iter().chain(logged).collect()
 }
 
-fn cache_notices(finish: &Finish<'_>) -> Vec<Notice> {
+fn cache_notices(workspace: &Workspace, finish: &Finish<'_>) -> Vec<Notice> {
     let mut notices = finish.hook.finish();
+    notices.extend(
+        finish
+            .hook
+            .footprints()
+            .zip(finish.chosen.caching.remote.as_ref())
+            .and_then(|(recorded, remote)| footprints::send(workspace, recorded, remote)),
+    );
     notices.extend(
         finish
             .hook

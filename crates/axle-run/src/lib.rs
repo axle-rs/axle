@@ -21,7 +21,7 @@ use axle_task_graph::{Plan, TaskId};
 
 pub use batch::{Batcher, Job};
 pub use cache::{Cache, Checked, Line, Notice, Saved, Stored};
-pub use check::{CheckInputs, Inputs, Trial};
+pub use check::{CheckInputs, Inputs, Reads, Trial};
 pub use event::{
     CacheSource, Event, InputProblem, Numbered, Observer, PROTOCOL, Skipped, Status, Stream, schema,
 };
@@ -43,6 +43,7 @@ pub struct Options {
     pub strict_environment: Option<Vec<Vec<(String, String)>>>,
     pub cache: Option<Arc<dyn Cache>>,
     pub check_inputs: Option<CheckInputs>,
+    pub reads: Option<Arc<dyn Reads>>,
     pub terminal: Option<Size>,
     pub inherited_tasks: Vec<String>,
     pub batchers: BTreeMap<String, Arc<dyn Batcher>>,

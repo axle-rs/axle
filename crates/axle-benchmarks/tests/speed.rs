@@ -169,6 +169,7 @@ fn adds_under_5_ms_to_each_task() {
         strict_environment: None,
         cache: None,
         check_inputs: None,
+        reads: None,
         terminal: None,
         inherited_tasks: Vec::new(),
         batchers: BTreeMap::new(),

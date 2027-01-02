@@ -109,6 +109,7 @@ fn options(dir: &TempDir, concurrency: usize) -> Options {
         strict_environment: None,
         cache: None,
         check_inputs: None,
+        reads: None,
         terminal: None,
         inherited_tasks: Vec::new(),
         batchers: BTreeMap::new(),

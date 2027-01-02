@@ -4,8 +4,8 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use axle_hash::{
-    Change, Context, Difference, Extra, Hash, Inputs, Lockfile, Runtime, differences, files,
-    inputs, node_version, produced,
+    Change, Context, Difference, Extra, Footprint, Hash, Inputs, Lockfile, Runtime, differences,
+    files, footprint_key, footprinted, inputs, node_version, produced,
 };
 use axle_paths::RelativePath;
 use axle_repository::{Kind, Package, PackageKind, PackageManager, Workspace};
@@ -70,6 +70,7 @@ struct Setup<'a> {
     commands: BTreeMap<String, String>,
     variant: Option<&'a str>,
     resolved: &'a [&'a str],
+    footprints: Option<&'a BTreeMap<String, Footprint>>,
 }
 
 impl Default for Setup<'_> {
@@ -83,6 +84,7 @@ impl Default for Setup<'_> {
             commands: BTreeMap::new(),
             variant: None,
             resolved: &[],
+            footprints: None,
         }
     }
 }
@@ -110,6 +112,7 @@ fn computed(root: &Path, setup: &Setup<'_>) -> HashMap<String, Option<Inputs>> {
         lockfile: setup.lockfile,
         runtime: &setup.runtime,
         arguments: &setup.arguments,
+        footprints: setup.footprints,
     };
     let extras = vec![
         Extra {
@@ -884,4 +887,135 @@ fn reads_only_a_well_formed_hash() {
         );
         assert_eq!(Hash::parse(&bad), None, "{bad}");
     }
+}
+
+fn web_footprint(root: &Path, read: &[&str]) -> BTreeMap<String, Footprint> {
+    let declared = computed(root, &Setup::default())
+        .remove("web#build")
+        .flatten()
+        .expect("web#build has inputs");
+    BTreeMap::from([(
+        "web#build".to_owned(),
+        Footprint {
+            key: footprint_key(&declared),
+            read: read.iter().map(|file| (*file).to_owned()).collect(),
+            known: declared.files.into_keys().collect(),
+        },
+    )])
+}
+
+fn after_writing_with(
+    dir: &TempDir,
+    footprints: &BTreeMap<String, Footprint>,
+    files: &[(&str, &str)],
+) -> Vec<String> {
+    let setup = Setup {
+        footprints: Some(footprints),
+        ..Setup::default()
+    };
+    let before = hashes(dir.path(), &setup);
+    write(dir.path(), files);
+    changed(&before, &hashes(dir.path(), &setup))
+}
+
+#[test]
+fn follows_the_files_a_task_read_instead_of_all_it_declares() {
+    let dir = git_repo(&FILES);
+    let footprints = web_footprint(
+        dir.path(),
+        &["packages/web/src/c.ts", "packages/other/x.ts"],
+    );
+    assert_eq!(
+        after_writing_with(&dir, &footprints, &[("packages/ui/src/b.ts", "changed")]),
+        NONE
+    );
+    assert_eq!(
+        after_writing_with(&dir, &footprints, &[("packages/web/src/c.ts", "changed")]),
+        ["web#build"]
+    );
+    assert_eq!(
+        after_writing_with(&dir, &footprints, &[("packages/other/x.ts", "changed")]),
+        ["other#build", "web#build"]
+    );
+    assert_eq!(
+        after_writing_with(
+            &dir,
+            &footprints,
+            &[(
+                "packages/ui/package.json",
+                r#"{ "name": "ui", "version": "2.0.0" }"#
+            )]
+        ),
+        ["web#build"]
+    );
+}
+
+#[test]
+fn counts_a_file_added_after_a_footprint_was_recorded() {
+    let dir = git_repo(&FILES);
+    let footprints = web_footprint(dir.path(), &["packages/web/src/c.ts"]);
+    assert_eq!(
+        after_writing_with(&dir, &footprints, &[("packages/ui/src/new.ts", "new")]),
+        ["web#build"]
+    );
+}
+
+#[test]
+fn leaves_a_footprint_recorded_for_another_command() {
+    let dir = git_repo(&FILES);
+    let mut footprints = web_footprint(dir.path(), &["packages/web/src/c.ts"]);
+    if let Some(footprint) = footprints.get_mut("web#build") {
+        footprint.key = "another".to_owned();
+    }
+    assert_eq!(
+        after_writing_with(&dir, &footprints, &[("packages/ui/src/b.ts", "changed")]),
+        ["web#build"]
+    );
+}
+
+#[test]
+fn says_what_a_task_declared_and_whether_its_footprint_was_used() {
+    let dir = git_repo(&FILES);
+    let footprints = web_footprint(dir.path(), &["packages/web/src/c.ts"]);
+    let workspace = workspace(dir.path(), &[]);
+    let request = Request {
+        tasks: vec!["build".to_owned()],
+        ..Request::default()
+    };
+    let folders: Vec<&str> = workspace
+        .packages
+        .iter()
+        .map(|package| package.path.as_str())
+        .collect();
+    let settings = axle_config::read_root(dir.path()).expect("the root settings are read");
+    let config =
+        axle_config::read_projects(dir.path(), settings, &folders).expect("the settings are read");
+    let plan = plan(&workspace, &config, &request).expect("the plan is made");
+    let files = files(dir.path()).expect("the files are hashed");
+    let runtime = Runtime::new("pnpm", None);
+    let context = Context {
+        workspace: &workspace,
+        files: &files,
+        lockfile: None,
+        runtime: &runtime,
+        arguments: &[],
+        footprints: Some(&footprints),
+    };
+    let found = footprinted(&context, &plan, &[]).expect("the inputs are found");
+    let place = plan
+        .tasks
+        .iter()
+        .position(|task| task.id.to_string() == "web#build")
+        .expect("web#build is planned");
+    let declared = found.declared[place]
+        .clone()
+        .expect("web#build declares files");
+    assert!(declared.narrowed);
+    assert!(declared.files.contains("packages/ui/src/b.ts"));
+    let kept = &found.inputs[place]
+        .as_ref()
+        .expect("web#build has inputs")
+        .files;
+    assert!(kept.contains_key("packages/web/src/c.ts"));
+    assert!(!kept.contains_key("packages/ui/src/b.ts"));
 }

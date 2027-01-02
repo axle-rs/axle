@@ -68,6 +68,7 @@ fn prepared(root: &Path) -> (Plan, Prepared) {
         folder: None,
         limits: Limits::default(),
         remote: None,
+        footprints: None,
     };
     let prepared = caching::prepare(&workspace, &config, &plan, &request, &[], &settings)
         .expect("the tasks are hashed");

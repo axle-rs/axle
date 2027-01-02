@@ -92,6 +92,16 @@ An entry is what Axle stores locally, a `tar.zst` file, wrapped as described und
 - **End to end:** two copies of a fixture in two folders, each with its own local cache and one shared remote: the first runs and uploads, the second gets every task from the remote cache.
 - **The server:** tokens and access, `413`, eviction, and health.
 
+## Footprints
+
+A server may keep, for each task of a repository, the files the task read when it last ran. In CI on Linux, where `axle-task-access` can follow a task with `ptrace`, Axle asks for them before hashing and hashes a task from that list instead of from all it declares.
+
+- **Narrowing:** `axle-hash` keeps a declared file when the footprint says it was read, or when the footprint didn't know the file, so a new file counts until a run shows otherwise. Every `package.json` and `axle.toml` stays, since the task's own process doesn't read what Axle reads for it. Files that were read but not declared are added.
+- **One command:** a footprint carries a key made of the command, variant, arguments and system. A footprint with another key is left alone.
+- **Recording:** `axle-engine` gives `axle-run` a `Reads` that takes what each passing task opened, keeps the files Axle hashes and the task didn't write, and the CLI sends them when the run ends.
+- **Staying correct:** a narrowed task that read a file outside its hash isn't stored. The server only adds to a footprint, so a file one branch reads stays in it for every branch.
+- **Where:** only with an `http` remote, only in CI, and only on Linux; elsewhere nothing is asked and nothing changes. `axle-server` answers `404`.
+
 ## Out of scope
 
 - A paid hosted cache. It would live in its own repository and speak the same API.

@@ -9,6 +9,7 @@ pub mod compare;
 pub mod create;
 pub mod edits;
 pub mod finish;
+pub mod footprints;
 pub mod generate;
 pub mod hooks;
 pub mod impact;

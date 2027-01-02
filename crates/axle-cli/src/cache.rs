@@ -46,6 +46,7 @@ fn open(found: &CacheFolder, write: bool) -> Result<Cache, Failed> {
         folder: Some(found.folder.clone()),
         limits: axle_cache::Limits::default(),
         remote: None,
+        footprints: None,
     };
     Cache::open(&caching::folder(&settings)?, settings.mode).map_err(Failed::from)
 }

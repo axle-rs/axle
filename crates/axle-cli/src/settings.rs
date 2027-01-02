@@ -19,6 +19,7 @@ use crate::arguments::{self, Caching, RunOptions};
 
 pub(crate) const REMOTE_URL: &str = "AXLE_REMOTE_CACHE_URL";
 pub(crate) const REMOTE_TOKEN: &str = "AXLE_REMOTE_CACHE_TOKEN";
+pub(crate) const REMOTE_TEAM: &str = "AXLE_REMOTE_CACHE_TEAM";
 const SIGNATURE_KEY: &str = "AXLE_REMOTE_CACHE_SIGNATURE_KEY";
 const ENCRYPTION_KEY: &str = "AXLE_REMOTE_CACHE_ENCRYPTION_KEY";
 pub(crate) const REPORTS: &str = "AXLE_REMOTE_CACHE_REPORTS";
@@ -432,7 +433,7 @@ pub(crate) fn cache_folder(config: &Config) -> Result<Option<CacheFolder>, Faile
 
 pub(crate) fn team(given: Option<String>, configured: Option<String>) -> Result<String, Failed> {
     let team = given
-        .or_else(|| variable("AXLE_REMOTE_CACHE_TEAM"))
+        .or_else(|| variable(REMOTE_TEAM))
         .or(configured)
         .unwrap_or_else(|| axle_cache::DEFAULT_TEAM.to_owned());
     if axle_cache::valid_team(&team) {

@@ -31,6 +31,7 @@ mod remote;
 mod report;
 mod repository;
 mod run;
+mod runner;
 mod settings;
 mod setup;
 mod show;
@@ -127,6 +128,7 @@ fn main() -> ExitCode {
         }
         Some(Command::Unlink) => remote::run_unlink(),
         Some(Command::Agent(options)) => agent::run(&options),
+        Some(Command::Runner(options)) => runner::run(&options),
         Some(Command::Docs { search, json }) => docs::run(&search, json),
         Some(Command::Info { json }) => info::run(json),
         Some(Command::Completion { shell }) => {

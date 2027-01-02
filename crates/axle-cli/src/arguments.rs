@@ -244,6 +244,10 @@ pub(crate) enum Command {
         about = "Run the tasks of a build that axle run --distributed started in another CI job"
     )]
     Agent(AgentOptions),
+    #[command(
+        about = "Take jobs from a server that runs pipelines: check the code out, set it up and run the build"
+    )]
+    Runner(RunnerOptions),
     #[command(about = "List the official and community plugins, and the ones this repository uses")]
     Plugins {
         #[arg(long, help = "Print the list as JSON, for other tools to read")]
@@ -569,6 +573,33 @@ pub(crate) struct AgentOptions {
         help = "How long to wait for the build to start"
     )]
     pub(crate) wait: u64,
+}
+
+#[derive(Args)]
+pub(crate) struct RunnerOptions {
+    #[arg(
+        long,
+        value_name = "URL",
+        help = "The address of the server that hands out jobs; defaults to AXLE_REMOTE_CACHE_URL"
+    )]
+    pub(crate) url: Option<String>,
+    #[arg(long, help = "The team on the server whose jobs to take")]
+    pub(crate) team: Option<String>,
+    #[arg(
+        long,
+        help = "The name this machine is listed under; defaults to its host name"
+    )]
+    pub(crate) name: Option<String>,
+    #[arg(
+        long,
+        value_name = "FOLDER",
+        help = "Where jobs are checked out; defaults to the system's temporary folder"
+    )]
+    pub(crate) dir: Option<PathBuf>,
+    #[arg(long, value_name = "ID", help = "Run this one job, then stop")]
+    pub(crate) job: Option<i64>,
+    #[arg(long, help = "Stop after one job")]
+    pub(crate) once: bool,
 }
 
 #[derive(Args)]

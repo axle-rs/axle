@@ -1,0 +1,100 @@
+---
+title: Runners
+description: Turn a machine into one that builds what a server queues, with axle runner, and the protocol the two speak.
+---
+
+```sh
+axle runner [--url <url>] [--team <team>] [--name <name>] [--dir <folder>] [--job <id>] [--once]
+```
+
+A runner is a machine that builds for a server. The server queues a job when code is pushed. `axle runner` asks for one, checks the code out, runs the setup command and then the build, and sends back what was printed. It then asks for the next job.
+
+A build that needs several machines is several jobs. The machine that takes the first job starts a [distributed build](/docs/reference/distributed-builds/), and all of them run its tasks as agents.
+
+## What it needs
+
+- A server that queues jobs, such as [Axle Cloud](/docs/cloud/pipelines/). The open-source `axle-server` stores cache entries only.
+- The server's address, from `--url` or `AXLE_REMOTE_CACHE_URL`, and a token that may write in `AXLE_REMOTE_CACHE_TOKEN`.
+- Git, and whatever the repository's setup command and tasks need, such as Node.js and a package manager.
+
+## Starting a runner
+
+```sh
+AXLE_REMOTE_CACHE_TOKEN=<token> axle runner --url https://cloud.example.com/o/acme
+```
+
+The runner keeps going until it's stopped, one job at a time. Start several on one machine, each with its own `--name`, to run several jobs at once.
+
+| Option   | What it does                                                                     |
+| -------- | -------------------------------------------------------------------------------- |
+| `--url`  | The server's address. Defaults to `AXLE_REMOTE_CACHE_URL`.                       |
+| `--team` | The team on the server whose jobs to take. Defaults to `AXLE_REMOTE_CACHE_TEAM`. |
+| `--name` | The name the machine is listed under. Defaults to its host name.                 |
+| `--dir`  | Where jobs are checked out. Defaults to the system's temporary folder.           |
+| `--once` | Stop after one job, for a machine that's thrown away after each build.           |
+| `--job`  | Run this one job, then stop. A server uses it for machines it starts itself.     |
+
+## What a job does
+
+1. It clones the repository into a new folder under `--dir` and checks out the job's commit, or the tip of its branch when the job names no commit.
+2. It runs the setup command in that folder, through the shell.
+3. It runs `axle agent`. On the build's first job it also runs `axle run <tasks> --distributed`, which hands the tasks to every machine's agent.
+4. It deletes the folder.
+
+The commands get the build's key in `AXLE_BUILD_KEY`, the server's address and team, the runner's own token, and `CI=true`. A job passes when every step exits with `0`. Each job runs as the user who started the runner, so only run code you trust on a machine that holds anything else.
+
+## The protocol
+
+Any server that answers these requests can hand jobs to runners. They sit beside the [remote cache's HTTP API](/docs/reference/remote-cache/#the-http-api) and the [build protocol](/docs/reference/distributed-builds/#the-protocol), with the same `Authorization: Bearer <token>` and `team`, and errors as `{ "error": "…" }`. Every request needs a token that may write. This is version `1`, which a claim carries as `protocol`.
+
+| Request                       | Answer                                                   |
+| ----------------------------- | -------------------------------------------------------- |
+| `POST /v1/runners/claim`      | `200` with a job, or with `{ "wait": true }`             |
+| `POST /v1/jobs/<id>/beat`     | `200` with `{ "stop" }`, or `409` when the job was taken |
+| `POST /v1/jobs/<id>/finished` | `204`, or `409` when the job was taken                   |
+
+A `404` with no error means the server doesn't hand out jobs.
+
+### Claiming
+
+```json
+{ "protocol": 1, "runner": "box-1", "version": "1.1.0", "system": "linux x86_64", "job": null }
+```
+
+`job` is `null` for any waiting job, or the id of the one job a runner was started for. The answer is `{ "wait": true }` when there's nothing to do, and the runner asks again five seconds later. Otherwise it's the job:
+
+```json
+{
+    "job": 41,
+    "build": 7,
+    "key": "ci-0a1b2c3d4e5f6071",
+    "url": "https://cloud.example.com/acme/builds/7",
+    "repository": "acme/shop",
+    "clone": { "url": "https://github.com/acme/shop", "token": null },
+    "commit": "9f2c1e7",
+    "branch": "main",
+    "pullRequest": null,
+    "setup": "pnpm install --frozen-lockfile",
+    "run": "build test"
+}
+```
+
+`clone.token`, when set, signs the clone in as `x-access-token`. Without it the runner clones with the machine's own Git credentials. `run` holds the tasks on the build's first job and is `null` on the others.
+
+### Beating
+
+While a job runs, the runner sends what was printed since its last beat, every two seconds while there's output and every thirty otherwise:
+
+```json
+{ "runner": "box-1", "lines": [{ "stream": "stdout", "line": "$ pnpm install", "atMs": 1400 }] }
+```
+
+`atMs` counts from the job's start. A server gives a job that sends no beat for 90 seconds up as failed. An answer of `{ "stop": true }`, or a `409`, tells the runner to end the job's commands.
+
+### Finishing
+
+```json
+{ "runner": "box-1", "status": "passed", "lines": [] }
+```
+
+`status` is `passed`, `failed` or `stopped`, and `lines` holds what was printed since the last beat.

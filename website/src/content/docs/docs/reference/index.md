@@ -14,6 +14,7 @@ description: Every axle command and the options that all of them share, such as 
 | [`axle exec <command>`](/docs/reference/exec/)                                      | runs any command in each package's folder                                                |
 | [`axle run <task> --distributed`](/docs/reference/distributed-builds/)              | starts a build whose tasks other CI jobs run                                             |
 | [`axle agent`](/docs/reference/distributed-builds/#running-agents)                  | runs the tasks of a build another CI job started                                         |
+| [`axle runner`](/docs/reference/runners/)                                           | builds what a server queues, on this machine                                             |
 | [`axle watch <task>`](/docs/reference/watch/)                                       | runs tasks, then runs again what each change affects                                     |
 | [`axle graph [<task>]`](/docs/reference/graph/)                                     | shows how packages depend on each other, or the order tasks run in                       |
 | [`axle graph --web`](/docs/reference/graph/#in-the-browser)                         | opens the graph as an interactive page in the browser                                    |

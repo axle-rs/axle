@@ -50,6 +50,6 @@ An owner or admin can stop a running build, which the Activity page records. Run
 - A build still running after a day is stopped.
 - With `--split <count>`, a task marked `split = true` is handed out as that many pieces, and the build's page shows it once with a switch between its pieces' logs.
 
-## Agent minutes
+## Machine minutes
 
-The time agents spend running tasks is counted in minutes, from when an agent takes a task to when it reports back. See [Billing and usage](/docs/cloud/billing/).
+The time machines spend running tasks is counted in minutes, from when one takes a task to when it reports back. See [Billing and usage](/docs/cloud/billing/).

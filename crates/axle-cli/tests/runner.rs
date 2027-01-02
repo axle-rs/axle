@@ -4,8 +4,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use axle_test_utils::{FakeCollector, Received, TempDir, axle, git_repo, repo, stderr, stdout};
 use serde_json::{Value, json};
 
-fn shop() -> TempDir {
+fn shop(ci: &str) -> TempDir {
     git_repo(&[
+        ("axle.toml", ci),
         (
             "package.json",
             r#"{ "name": "shop", "private": true, "workspaces": ["packages/*"], "packageManager": "npm@11.0.0" }"#,
@@ -18,7 +19,13 @@ fn shop() -> TempDir {
     ])
 }
 
-fn job(source: &Path, setup: &str) -> Value {
+fn ci(setup: &str, after: &str) -> String {
+    format!(
+        "[ci]\nsetup = '''{setup}'''\ntasks = [\"build\"]\nafter = ['''{after}''']\nmachines = 2\nbranches = [\"main\"]\n"
+    )
+}
+
+fn job(source: &Path, first: bool) -> Value {
     json!({
         "job": 5,
         "build": 7,
@@ -27,12 +34,15 @@ fn job(source: &Path, setup: &str) -> Value {
         "clone": { "url": source.display().to_string(), "token": null },
         "commit": null,
         "branch": null,
-        "setup": setup,
-        "run": "build",
+        "first": first,
     })
 }
 
 fn pipeline(job: Value, beat: Value) -> FakeCollector {
+    planned(job, beat, json!({ "run": true }))
+}
+
+fn planned(job: Value, beat: Value, plan: Value) -> FakeCollector {
     let (claims, tasks) = (AtomicUsize::new(0), AtomicUsize::new(0));
     FakeCollector::routed(move |request| {
         let path = request.path.as_str();
@@ -43,6 +53,9 @@ fn pipeline(job: Value, beat: Value) -> FakeCollector {
                 _ => json!({ "wait": true }),
             };
             return ("200 OK", answer.to_string());
+        }
+        if path.starts_with("/v1/jobs/5/plan") {
+            return ("200 OK", plan.to_string());
         }
         if path.starts_with("/v1/jobs/5/beat") {
             return ("200 OK", beat.to_string());
@@ -124,11 +137,11 @@ fn printed(received: &[Received]) -> Vec<String> {
 
 #[test]
 fn a_runner_checks_the_code_out_sets_it_up_and_runs_the_build() {
-    let source = shop();
-    let server = pipeline(
-        job(source.path(), "node -e \"console.log('set up')\""),
-        json!({ "stop": false }),
-    );
+    let source = shop(&ci(
+        "node -e \"console.log('set up')\"",
+        "node -e \"console.log('published')\"",
+    ));
+    let server = pipeline(job(source.path(), true), json!({ "stop": false }));
     let work = repo(&[]);
     let run = run(work.path(), &server.endpoint, &["--once"]);
     assert!(run.status.success(), "{}", stderr(&run));
@@ -154,8 +167,51 @@ fn a_runner_checks_the_code_out_sets_it_up_and_runs_the_build() {
     assert_eq!(finished.len(), 1);
     assert_eq!(finished[0].body["runner"], "box-1");
     assert_eq!(finished[0].body["status"], "passed");
+    let used = &finished[0].body["usage"][0];
+    assert!(used["atMs"].is_u64(), "{used}");
+    assert!(
+        (0.0..=100.0).contains(&used["cpu"].as_f64().unwrap_or(-1.0)),
+        "{used}"
+    );
+    assert!(used["memory"].as_u64() > Some(0), "{used}");
+    assert!(
+        used["memoryTotal"].as_u64() >= used["memory"].as_u64(),
+        "{used}"
+    );
+    assert!(used["cores"].as_u64() >= Some(1), "{used}");
+    let survey = asked(&received, "/v1/jobs/5/survey");
+    assert_eq!(survey.len(), 1);
+    assert_eq!(survey[0].body["runner"], "box-1");
+    assert_eq!(survey[0].body["boundaries"]["projects"], 1);
+    assert_eq!(survey[0].body["boundaries"]["problems"], json!([]));
+    let names: Vec<&str> = survey[0].body["graph"]["projects"]
+        .as_array()
+        .expect("the projects")
+        .iter()
+        .filter_map(|project| project["name"].as_str())
+        .collect();
+    assert_eq!(names, ["ui"]);
+    let plan = asked(&received, "/v1/jobs/5/plan");
+    assert_eq!(plan.len(), 1);
+    assert_eq!(
+        plan[0].body,
+        json!({
+            "runner": "box-1",
+            "setup": "node -e \"console.log('set up')\"",
+            "tasks": "build",
+            "after": ["node -e \"console.log('published')\""],
+            "machines": 2,
+            "branches": ["main"],
+            "pullRequests": true,
+        })
+    );
     let lines = printed(&received);
     assert!(lines.iter().any(|line| line == "set up"), "{lines:?}");
+    assert_eq!(
+        lines.last().map(String::as_str),
+        Some("published"),
+        "{lines:?}"
+    );
     assert!(
         lines
             .iter()
@@ -167,11 +223,8 @@ fn a_runner_checks_the_code_out_sets_it_up_and_runs_the_build() {
 
 #[test]
 fn a_setup_command_that_fails_fails_the_job_before_the_build_starts() {
-    let source = shop();
-    let server = pipeline(
-        job(source.path(), "node -e \"process.exit(3)\""),
-        json!({ "stop": false }),
-    );
+    let source = shop(&ci("node -e \"process.exit(3)\"", "node -e \"\""));
+    let server = pipeline(job(source.path(), true), json!({ "stop": false }));
     let work = repo(&[]);
     let run = run(work.path(), &server.endpoint, &["--job", "5"]);
     assert!(run.status.success(), "{}", stderr(&run));
@@ -186,10 +239,66 @@ fn a_setup_command_that_fails_fails_the_job_before_the_build_starts() {
 
 #[test]
 fn a_runner_stops_a_job_when_the_server_says_the_build_was_stopped() {
-    let source = shop();
-    let server = pipeline(
-        job(source.path(), "node -e \"setTimeout(() => {}, 60000)\""),
-        json!({ "stop": true }),
+    let source = shop(&ci(
+        "node -e \"setTimeout(() => {}, 60000)\"",
+        "node -e \"\"",
+    ));
+    let server = pipeline(job(source.path(), true), json!({ "stop": true }));
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    assert_eq!(
+        asked(&received, "/v1/jobs/5/finished")[0].body["status"],
+        "stopped"
+    );
+}
+
+#[test]
+fn a_command_after_the_tasks_that_fails_fails_the_job() {
+    let source = shop(&ci("node -e \"\"", "node -e \"process.exit(4)\""));
+    let server = pipeline(job(source.path(), true), json!({ "stop": false }));
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    assert_eq!(asked(&received, "/v1/builds?").len(), 1);
+    assert_eq!(
+        asked(&received, "/v1/jobs/5/finished")[0].body["status"],
+        "failed"
+    );
+}
+
+#[test]
+fn a_machine_that_isn_t_the_first_only_sets_up_and_joins() {
+    let source = shop(&ci(
+        "node -e \"console.log('set up')\"",
+        "node -e \"console.log('published')\"",
+    ));
+    let server = pipeline(job(source.path(), false), json!({ "stop": false }));
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    assert!(asked(&received, "/v1/jobs/5/plan").is_empty());
+    assert!(asked(&received, "/v1/jobs/5/survey").is_empty());
+    assert!(asked(&received, "/v1/builds?").is_empty());
+    assert_eq!(
+        asked(&received, "/v1/jobs/5/finished")[0].body["status"],
+        "passed"
+    );
+    let lines = printed(&received);
+    assert!(lines.iter().any(|line| line == "set up"), "{lines:?}");
+    assert!(!lines.iter().any(|line| line == "published"), "{lines:?}");
+}
+
+#[test]
+fn a_build_the_server_leaves_out_stops_before_setup() {
+    let source = shop(&ci("node -e \"console.log('set up')\"", "node -e \"\""));
+    let server = planned(
+        job(source.path(), true),
+        json!({ "stop": false }),
+        json!({ "run": false, "reason": "The [ci] section of axle.toml doesn't build this branch." }),
     );
     let work = repo(&[]);
     let run = run(work.path(), &server.endpoint, &["--once"]);
@@ -198,6 +307,36 @@ fn a_runner_stops_a_job_when_the_server_says_the_build_was_stopped() {
     assert_eq!(
         asked(&received, "/v1/jobs/5/finished")[0].body["status"],
         "stopped"
+    );
+    let lines = printed(&received);
+    assert!(
+        lines
+            .iter()
+            .any(|line| line == "The [ci] section of axle.toml doesn't build this branch."),
+        "{lines:?}"
+    );
+    assert!(!lines.iter().any(|line| line == "set up"), "{lines:?}");
+}
+
+#[test]
+fn a_repository_without_a_ci_section_fails_the_job_and_says_why() {
+    let source = shop("");
+    let server = pipeline(job(source.path(), true), json!({ "stop": false }));
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    assert!(asked(&received, "/v1/jobs/5/plan").is_empty());
+    assert_eq!(
+        asked(&received, "/v1/jobs/5/finished")[0].body["status"],
+        "failed"
+    );
+    let lines = printed(&received);
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.starts_with("error: axle.toml has no [ci] section that names tasks")),
+        "{lines:?}"
     );
 }
 

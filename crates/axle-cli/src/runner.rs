@@ -11,11 +11,13 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use axle_cache::{Answer, Http};
+use axle_config::Ci;
 use axle_engine::Failed;
 use axle_ui::BOLD;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde_json::{Value, json};
+use sysinfo::System;
 
 use crate::arguments::RunnerOptions;
 use crate::builds::{self, TRIES};
@@ -26,6 +28,7 @@ const PROTOCOL: u32 = 1;
 const IDLE: Duration = Duration::from_secs(5);
 const BEAT: Duration = Duration::from_secs(30);
 const OUTPUT: Duration = Duration::from_secs(2);
+const SAMPLE: Duration = Duration::from_secs(5);
 const CHECK: Duration = Duration::from_millis(200);
 const AGENT_ENDS: Duration = Duration::from_secs(15);
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -37,14 +40,48 @@ struct Job {
     clone: Option<String>,
     token: Option<String>,
     target: String,
-    setup: String,
-    run: Option<String>,
+    first: bool,
 }
 
 struct Log {
     began: Instant,
     lines: Mutex<Vec<Value>>,
+    usage: Mutex<Vec<Value>>,
     stop: AtomicBool,
+}
+
+struct Meter {
+    system: Option<System>,
+    read: Instant,
+}
+
+impl Meter {
+    fn new() -> Self {
+        let mut system = System::new().ok();
+        if let Some(system) = &mut system {
+            system.refresh_cpu_usage();
+            system.refresh_memory();
+        }
+        Self {
+            system,
+            read: Instant::now(),
+        }
+    }
+
+    fn sample(&mut self, began: Instant) -> Option<Value> {
+        let system = self.system.as_mut()?;
+        system.refresh_cpu_usage();
+        system.refresh_memory();
+        self.read = Instant::now();
+        let cpu = f64::from(system.global_cpu_usage());
+        Some(json!({
+            "atMs": u64::try_from(began.elapsed().as_millis()).unwrap_or(u64::MAX),
+            "cpu": if cpu.is_finite() { (cpu * 10.0).round() / 10.0 } else { 0.0 },
+            "memory": system.used_memory(),
+            "memoryTotal": system.total_memory(),
+            "cores": system.cpus().len(),
+        }))
+    }
 }
 
 struct Step {
@@ -71,8 +108,7 @@ impl Job {
             target: text(&body["commit"])
                 .or_else(|| text(&body["branch"]))
                 .unwrap_or_else(|| "HEAD".to_owned()),
-            setup: text(&body["setup"]).unwrap_or_default(),
-            run: text(&body["run"]),
+            first: body["first"] == true,
         })
     }
 }
@@ -180,7 +216,7 @@ fn refused(what: &str, answer: &Answer) -> Failed {
         ),
         (404, None) => (
             "the server doesn't hand out jobs".to_owned(),
-            "Check --url: it must be the address of a server that runs pipelines.",
+            "Check --url: it must be the address of a server that builds repositories.",
         ),
         (_, Some(reason)) => (
             reason.to_owned(),
@@ -214,7 +250,7 @@ fn checked_out(job: &Job, folder: &Path, log: &Arc<Log>) -> bool {
     let Some(url) = &job.clone else {
         log.say(
             "stderr",
-            "The pipeline has no address to clone the repository from.",
+            "The server gave no address to clone the repository from.",
         );
         return false;
     };
@@ -245,19 +281,124 @@ impl Runner<'_> {
         Some(command)
     }
 
-    fn built(&self, job: &Job, folder: &Path, log: &Arc<Log>) -> bool {
+    fn surveyed(&self, job: &Job, folder: &Path) {
+        let read = |args: &[&str]| {
+            self.axle(job, folder, args)
+                .and_then(|mut command| {
+                    command
+                        .stdin(Stdio::null())
+                        .stderr(Stdio::null())
+                        .output()
+                        .ok()
+                })
+                .and_then(|output| serde_json::from_slice::<Value>(&output.stdout).ok())
+                .unwrap_or(Value::Null)
+        };
+        let boundaries = read(&["boundaries", "--json"]);
+        let graph = read(&["graph", "--format", "json"]);
+        if boundaries.is_null() && graph.is_null() {
+            return;
+        }
+        let _ = self.server.send_json(
+            &format!("jobs/{}/survey", job.id),
+            &json!({ "runner": self.name, "boundaries": boundaries, "graph": graph }),
+        );
+    }
+
+    fn agreed(&self, job: &Job, ci: &Ci, log: &Log) -> bool {
+        let plan = json!({
+            "runner": self.name,
+            "setup": ci.setup.as_deref().unwrap_or_default(),
+            "tasks": ci.tasks.join(" "),
+            "after": ci.after,
+            "machines": ci.machines,
+            "branches": ci.branches,
+            "pullRequests": ci.pull_requests,
+        });
+        match self
+            .server
+            .send_json(&format!("jobs/{}/plan", job.id), &plan)
+        {
+            Ok(answer) if answer.status == 200 && answer.body["run"] == true => true,
+            Ok(answer) if answer.status == 200 => {
+                log.say(
+                    "stdout",
+                    answer.body["reason"]
+                        .as_str()
+                        .unwrap_or("The server doesn't build this."),
+                );
+                log.stop.store(true, Ordering::Relaxed);
+                false
+            }
+            Ok(answer) => {
+                let reason = answer
+                    .error()
+                    .map_or_else(|| format!("it answered {}", answer.status), str::to_owned);
+                log.say(
+                    "stderr",
+                    &format!("The server didn't take the [ci] section of axle.toml: {reason}"),
+                );
+                false
+            }
+            Err(_) => {
+                log.say(
+                    "stderr",
+                    "The server couldn't be reached with the build's plan.",
+                );
+                false
+            }
+        }
+    }
+
+    fn followed(&self, job: &Job, folder: &Path, log: &Arc<Log>) -> bool {
+        let ci = match axle_config::read_ci(folder) {
+            Ok(Some(ci)) if !ci.tasks.is_empty() => ci,
+            Ok(_) => {
+                let failed = Failed::new(
+                    "no-ci-section",
+                    &"axle.toml has no [ci] section that names tasks, so there is nothing to build",
+                    "Add [ci] with the tasks to run to the root axle.toml, then push again.",
+                );
+                log.say("stderr", &format!("error: {}", failed.message));
+                log.say("stderr", &format!("hint: {}", failed.hint));
+                return false;
+            }
+            Err(error) => {
+                log.say("stderr", &error.to_string());
+                return false;
+            }
+        };
+        let command = |line: &str| {
+            log.ran(
+                line,
+                axle_run::shell(line, &[])
+                    .current_dir(folder)
+                    .env("CI", "true"),
+            )
+        };
+        let ready =
+            (!job.first || self.agreed(job, &ci, log)) && ci.setup.as_deref().is_none_or(command);
+        if ready && job.first {
+            self.surveyed(job, folder);
+        }
+        ready
+            && self.built(job, folder, &ci, log)
+            && (!job.first || ci.after.iter().all(|line| command(line)))
+    }
+
+    fn built(&self, job: &Job, folder: &Path, ci: &Ci, log: &Arc<Log>) -> bool {
         let Some(mut agent) = self.axle(job, folder, &["agent"]) else {
             return false;
         };
         let Some(agent) = log.begin("axle agent", &mut agent) else {
             return false;
         };
-        let Some(tasks) = &job.run else {
+        if !job.first {
             return log.end(agent, None);
-        };
+        }
         let args: Vec<&str> = ["run"]
             .into_iter()
-            .chain(tasks.split_whitespace())
+            .chain(ci.tasks.iter().map(String::as_str))
             .chain(["--distributed"])
             .collect();
         let started = self
@@ -269,7 +410,12 @@ impl Runner<'_> {
 
     fn beats(&self, job: &Job, log: &Log, done: &mpsc::Receiver<()>) {
         let mut last = Instant::now();
+        let mut meter = Meter::new();
+        let mut usage = Vec::new();
         while done.recv_timeout(OUTPUT) == Err(RecvTimeoutError::Timeout) {
+            if meter.read.elapsed() >= SAMPLE {
+                usage.extend(meter.sample(log.began));
+            }
             let lines = log.taken();
             if lines.is_empty() && last.elapsed() < BEAT {
                 continue;
@@ -277,16 +423,24 @@ impl Runner<'_> {
             last = Instant::now();
             let answer = self.server.send_json(
                 &format!("jobs/{}/beat", job.id),
-                &json!({ "runner": self.name, "lines": lines }),
+                &json!({ "runner": self.name, "lines": lines, "usage": mem::take(&mut usage) }),
             );
             if answer.is_ok_and(|answer| answer.status == 409 || answer.body["stop"] == true) {
                 log.stop.store(true, Ordering::Relaxed);
             }
         }
+        usage.extend(meter.sample(log.began));
+        *log.usage.lock().unwrap_or_else(PoisonError::into_inner) = usage;
     }
 
-    fn finish(&self, job: &Job, status: &str, lines: &[Value]) -> Result<(), Failed> {
-        let body = json!({ "runner": self.name, "status": status, "lines": lines });
+    fn finish(&self, job: &Job, status: &str, log: &Log) -> Result<(), Failed> {
+        let usage = mem::take(&mut *log.usage.lock().unwrap_or_else(PoisonError::into_inner));
+        let body = json!({
+            "runner": self.name,
+            "status": status,
+            "lines": log.taken(),
+            "usage": usage,
+        });
         let mut failures = 0;
         loop {
             match self
@@ -311,6 +465,7 @@ impl Runner<'_> {
         let log = Arc::new(Log {
             began: Instant::now(),
             lines: Mutex::new(Vec::new()),
+            usage: Mutex::new(Vec::new()),
             stop: AtomicBool::new(false),
         });
         let _ = fs::remove_dir_all(&folder);
@@ -322,12 +477,7 @@ impl Runner<'_> {
                 .map_err(|error| log.say("stderr", &format!("No folder for the job: {error}")));
             let passed = made.is_ok()
                 && checked_out(job, &folder, &log)
-                && (job.setup.is_empty()
-                    || log.ran(
-                        &job.setup,
-                        axle_run::shell(&job.setup, &[]).current_dir(&folder),
-                    ))
-                && self.built(job, &folder, &log);
+                && self.followed(job, &folder, &log);
             drop(done);
             passed
         });
@@ -340,7 +490,7 @@ impl Runner<'_> {
             "failed"
         };
         axle_ui::line(&format!("Job {BOLD}{}{BOLD:#} {status}.", job.id));
-        self.finish(job, status, &log.taken())
+        self.finish(job, status, &log)
     }
 
     fn work(&self, only: Option<i64>, single: bool) -> Result<String, Failed> {

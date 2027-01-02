@@ -17,5 +17,5 @@ hint: Set AXLE_REMOTE_CACHE_TOKEN to a token of the organization whose jobs this
 ## How to fix it
 
 - **The server refused the token:** set `AXLE_REMOTE_CACHE_TOKEN` to a token that may write, made for the same organization or team as `--url`.
-- **The server doesn't hand out jobs:** check `--url`. It must be the address of a server that runs pipelines. `axle-server` stores cache entries only.
+- **The server doesn't hand out jobs:** check `--url`. It must be the address of a server that builds repositories. `axle-server` stores cache entries only.
 - **Another version of the runner protocol:** update Axle on the machine to the version the server asks for.

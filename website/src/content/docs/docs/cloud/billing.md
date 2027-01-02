@@ -3,16 +3,16 @@ title: Billing and usage
 description: Axle Cloud's Free and Team plans, what is counted, invoices, failed payments and a monthly spending limit.
 ---
 
-Axle Cloud charges per CI run and agent minute, never per person. Runs on your own machines are free and never counted.
+Axle Cloud charges per CI run and machine minute, never per person. Runs on your own machines are free and never counted.
 
 ## Plans
 
-| Plan | What it includes                                                                                   |
-| ---- | -------------------------------------------------------------------------------------------------- |
-| Free | A monthly allowance of CI runs and agent minutes, and an amount of cache storage                   |
-| Team | The same allowance, then a price per 1,000 CI runs and per 1,000 agent minutes, and single sign-on |
+| Plan | What it includes                                                                                     |
+| ---- | ---------------------------------------------------------------------------------------------------- |
+| Free | A monthly allowance of CI runs and machine minutes, and an amount of cache storage                   |
+| Team | The same allowance, then a price per 1,000 CI runs and per 1,000 machine minutes, and single sign-on |
 
-The Billing page shows the allowance and both prices. On the free plan, CI reports stop being taken once the month's runs are used and builds stop starting once its agent minutes are used. The cache keeps working throughout.
+The Billing page shows the allowance and both prices. On the free plan, CI reports stop being taken once the month's runs are used and builds stop starting once its machine minutes are used. The cache keeps working throughout.
 
 ## Upgrade
 
@@ -38,4 +38,4 @@ The billing contact gets an email when an invoice is issued and when the spendin
 
 ## Usage
 
-The Usage page shows what each month used of the plan: CI runs, agent minutes and storage, per day and by repository, with a CSV export.
+The Usage page shows what each month used of the plan: CI runs, machine minutes and storage, per day and by repository, with a CSV export.

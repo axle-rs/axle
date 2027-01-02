@@ -3,7 +3,7 @@ title: Your account
 description: Change your Axle Cloud profile, the ways you sign in, your password and the browsers you are signed in on.
 ---
 
-Your account is yours, not an organization's. Open it from your name at the bottom of the sidebar.
+Your account is yours, not an organization's. Open it from your picture at the top right.
 
 ## Profile
 
@@ -17,7 +17,7 @@ Add a password sets up an email address and a password on an account that starte
 
 ## Password
 
-A password has at least 10 characters. Changing it signs out every other browser. Five wrong passwords in a row lock the account for 15 minutes.
+A password has at least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol. Changing it signs out every other browser. Five wrong passwords in a row lock the account for 15 minutes.
 
 Forgot password on the sign-in page emails a link that works once, for an hour. Choosing a new password signs the account out everywhere.
 

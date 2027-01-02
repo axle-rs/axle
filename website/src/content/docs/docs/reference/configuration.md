@@ -468,10 +468,15 @@ after = ["node scripts/upload-report.mjs"]
 
 ```toml
 [ci]
+prepare = ["rustup show", "corepack enable"]
 setup = "pnpm install --frozen-lockfile"
 tasks = ["build", "test"]
 after = ["./scripts/publish-preview.sh"]
 machines = 3
+size = "large"
+image = "node-24"
+silence = "10m"
+env = { NODE_OPTIONS = "--max-old-space-size=4096" }
 branches = ["main", "release/*"]
 pullRequests = true
 ```
@@ -480,14 +485,19 @@ pullRequests = true
 
 | Setting        | What it means                                                                                         |
 | -------------- | ----------------------------------------------------------------------------------------------------- |
-| `setup`        | A command every machine runs after checking the code out, such as the one that installs dependencies. |
+| `prepare`      | Commands every machine runs at the same time after checking the code out, before `setup`.             |
+| `setup`        | A command every machine runs after `prepare`, such as the one that installs dependencies.             |
 | `tasks`        | The tasks to run, as `axle run` takes them. Required. They're spread over the build's machines.       |
 | `after`        | Commands the first machine runs in order once the tasks pass. One that fails, fails the build.        |
 | `machines`     | How many machines a build uses, from 1 to 16. `1` by default.                                         |
+| `size`         | How large each hosted machine is: `small`, `medium`, `large` or `xlarge`. The server picks otherwise. |
+| `image`        | The name of the image hosted machines start from, one the server offers. Its usual one otherwise.     |
+| `silence`      | How long a build may print nothing before the command that hangs is stopped, such as `"10m"`.         |
+| `env`          | Environment variables for every command and task of the build.                                        |
 | `branches`     | The branches whose pushes start a build. One `*` stands for any text. Without it, every branch does.  |
 | `pullRequests` | Whether pull requests start a build. On by default.                                                   |
 
-`setup` and `after` run through the shell at the repository root with `CI=true`. The section is read from the root `axle.toml` alone, before `setup` runs, so a preset can't provide it. A build of a repository without it [fails and says so](/docs/messages/no-ci-section/).
+`prepare`, `setup` and `after` run through the shell at the repository root with `CI=true` and what `env` sets. The commands of `prepare` all start together, so use it for steps that don't need each other, and keep in `setup` what must come after them. A build that goes quiet for longer than `silence` [fails](/docs/messages/build-went-silent/). `size` and `image` only matter to a server that starts the machines itself, and take effect from the build after the one that first has them. The section is read from the root `axle.toml` alone, before `setup` runs, so a preset can't provide it. A build of a repository without it [fails and says so](/docs/messages/no-ci-section/).
 
 ## Watch settings
 

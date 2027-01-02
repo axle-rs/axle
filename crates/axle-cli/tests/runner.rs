@@ -201,6 +201,9 @@ fn a_runner_checks_the_code_out_sets_it_up_and_runs_the_build() {
         json!({
             "runner": "box-1",
             "setup": "node -e \"console.log('set up')\"",
+            "prepare": [],
+            "size": null,
+            "image": null,
             "tasks": "build",
             "after": ["node -e \"console.log('published')\""],
             "machines": 2,
@@ -255,6 +258,60 @@ fn a_runner_stops_a_job_when_the_server_says_the_build_was_stopped() {
         asked(&received, "/v1/jobs/5/finished")[0].body["status"],
         "stopped"
     );
+}
+
+#[test]
+fn a_build_prepares_side_by_side_with_the_variables_ci_sets() {
+    let said = "node -e \"console.log(process.env.FLAVOR + ' ' + process.argv[1])\"";
+    let source = shop(&format!(
+        "[ci]\nprepare = ['''{said} one''', '''{said} two''']\nsetup = '''{said} three'''\nenv = {{ FLAVOR = \"mint\" }}\nsize = \"large\"\nimage = \"node-24\"\ntasks = [\"build\"]\n"
+    ));
+    let server = pipeline(job(source.path(), true), json!({ "stop": false }));
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    assert_eq!(
+        asked(&received, "/v1/jobs/5/finished")[0].body["status"],
+        "passed"
+    );
+    let plan = &asked(&received, "/v1/jobs/5/plan")[0].body;
+    assert_eq!(plan["prepare"].as_array().map(Vec::len), Some(2));
+    assert_eq!(plan["size"], "large");
+    assert_eq!(plan["image"], "node-24");
+    let lines = printed(&received);
+    let at = |line: &str| lines.iter().position(|one| one == line);
+    assert!(
+        at("mint one").is_some() && at("mint two").is_some(),
+        "{lines:?}"
+    );
+    assert!(
+        at("mint three") > at("mint one").max(at("mint two")),
+        "{lines:?}"
+    );
+}
+
+#[test]
+fn a_command_that_prints_nothing_for_too_long_is_stopped() {
+    let source = shop(
+        "[ci]\nsetup = '''node -e \"setTimeout(() => {}, 60000)\"'''\nsilence = \"1s\"\ntasks = [\"build\"]\n",
+    );
+    let server = pipeline(job(source.path(), true), json!({ "stop": false }));
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    assert_eq!(
+        asked(&received, "/v1/jobs/5/finished")[0].body["status"],
+        "failed"
+    );
+    let lines = printed(&received);
+    for expected in [
+        "error: nothing was printed for 1s, so the command was stopped",
+        "hint: Find why it hangs, or raise silence under [ci] in axle.toml.",
+    ] {
+        assert!(lines.iter().any(|line| line == expected), "{lines:?}");
+    }
 }
 
 #[test]

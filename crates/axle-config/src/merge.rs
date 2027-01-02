@@ -149,6 +149,11 @@ pub(crate) fn read_ci(root: &Path) -> Result<Option<Ci>, Error> {
         .and_then(|layer| layer.file.ci)
         .map(|ci| Ci {
             setup: ci.setup.filter(|setup| !setup.trim().is_empty()),
+            prepare: ci.prepare,
+            env: ci.env,
+            silence: ci.silence.map(|silence| silence.0),
+            size: ci.size,
+            image: ci.image,
             tasks: ci.tasks,
             after: ci.after,
             machines: ci.machines.unwrap_or(1),

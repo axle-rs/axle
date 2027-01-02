@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 use std::time::Duration;
@@ -72,6 +73,11 @@ ignore = ["**/*.log"]
 
 [ci]
 setup = "pnpm install --frozen-lockfile"
+prepare = ["rustup show", "corepack enable"]
+env = { NODE_OPTIONS = "--max-old-space-size=4096" }
+silence = "10m"
+size = "large"
+image = "node-24"
 tasks = ["build", "test"]
 after = ["node publish.mjs"]
 machines = 3
@@ -1057,6 +1063,14 @@ fn reads_the_ci_section_of_the_root_file_alone() {
         read_ci(dir.path()).expect("the file is read"),
         Some(Ci {
             setup: Some("pnpm install --frozen-lockfile".to_owned()),
+            prepare: vec!["rustup show".to_owned(), "corepack enable".to_owned()],
+            env: BTreeMap::from([(
+                "NODE_OPTIONS".to_owned(),
+                "--max-old-space-size=4096".to_owned(),
+            )]),
+            silence: Some(Duration::from_mins(10)),
+            size: Some("large".to_owned()),
+            image: Some("node-24".to_owned()),
             tasks: vec!["build".to_owned(), "test".to_owned()],
             after: vec!["node publish.mjs".to_owned()],
             machines: 3,
@@ -1072,6 +1086,11 @@ fn reads_the_ci_section_of_the_root_file_alone() {
         read_ci(short.path()).expect("presets aren't needed"),
         Some(Ci {
             setup: None,
+            prepare: Vec::new(),
+            env: BTreeMap::new(),
+            silence: None,
+            size: None,
+            image: None,
             tasks: vec!["build".to_owned()],
             after: Vec::new(),
             machines: 1,

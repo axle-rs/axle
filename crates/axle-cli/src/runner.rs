@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader, Read};
 use std::mem;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
@@ -48,6 +48,8 @@ struct Log {
     lines: Mutex<Vec<Value>>,
     usage: Mutex<Vec<Value>>,
     stop: AtomicBool,
+    spoke: AtomicU64,
+    silence: AtomicU64,
 }
 
 struct Meter {
@@ -114,16 +116,29 @@ impl Job {
 }
 
 impl Log {
+    fn passed(&self) -> u64 {
+        u64::try_from(self.began.elapsed().as_millis()).unwrap_or(u64::MAX)
+    }
+
+    fn silent(&self) -> Option<Duration> {
+        let most = self.silence.load(Ordering::Relaxed);
+        let quiet = self
+            .passed()
+            .saturating_sub(self.spoke.load(Ordering::Relaxed));
+        (most > 0 && quiet > most).then(|| Duration::from_millis(most))
+    }
+
     fn say(&self, stream: &str, line: &str) {
         let line: String = line.chars().take(LONGEST_LINE).collect();
         axle_ui::line(&line);
+        self.spoke.store(self.passed(), Ordering::Relaxed);
         self.lines
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .push(json!({
                 "stream": stream,
                 "line": line,
-                "atMs": u64::try_from(self.began.elapsed().as_millis()).unwrap_or(u64::MAX),
+                "atMs": self.passed(),
             }));
     }
 
@@ -170,11 +185,26 @@ impl Log {
         }
     }
 
-    fn end(&self, mut step: Step, until: Option<Instant>) -> bool {
+    fn end(&self, mut step: Step, until: Option<Instant>, watched: bool) -> bool {
         let passed = loop {
             match step.child.try_wait() {
                 Ok(Some(exit)) => break exit.success(),
                 Ok(None) if self.stop.load(Ordering::Relaxed) => break kill(&mut step.child),
+                Ok(None) if watched && self.silent().is_some() => {
+                    let most = self.silent().unwrap_or_default();
+                    let failed = Failed::new(
+                        "build-went-silent",
+                        &format!(
+                            "nothing was printed for {}, so the command was stopped",
+                            axle_config::Timeout(most)
+                        ),
+                        "Find why it hangs, or raise silence under [ci] in axle.toml.",
+                    );
+                    kill(&mut step.child);
+                    self.say("stderr", &format!("error: {}", failed.message));
+                    self.say("stderr", &format!("hint: {}", failed.hint));
+                    break false;
+                }
                 Ok(None) if until.is_some_and(|until| Instant::now() > until) => {
                     break kill(&mut step.child);
                 }
@@ -190,7 +220,7 @@ impl Log {
 
     fn ran(self: &Arc<Self>, shown: &str, command: &mut Command) -> bool {
         self.begin(shown, command)
-            .is_some_and(|step| self.end(step, None))
+            .is_some_and(|step| self.end(step, None, true))
     }
 }
 
@@ -333,6 +363,9 @@ impl Runner<'_> {
         let plan = json!({
             "runner": self.name,
             "setup": ci.setup.as_deref().unwrap_or_default(),
+            "prepare": ci.prepare,
+            "size": ci.size,
+            "image": ci.image,
             "tasks": ci.tasks.join(" "),
             "after": ci.after,
             "machines": ci.machines,
@@ -392,16 +425,33 @@ impl Runner<'_> {
                 return false;
             }
         };
-        let command = |line: &str| {
-            log.ran(
-                line,
-                axle_run::shell(line, &[])
-                    .current_dir(folder)
-                    .env("CI", "true"),
-            )
+        log.silence.store(
+            ci.silence.map_or(0, |most| {
+                u64::try_from(most.as_millis()).unwrap_or(u64::MAX)
+            }),
+            Ordering::Relaxed,
+        );
+        let shell = |line: &str| {
+            let mut command = axle_run::shell(line, &[]);
+            command.current_dir(folder).env("CI", "true").envs(&ci.env);
+            command
         };
-        let ready =
-            (!job.first || self.agreed(job, &ci, log)) && ci.setup.as_deref().is_none_or(command);
+        let command = |line: &str| log.ran(line, &mut shell(line));
+        let prepared = || {
+            let steps: Vec<Option<Step>> = ci
+                .prepare
+                .iter()
+                .map(|line| log.begin(line, &mut shell(line)))
+                .collect();
+            let passed: Vec<bool> = steps
+                .into_iter()
+                .map(|step| step.is_some_and(|step| log.end(step, None, true)))
+                .collect();
+            passed.into_iter().all(|passed| passed)
+        };
+        let ready = (!job.first || self.agreed(job, &ci, log))
+            && prepared()
+            && ci.setup.as_deref().is_none_or(command);
         ready
             && (!job.first || self.surveyed(job, folder, log))
             && self.built(job, folder, &ci, log)
@@ -412,21 +462,21 @@ impl Runner<'_> {
         let Some(mut agent) = self.axle(job, folder, &["agent"]) else {
             return false;
         };
-        let Some(agent) = log.begin("axle agent", &mut agent) else {
+        let Some(agent) = log.begin("axle agent", agent.envs(&ci.env)) else {
             return false;
         };
         if !job.first {
-            return log.end(agent, None);
+            return log.end(agent, None, false);
         }
         let args: Vec<&str> = ["run"]
             .into_iter()
             .chain(ci.tasks.iter().map(String::as_str))
             .chain(["--distributed"])
             .collect();
-        let started = self
-            .axle(job, folder, &args)
-            .is_some_and(|mut starter| log.ran(&format!("axle {}", args.join(" ")), &mut starter));
-        log.end(agent, Some(Instant::now() + AGENT_ENDS));
+        let started = self.axle(job, folder, &args).is_some_and(|mut starter| {
+            log.ran(&format!("axle {}", args.join(" ")), starter.envs(&ci.env))
+        });
+        log.end(agent, Some(Instant::now() + AGENT_ENDS), false);
         started
     }
 
@@ -488,6 +538,8 @@ impl Runner<'_> {
             began: Instant::now(),
             lines: Mutex::new(Vec::new()),
             usage: Mutex::new(Vec::new()),
+            spoke: AtomicU64::new(0),
+            silence: AtomicU64::new(0),
             stop: AtomicBool::new(false),
         });
         let _ = fs::remove_dir_all(&folder);

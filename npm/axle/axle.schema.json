@@ -95,11 +95,31 @@
                     },
                     "type": "array"
                 },
+                "env": {
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "default": {},
+                    "description": "Environment variables for every command and task of a build.",
+                    "type": "object"
+                },
+                "image": {
+                    "description": "The name of the image hosted machines start from, one of those the server offers. The server's usual image by default.",
+                    "type": "string"
+                },
                 "machines": {
                     "description": "How many machines a build uses, from 1 to 16. 1 by default.",
                     "format": "uint32",
                     "minimum": 0,
                     "type": "integer"
+                },
+                "prepare": {
+                    "default": [],
+                    "description": "Commands every machine runs at the same time after checking the code out, before setup, such as installing two toolchains.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
                 },
                 "pullRequests": {
                     "description": "Whether pull requests start a build. On by default.",
@@ -107,6 +127,14 @@
                 },
                 "setup": {
                     "description": "A command every machine runs after checking the code out, such as the one that installs dependencies.",
+                    "type": "string"
+                },
+                "silence": {
+                    "$ref": "#/definitions/Timeout",
+                    "description": "How long a build may print nothing before the command that hangs is stopped and the build fails, such as \"10m\". No limit by default."
+                },
+                "size": {
+                    "description": "How large each hosted machine is: small, medium, large or xlarge. The server's usual size by default.",
                     "type": "string"
                 },
                 "tasks": {

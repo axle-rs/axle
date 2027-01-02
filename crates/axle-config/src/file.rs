@@ -434,6 +434,26 @@ pub(crate) struct CiFile {
         description = "A command every machine runs after checking the code out, such as the one that installs dependencies."
     )]
     pub(crate) setup: Option<String>,
+    #[serde(default)]
+    #[schemars(
+        description = "Commands every machine runs at the same time after checking the code out, before setup, such as installing two toolchains."
+    )]
+    pub(crate) prepare: Vec<String>,
+    #[serde(default)]
+    #[schemars(description = "Environment variables for every command and task of a build.")]
+    pub(crate) env: BTreeMap<String, String>,
+    #[schemars(
+        description = "How long a build may print nothing before the command that hangs is stopped and the build fails, such as \"10m\". No limit by default."
+    )]
+    pub(crate) silence: Option<Timeout>,
+    #[schemars(
+        description = "How large each hosted machine is: small, medium, large or xlarge. The server's usual size by default."
+    )]
+    pub(crate) size: Option<String>,
+    #[schemars(
+        description = "The name of the image hosted machines start from, one of those the server offers. The server's usual image by default."
+    )]
+    pub(crate) image: Option<String>,
     #[schemars(
         description = "The tasks a build runs, as axle run takes them, spread over the machines."
     )]

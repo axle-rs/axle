@@ -8,6 +8,7 @@ mod value;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, Serializer};
@@ -321,6 +322,11 @@ pub struct Watch {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ci {
     pub setup: Option<String>,
+    pub prepare: Vec<String>,
+    pub env: BTreeMap<String, String>,
+    pub silence: Option<Duration>,
+    pub size: Option<String>,
+    pub image: Option<String>,
     pub tasks: Vec<String>,
     pub after: Vec<String>,
     pub machines: u32,
@@ -588,7 +594,7 @@ impl Task {
     }
 
     #[must_use]
-    pub fn timeout(&self) -> Option<std::time::Duration> {
+    pub fn timeout(&self) -> Option<Duration> {
         self.timeout.value().map(|timeout| timeout.0)
     }
 

@@ -38,7 +38,7 @@ The runner keeps going until it's stopped, one job at a time. Start several on o
 
 1. It clones the repository into a new folder under `--dir` and checks out the job's commit, or the tip of its branch when the job names no commit.
 2. It reads `[ci]` from the root `axle.toml`. On the build's first job it sends that to the server as the build's plan, and stops there when the server answers that this branch isn't built.
-3. It runs `setup` in that folder, through the shell. On the build's first job it then sends the server what [`axle boundaries`](/docs/reference/boundaries/) found and the project graph.
+3. It runs the `prepare` commands in that folder at the same time, then `setup`, all through the shell. On the build's first job it then sends the server what [`axle boundaries`](/docs/reference/boundaries/) found and the project graph.
 4. It runs `axle agent`. On the build's first job it also runs `axle run <tasks> --distributed`, which hands the tasks to every machine's agent, and then each `after` command in order.
 5. It deletes the folder.
 
@@ -91,6 +91,9 @@ The first job's runner sends what `[ci]` says before it runs anything from it:
 {
     "runner": "box-1",
     "setup": "pnpm install --frozen-lockfile",
+    "prepare": ["corepack enable"],
+    "size": "large",
+    "image": "node-24",
     "tasks": "build test",
     "after": ["./scripts/publish-preview.sh"],
     "machines": 3,

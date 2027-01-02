@@ -281,7 +281,7 @@ impl Runner<'_> {
         Some(command)
     }
 
-    fn surveyed(&self, job: &Job, folder: &Path) {
+    fn surveyed(&self, job: &Job, folder: &Path, log: &Log) -> bool {
         let read = |args: &[&str]| {
             self.axle(job, folder, args)
                 .and_then(|mut command| {
@@ -297,12 +297,36 @@ impl Runner<'_> {
         let boundaries = read(&["boundaries", "--json"]);
         let graph = read(&["graph", "--format", "json"]);
         if boundaries.is_null() && graph.is_null() {
-            return;
+            return true;
         }
-        let _ = self.server.send_json(
+        let answer = self.server.send_json(
             &format!("jobs/{}/survey", job.id),
             &json!({ "runner": self.name, "boundaries": boundaries, "graph": graph }),
         );
+        let Ok(answer) = answer else {
+            return true;
+        };
+        if answer.status != 200 || answer.body["fail"] != true {
+            return true;
+        }
+        let problems = answer.body["problems"].as_array();
+        let count = answer.body["count"]
+            .as_u64()
+            .unwrap_or_else(|| problems.map_or(0, Vec::len) as u64);
+        let failed = Failed::new(
+            "rules-broken",
+            &format!(
+                "this build breaks {count} of the organization's enforced {}",
+                if count == 1 { "rule" } else { "rules" }
+            ),
+            "Fix what is listed above, or ask an owner of the organization to change the rule.",
+        );
+        for problem in problems.into_iter().flatten().filter_map(Value::as_str) {
+            log.say("stderr", problem);
+        }
+        log.say("stderr", &format!("error: {}", failed.message));
+        log.say("stderr", &format!("hint: {}", failed.hint));
+        false
     }
 
     fn agreed(&self, job: &Job, ci: &Ci, log: &Log) -> bool {
@@ -378,10 +402,8 @@ impl Runner<'_> {
         };
         let ready =
             (!job.first || self.agreed(job, &ci, log)) && ci.setup.as_deref().is_none_or(command);
-        if ready && job.first {
-            self.surveyed(job, folder);
-        }
         ready
+            && (!job.first || self.surveyed(job, folder, log))
             && self.built(job, folder, &ci, log)
             && (!job.first || ci.after.iter().all(|line| command(line)))
     }

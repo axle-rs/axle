@@ -57,6 +57,9 @@ fn planned(job: Value, beat: Value, plan: Value) -> FakeCollector {
         if path.starts_with("/v1/jobs/5/plan") {
             return ("200 OK", plan.to_string());
         }
+        if path.starts_with("/v1/jobs/5/survey") && !plan["survey"].is_null() {
+            return ("200 OK", plan["survey"].to_string());
+        }
         if path.starts_with("/v1/jobs/5/beat") {
             return ("200 OK", beat.to_string());
         }
@@ -316,6 +319,35 @@ fn a_build_the_server_leaves_out_stops_before_setup() {
         "{lines:?}"
     );
     assert!(!lines.iter().any(|line| line == "set up"), "{lines:?}");
+}
+
+#[test]
+fn a_build_that_breaks_an_enforced_rule_fails_before_its_tasks_run() {
+    let source = shop(&ci("node -e \"console.log('set up')\"", "node -e \"\""));
+    let broken = "web uses react, which the rule \"No React\" doesn't allow";
+    let server = planned(
+        job(source.path(), true),
+        json!({ "stop": false }),
+        json!({ "run": true, "survey": { "fail": true, "count": 1, "problems": [broken] } }),
+    );
+    let work = repo(&[]);
+    let run = run(work.path(), &server.endpoint, &["--once"]);
+    assert!(run.status.success(), "{}", stderr(&run));
+    let received = server.received();
+    assert_eq!(
+        asked(&received, "/v1/jobs/5/finished")[0].body["status"],
+        "failed"
+    );
+    assert!(asked(&received, "/v1/builds?").is_empty());
+    let lines = printed(&received);
+    for expected in [
+        "set up",
+        broken,
+        "error: this build breaks 1 of the organization's enforced rule",
+        "hint: Fix what is listed above, or ask an owner of the organization to change the rule.",
+    ] {
+        assert!(lines.iter().any(|line| line == expected), "{lines:?}");
+    }
 }
 
 #[test]

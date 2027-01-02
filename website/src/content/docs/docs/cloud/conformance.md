@@ -28,7 +28,49 @@ Open Conformance in the organization's sidebar. Each repository shows the branch
 
 A problem shows its code, the file and line, what is wrong and how to fix it, as `axle boundaries` prints it.
 
-Broken rules don't fail a build. To fail it, add `axle boundaries` to the `after` commands of `[ci]`.
+Rules from `axle.toml` don't fail a build when they are broken. To fail it, add `axle boundaries` to the `after` commands of `[ci]`. [Enforced organization rules](#status) do fail it.
+
+## Organization rules
+
+Rules in `axle.toml` belong to one repository. Organization rules are written once, by an owner or admin, and checked against every repository. Open Conformance, then Rules, and choose New rule.
+
+A rule has three parts:
+
+| Part     | What to write                                                                  |
+| -------- | ------------------------------------------------------------------------------ |
+| Projects | which projects the rule is for: a tag, a project, a repository, or `*` for all |
+| Rule     | "May only use" or "May not use"                                                |
+| What     | tags, projects, repositories or packages, with commas between                  |
+
+For example:
+
+- `type:app` may only use `type:lib`, `type:util`: an app can't depend on another app, in any repository.
+- `*` may not use `acme/payments`: nothing outside that repository reaches into it. Add a second rule for `acme/payments` itself if its own projects may.
+- `*` may not use `moment`: no project declares that package.
+
+A rule looks at what a project depends on inside its repository and at the projects it uses from other repositories. "May not use" also looks at the packages it declares from outside. "May only use" leaves those outside packages alone.
+
+Nothing has to change in the repositories: a new rule is checked against what each one last sent, so the results show right away, under the code `organization-rule`. A repository can't turn an organization rule off.
+
+### Status
+
+| Status      | What happens when a project breaks the rule                                |
+| ----------- | -------------------------------------------------------------------------- |
+| Enforced    | It shows as a problem, and [the build fails](/docs/messages/rules-broken/) |
+| Report only | It shows as a warning. Builds go on                                        |
+| Off         | Nothing. The rule is kept but not checked                                  |
+
+A new rule starts as Report only, so you can see what it would break before it stops anyone. Enforced rules are checked on builds of pull requests too, which is what lets them block a merge.
+
+To give people time, turn on Change status later and pick a day: the rule reports until then and is enforced from that day on. Any change of status can be set this way.
+
+### Where
+
+A rule covers every repository unless you pick some under Where. Then only projects in those repositories are checked against it.
+
+### How a rule is doing
+
+Each rule on the Rules page shows how many problems it has and in how many repositories. Open it to see the count for each repository; the problems themselves are on the Conformance results, under that repository.
 
 ## Notifications
 

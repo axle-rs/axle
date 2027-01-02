@@ -52,7 +52,7 @@ Any server that answers these requests can hand jobs to runners. They sit beside
 | ----------------------------- | -------------------------------------------------------- |
 | `POST /v1/runners/claim`      | `200` with a job, or with `{ "wait": true }`             |
 | `POST /v1/jobs/<id>/plan`     | `200` with `{ "run" }`, or `409` when the job was taken  |
-| `POST /v1/jobs/<id>/survey`   | `204`; any other answer is ignored                       |
+| `POST /v1/jobs/<id>/survey`   | `204`, or `200` with `"fail": true` to fail the job      |
 | `POST /v1/jobs/<id>/beat`     | `200` with `{ "stop" }`, or `409` when the job was taken |
 | `POST /v1/jobs/<id>/finished` | `204`, or `409` when the job was taken                   |
 
@@ -119,7 +119,19 @@ After `setup`, the build's first job sends what it learned about the repository:
 }
 ```
 
-`boundaries` is what [`axle boundaries --json`](/docs/reference/boundaries/#options) prints and `graph` is what [`axle graph --format json`](/docs/reference/graph/#formats) prints; either is `null` when the command printed nothing to read. A server that doesn't keep these can answer anything: the job goes on either way, and broken rules don't fail it.
+`boundaries` is what [`axle boundaries --json`](/docs/reference/boundaries/#options) prints and `graph` is what [`axle graph --format json`](/docs/reference/graph/#formats) prints; either is `null` when the command printed nothing to read. A server that doesn't keep these can answer anything, and the job goes on.
+
+A server that enforces rules of its own can fail the job here, by answering `200` with what the build breaks:
+
+```json
+{
+    "fail": true,
+    "count": 1,
+    "problems": ["web uses react, which the rule \"No React\" doesn't allow"]
+}
+```
+
+The runner prints each of `problems` and [an error](/docs/messages/rules-broken/), and the job fails before its tasks run. Problems that `axle boundaries` itself found don't fail the job; add `axle boundaries` to `after` for that.
 
 ### Beating
 

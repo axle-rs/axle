@@ -30,6 +30,10 @@ A problem shows its code, the file and line, what is wrong and how to fix it, as
 
 Rules from `axle.toml` don't fail a build when they are broken. To fail it, add `axle boundaries` to the `after` commands of `[ci]`. [Enforced organization rules](#status) do fail it.
 
+## Over time
+
+The chart above the list shows the last 30 days: how many problems and warnings all repositories had together on each day. A repository that wasn't built on a day counts with what its last build found. The button at the right of the filters hides the chart.
+
 ## Organization rules
 
 Rules in `axle.toml` belong to one repository. Organization rules are written once, by an owner or admin, and checked against every repository. Open Conformance, then Rules, and choose New rule.
@@ -85,3 +89,13 @@ Repository graph, also in the organization's sidebar, draws the projects of ever
 - Click a project to light up what it uses and what uses it; click it again to see everything.
 
 When a project uses a package that another repository of the organization holds, a dashed line joins the two, so the picture shows how the repositories connect. Axle matches them by name: the package a project declares and the name of the project in the other repository.
+
+### Looking closer
+
+Click a project to open its details: its folder, its tags, what it depends on, what uses it, and the outside packages it declares. From there you can:
+
+- **Focus** on it, which leaves only the projects it needs and the ones that need it, however far away.
+- Pick another project under **Path to**, which lights the shortest chain of dependencies between the two.
+- **Hide** it. A button above the picture brings hidden projects back.
+
+Group, next to the repository filter, switches between one box for each repository and one for each top folder in it, such as `apps` and `packages`.

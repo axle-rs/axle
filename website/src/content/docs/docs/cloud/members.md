@@ -17,6 +17,12 @@ An organization always keeps at least one owner. Transfer ownership makes someon
 
 Owners and admins invite people under Members, by email or with a link to send yourself. A link is for one person: it works once and isn't shown again. Invitations last seven days unless you change Invitations last, and can be withdrawn before they are accepted, one at a time or all at once.
 
+## Members from GitHub
+
+When the organization is connected to a GitHub organization, an owner or admin can turn on Members from GitHub under Members, Who gives access. Everyone in the GitHub organization who signs in with GitHub then joins as a member, with no invitation. Someone who leaves the GitHub organization is removed here within the hour, or at once with Sync now.
+
+Only people who joined this way are ever removed by it. People you invited, and owners, stay.
+
 ## Change or remove
 
 Change someone's role or remove them from their row. Someone who is removed loses access at once.

@@ -76,6 +76,12 @@ A rule covers every repository unless you pick some under Where. Then only proje
 
 Each rule on the Rules page shows how many problems it has and in how many repositories. Open it to see the count for each repository; the problems themselves are on the Conformance results, under that repository.
 
+## Owners
+
+An owner is the team behind a set of projects. Owners and admins add them under Conformance, Owners: a name, what it owns and, if you like, the people in it. What it owns is a list of tags, project names or repositories, the same way a rule picks its projects. `*` is everything nobody else owns, so one catch-all owner can sit beside the specific ones.
+
+Each owner shows how many projects it has across the organization. A project's owner is also named in its details on the repository graph, so the person looking at a problem knows who to ask.
+
 ## Notifications
 
 Members are notified when a repository starts breaking its rules, and again when it keeps them. Turn these off under Repositories in the notification preferences.

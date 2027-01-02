@@ -7,7 +7,7 @@ use axle_config::Config;
 use axle_engine::Failed;
 use axle_engine::compare;
 use axle_query::Graph;
-use axle_repository::Workspace;
+use axle_repository::{Package, Workspace};
 use axle_task_graph::{Plan, Request};
 use serde_json::{Value, json};
 
@@ -172,9 +172,23 @@ fn projects(workspace: &Workspace, graph: &Graph) -> Vec<Value> {
                     .iter()
                     .map(|before| graph.nodes[*before].id.as_str())
                     .collect::<Vec<_>>(),
+                "tags": package.map_or(&[][..], |package| &package.tags),
+                "uses": package.map_or_else(Vec::new, |package| used(workspace, package)),
             })
         })
         .collect()
+}
+
+fn used<'a>(workspace: &Workspace, package: &'a Package) -> Vec<&'a str> {
+    let mut used: Vec<&str> = package
+        .ranges
+        .iter()
+        .map(|(name, _)| name.as_str())
+        .filter(|name| workspace.packages.iter().all(|other| other.name != *name))
+        .collect();
+    used.sort_unstable();
+    used.dedup();
+    used
 }
 
 fn title(options: &GraphOptions) -> String {

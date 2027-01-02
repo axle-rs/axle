@@ -43,11 +43,58 @@ fn prints_the_project_graph_without_task_names() {
             "path": "packages/web",
             "kind": "package",
             "dependencies": ["@fixture/left", "@fixture/right"],
+            "tags": [],
+            "uses": [],
         })
     );
     assert_eq!(
         shown(&["--filter", "@fixture/web", "--format", "dot"]),
         "digraph projects {\n  \"@fixture/web\";\n}\n"
+    );
+}
+
+#[test]
+fn lists_each_project_s_tags_and_the_packages_it_uses_from_outside() {
+    let dir = repo(&[
+        (
+            "package.json",
+            r#"{ "name": "root", "private": true, "workspaces": ["packages/*"] }"#,
+        ),
+        (
+            "packages/web/package.json",
+            r#"{ "name": "web", "dependencies": { "ui": "workspace:*", "react": "^19.0.0" }, "devDependencies": { "@acme/tokens": "^2.0.0" } }"#,
+        ),
+        ("packages/web/axle.toml", "tags = [\"type:app\"]\n"),
+        ("packages/ui/package.json", r#"{ "name": "ui" }"#),
+    ]);
+    let output = axle_command(
+        env!("CARGO_BIN_EXE_axle"),
+        dir.path(),
+        &["graph", "--format", "json"],
+    )
+    .output()
+    .expect("the axle binary runs");
+    let listed: Value = serde_json::from_str(&stdout(&output)).expect("JSON");
+    assert_eq!(
+        listed["projects"],
+        json!([
+            {
+                "name": "ui",
+                "path": "packages/ui",
+                "kind": "package",
+                "dependencies": [],
+                "tags": [],
+                "uses": [],
+            },
+            {
+                "name": "web",
+                "path": "packages/web",
+                "kind": "package",
+                "dependencies": ["ui"],
+                "tags": ["type:app"],
+                "uses": ["@acme/tokens", "react"],
+            },
+        ])
     );
 }
 

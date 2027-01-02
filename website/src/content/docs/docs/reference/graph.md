@@ -53,7 +53,7 @@ With `--affected`, the page and the SVG keep every node and highlight the affect
 
 `--output <file>` writes any format to a file instead of printing it, such as `axle graph build --format svg --output build.svg`. `--web` can't be combined with `--format` or `--output`; use `--format html --output <file>` to keep the page somewhere else. Axle lays the graph out itself, so the SVG and the page always agree, and 1,000 packages take a few milliseconds.
 
-`json` prints the project graph as `projects`, each with its `name`, `path`, `kind` and `dependencies`, and the task graph as `tasks`, each with its [`description`](/docs/reference/configuration/#tasks) or `null`:
+`json` prints the project graph as `projects`, each with its `name`, `path`, `kind`, `dependencies`, `tags` and `uses`, the packages it declares that aren't in the repository, and the task graph as `tasks`, each with its [`description`](/docs/reference/configuration/#tasks) or `null`:
 
 ```json
 {

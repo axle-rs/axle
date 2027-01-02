@@ -42,4 +42,4 @@ Repository graph, also in the organization's sidebar, draws the projects of ever
 - Search to highlight projects by name.
 - Click a project to light up what it uses and what uses it; click it again to see everything.
 
-Dependencies from one repository to another aren't drawn.
+When a project uses a package that another repository of the organization holds, a dashed line joins the two, so the picture shows how the repositories connect. Axle matches them by name: the package a project declares and the name of the project in the other repository.

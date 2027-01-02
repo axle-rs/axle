@@ -76,6 +76,50 @@
             "enum": ["tracing", "sandbox"],
             "type": "string"
         },
+        "CiFile": {
+            "additionalProperties": false,
+            "properties": {
+                "after": {
+                    "default": [],
+                    "description": "Commands the first machine runs in order once the tasks pass. One that fails, fails the build.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "branches": {
+                    "default": [],
+                    "description": "The branches whose pushes start a build. One * in a name stands for any text, as in release/*. Without it, every branch does.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "machines": {
+                    "description": "How many machines a build uses, from 1 to 16. 1 by default.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                },
+                "pullRequests": {
+                    "description": "Whether pull requests start a build. On by default.",
+                    "type": "boolean"
+                },
+                "setup": {
+                    "description": "A command every machine runs after checking the code out, such as the one that installs dependencies.",
+                    "type": "string"
+                },
+                "tasks": {
+                    "description": "The tasks a build runs, as axle run takes them, spread over the machines.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": ["tasks"],
+            "type": "object"
+        },
         "Concurrency": {
             "oneOf": [
                 {
@@ -754,6 +798,10 @@
                 }
             ],
             "description": "Where the local cache is, how big it may grow, and the remote cache."
+        },
+        "ci": {
+            "$ref": "#/definitions/CiFile",
+            "description": "What a build runs when a server builds this repository with axle runner. Read from the root axle.toml only, never from a preset."
         },
         "extends": {
             "description": "Presets this file builds on: package names, found in node_modules, or paths to TOML files. Later ones win.",

@@ -130,6 +130,10 @@ pub(crate) struct RootFile {
     #[serde(default)]
     #[schemars(description = "What axle watch leaves out.")]
     pub(crate) watch: WatchFile,
+    #[schemars(
+        description = "What a build runs when a server builds this repository with axle runner. Read from the root axle.toml only, never from a preset."
+    )]
+    pub(crate) ci: Option<CiFile>,
     #[serde(default)]
     #[schemars(
         description = "A proxy that axle run and axle watch start while dev servers run, so they share one address."
@@ -421,6 +425,33 @@ pub(crate) struct ProxyFile {
         description = "Where each request goes: a path such as /api, and the port of the dev server that answers it, such as 4000, or its address. The longest matching path wins."
     )]
     pub(crate) routes: Option<Located<Routes>>,
+}
+
+#[derive(Debug, Default, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub(crate) struct CiFile {
+    #[schemars(
+        description = "A command every machine runs after checking the code out, such as the one that installs dependencies."
+    )]
+    pub(crate) setup: Option<String>,
+    #[schemars(
+        description = "The tasks a build runs, as axle run takes them, spread over the machines."
+    )]
+    pub(crate) tasks: Vec<String>,
+    #[serde(default)]
+    #[schemars(
+        description = "Commands the first machine runs in order once the tasks pass. One that fails, fails the build."
+    )]
+    pub(crate) after: Vec<String>,
+    #[schemars(description = "How many machines a build uses, from 1 to 16. 1 by default.")]
+    pub(crate) machines: Option<u32>,
+    #[serde(default)]
+    #[schemars(
+        description = "The branches whose pushes start a build. One * in a name stands for any text, as in release/*. Without it, every branch does."
+    )]
+    pub(crate) branches: Vec<String>,
+    #[schemars(description = "Whether pull requests start a build. On by default.")]
+    pub(crate) pull_requests: Option<bool>,
 }
 
 #[derive(Debug, Default, Deserialize, JsonSchema)]

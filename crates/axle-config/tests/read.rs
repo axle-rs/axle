@@ -3,9 +3,9 @@ use std::path::Path;
 use std::time::Duration;
 
 use axle_config::{
-    Access, Affected, Age, CacheMode, Check, Concurrency, Config, Continue, Contributed, Error,
+    Access, Affected, Age, CacheMode, Check, Ci, Concurrency, Config, Continue, Contributed, Error,
     Expanded, Pattern, PluginEntry, Project, ReleaseGroup, ReleaseMode, Scope, Size, Source,
-    Timeout, VersionSource, read_projects, read_root, schema,
+    Timeout, VersionSource, read_ci, read_projects, read_root, schema,
 };
 use axle_test_utils::repo;
 
@@ -69,6 +69,14 @@ after = ["node upload.mjs"]
 
 [watch]
 ignore = ["**/*.log"]
+
+[ci]
+setup = "pnpm install --frozen-lockfile"
+tasks = ["build", "test"]
+after = ["node publish.mjs"]
+machines = 3
+branches = ["main", "release/*"]
+pullRequests = false
 "#;
 
 fn read(root: &Path, folders: &[&str]) -> Result<Config, Error> {
@@ -1040,4 +1048,38 @@ fn reads_the_proxy_routes() {
         );
         assert!(error.to_string().contains(expected), "{error}");
     }
+}
+
+#[test]
+fn reads_the_ci_section_of_the_root_file_alone() {
+    let dir = repo(&[("axle.toml", FULL)]);
+    assert_eq!(
+        read_ci(dir.path()).expect("the file is read"),
+        Some(Ci {
+            setup: Some("pnpm install --frozen-lockfile".to_owned()),
+            tasks: vec!["build".to_owned(), "test".to_owned()],
+            after: vec!["node publish.mjs".to_owned()],
+            machines: 3,
+            branches: vec!["main".to_owned(), "release/*".to_owned()],
+            pull_requests: false,
+        })
+    );
+    let short = repo(&[(
+        "axle.toml",
+        "extends = [\"a-preset-not-installed-yet\"]\n[ci]\ntasks = [\"build\"]\n",
+    )]);
+    assert_eq!(
+        read_ci(short.path()).expect("presets aren't needed"),
+        Some(Ci {
+            setup: None,
+            tasks: vec!["build".to_owned()],
+            after: Vec::new(),
+            machines: 1,
+            branches: Vec::new(),
+            pull_requests: true,
+        })
+    );
+    let none = repo(&[("axle.toml", "[hooks]\nbefore = []\n")]);
+    assert_eq!(read_ci(none.path()).expect("the file is read"), None);
+    assert_eq!(read_ci(repo(&[]).path()).expect("no file is fine"), None);
 }

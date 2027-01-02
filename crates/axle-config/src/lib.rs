@@ -318,6 +318,16 @@ pub struct Watch {
     pub ignore: Vec<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Ci {
+    pub setup: Option<String>,
+    pub tasks: Vec<String>,
+    pub after: Vec<String>,
+    pub machines: u32,
+    pub branches: Vec<String>,
+    pub pull_requests: bool,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Hooks {
     pub before: Vec<String>,
@@ -690,6 +700,10 @@ impl Config {
 
 pub fn read_root(root: &Path) -> Result<Root, Error> {
     merge::read_root(root).map(Root)
+}
+
+pub fn read_ci(root: &Path) -> Result<Option<Ci>, Error> {
+    merge::read_ci(root)
 }
 
 impl Root {

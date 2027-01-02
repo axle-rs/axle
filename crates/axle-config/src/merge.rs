@@ -14,10 +14,10 @@ use crate::file::{
     Located, ProjectFile, ReadyFile, ReleaseGroupFile, RootFile, RuleFile, Strings, TaskFile,
 };
 use crate::{
-    Boundaries, CHANGED_FILES, Cache, Check, Config, Contributed, Error, FILE, FROM_ROOT, FileKind,
-    GeneratorEntry, Hooks, Input, PluginEntry, Project, Proxy, READY_TIMEOUT, Ready, Release,
-    ReleaseGroup, Remote, Rule, Run, Source, Sourced, Sync, TEST_FILES, Task, Watch, inputs,
-    projects,
+    Boundaries, CHANGED_FILES, Cache, Check, Ci, Config, Contributed, Error, FILE, FROM_ROOT,
+    FileKind, GeneratorEntry, Hooks, Input, PluginEntry, Project, Proxy, READY_TIMEOUT, Ready,
+    Release, ReleaseGroup, Remote, Rule, Run, Source, Sourced, Sync, TEST_FILES, Task, Watch,
+    inputs, projects,
 };
 
 pub(crate) const SPREAD: &str = "...";
@@ -142,6 +142,19 @@ pub(crate) fn read_root(root: &Path) -> Result<Vec<Layer<RootFile>>, Error> {
         layers.push(file);
     }
     Ok(layers)
+}
+
+pub(crate) fn read_ci(root: &Path) -> Result<Option<Ci>, Error> {
+    Ok(load::<RootFile>(&root.join(FILE), FILE)?
+        .and_then(|layer| layer.file.ci)
+        .map(|ci| Ci {
+            setup: ci.setup.filter(|setup| !setup.trim().is_empty()),
+            tasks: ci.tasks,
+            after: ci.after,
+            machines: ci.machines.unwrap_or(1),
+            branches: ci.branches,
+            pull_requests: ci.pull_requests.unwrap_or(true),
+        }))
 }
 
 fn outdated(layer: &Layer<RootFile>) -> Result<(), Error> {

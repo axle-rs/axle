@@ -464,6 +464,31 @@ after = ["node scripts/upload-report.mjs"]
 
 `before` commands run at the repository root, in order, before any task. If one fails, no task runs and `axle run` [exits with its exit code](/docs/messages/before-hook-failed/). `after` commands run when the run ends, whether it passed or not, with `AXLE_RUN_STATUS` set to `passed`, `failed` or `stopped`, and `AXLE_RUN_REPORT` set to the report's path when `--summarize` wrote one. A failing `after` command is a [warning](/docs/messages/after-hook-failed/). Hooks don't run for `--dry`.
 
+## CI
+
+```toml
+[ci]
+setup = "pnpm install --frozen-lockfile"
+tasks = ["build", "test"]
+after = ["./scripts/publish-preview.sh"]
+machines = 3
+branches = ["main", "release/*"]
+pullRequests = true
+```
+
+`[ci]` says what a build runs when a server builds the repository with [`axle runner`](/docs/reference/runners/), as [Axle Cloud](/docs/cloud/ci/) does. `axle run` on your own machine or in another CI ignores it.
+
+| Setting        | What it means                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `setup`        | A command every machine runs after checking the code out, such as the one that installs dependencies. |
+| `tasks`        | The tasks to run, as `axle run` takes them. Required. They're spread over the build's machines.       |
+| `after`        | Commands the first machine runs in order once the tasks pass. One that fails, fails the build.        |
+| `machines`     | How many machines a build uses, from 1 to 16. `1` by default.                                         |
+| `branches`     | The branches whose pushes start a build. One `*` stands for any text. Without it, every branch does.  |
+| `pullRequests` | Whether pull requests start a build. On by default.                                                   |
+
+`setup` and `after` run through the shell at the repository root with `CI=true`. The section is read from the root `axle.toml` alone, before `setup` runs, so a preset can't provide it. A build of a repository without it [fails and says so](/docs/messages/no-ci-section/).
+
 ## Watch settings
 
 ```toml
